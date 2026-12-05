@@ -10,6 +10,8 @@ export default async function Profile({ params }) {
     .select('player_code,full_name,photo_url,height_cm,dominant_hand,village,player_sports(position,preferred_jersey,sports(name))')
     .eq('player_code', params.code.toUpperCase()).maybeSingle();
   if (!p) notFound();
+  const { data: career } = await supabaseServer().from('player_career')
+    .select('stats,is_estimate').eq('player_code', p.player_code).maybeSingle();
   return (
     <main className="wrap">
       <div className="profile">
@@ -25,6 +27,20 @@ export default async function Profile({ params }) {
           <dt>Dominant hand</dt><dd>{p.dominant_hand || 'Not set'}</dd>
         </dl>
       </div>
+      {career && (
+        <div className="panel">
+          <h2>Cricket Career</h2>
+          {career.is_estimate && <p className="muted">Estimated figures, not official scorecards.</p>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '.75rem' }}>
+            {['Matches', 'Runs', 'Highest score', 'Wickets', 'Catches', 'Fours', 'Sixes', 'Run-outs'].map((k) => (
+              <div key={k} style={{ border: '1px solid var(--orline)', borderRadius: 12, padding: '.8rem', textAlign: 'center' }}>
+                <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--or)' }}>{career.stats[k]?.toLocaleString('en-IN') ?? '-'}</div>
+                <div className="muted">{k}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {(p.player_sports || []).map((s) => (
         <div className="panel" key={s.sports.name}>
           <h2>{s.sports.name}</h2>
