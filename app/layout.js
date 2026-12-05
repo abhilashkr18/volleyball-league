@@ -26,6 +26,7 @@ export default function RootLayout({ children }) {
               <Link href="/events">Events</Link>
                 <Link href="/competitions">Competitions</Link>
               <Link href="/players">Players</Link> 
+              <Link href="/archive">Archive</Link>
             </nav>
                         <JoinMenu />
           </div>
