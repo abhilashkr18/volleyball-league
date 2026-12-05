@@ -52,9 +52,8 @@ export default async function Profile({ params }) {
           <div className="pf-fact"><small>✋ Dominant hand</small><b>{p.dominant_hand || 'Not set'}</b></div>
         </div>
       </section>
-{
-      {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link></p>}   
-  {career?.story && (
+      {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link></p>}
+      {career?.story && (
         <section className="pf-box" style={{ marginTop: '1rem' }}>
           <h3>⭐ Why {p.full_name} stands out</h3>
           <p style={{ margin: 0 }}>{career.story}</p>
