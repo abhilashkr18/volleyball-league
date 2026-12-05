@@ -64,21 +64,7 @@ export default async function Profile({ params }) {
               </div>
             </>
           ) : (
-            {career?.other?.[s.sports.name] ? (
-            <>
-              {career.is_estimate && <p className="muted">Estimated figures, not official scorecards.</p>}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '.75rem' }}>
-                {Object.entries(career.other[s.sports.name]).map(([k, v]) => (
-                  <div key={k} style={{ border: '1px solid var(--orline)', borderRadius: 12, padding: '.8rem', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--or)' }}>{v.toLocaleString('en-IN')}</div>
-                    <div className="muted">{k}</div>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
             <p className="muted">Match stats will appear here after this player's first recorded match.</p>
-          )}
           )}
         </div>
       ))}
