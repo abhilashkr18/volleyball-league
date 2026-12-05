@@ -22,6 +22,18 @@ export default async function Scorecard({ params }) {
         <p>⭐ Player of the Match: <b>{m.pom}</b></p>
         <p className="ar-note">Estimated reconstruction, not an original scorebook.</p>
       </section>
+      {m.data.squads && (
+        <>
+          <p className="muted">Full scorecard is not available for this match.</p>
+          {Object.entries(m.data.squads).map(([team, players]) => (
+            <section key={team} className="ar-sheet">
+              <div className="ar-head"><span>{team}</span></div>
+              <div className="ar-foot" style={{ paddingTop: '1rem' }}>{players.join(' · ')}</div>
+            </section>
+          ))}
+        </>
+      )}
+
       {m.data.innings.map((i) => (
         <section key={i.team} className="ar-sheet">
           <div className="ar-head"><span>{i.team}</span><span>{i.runs}/{i.wkts} ({i.overs} ov)</span></div>
