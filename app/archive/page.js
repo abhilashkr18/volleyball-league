@@ -8,6 +8,10 @@ export const metadata = { title: 'Match Archive | Ground Zero Muri' };
 const VOLUMES = [
   { name: 'Volume 01', years: '2005–2009', file: '/ground-zero-archive-vol-01.pdf' },
   { name: 'Volume 02', years: '2010–2014', file: '/ground-zero-archive-vol-02.pdf' },
+    ...['2013–2014', '2014–2015', '2015–2016', '2016–2017', '2017–2018', '2018–2019', '2019–2020', '2020–2021', '2021–2022', '2022–2024'].map((years, i) => {
+    const part = String(i + 1).padStart(2, '0');
+    return { name: `Volume 03 · Part ${part}`, years, file: `/Ground_Zero_Volume_03_Part_${part}.pdf` };
+  }),
 ];
 
 export default async function Archive() {
