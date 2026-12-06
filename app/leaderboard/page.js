@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
+import StatsTabs from '@/components/StatsTabs';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Leaderboard | Ground Zero Muri' };
@@ -42,6 +43,7 @@ export default async function Leaderboard({ searchParams }) {
         .lb-name{flex:1;min-width:0;font-weight:700}
         .lb-val{font-size:1.3rem;font-weight:800;color:#F5B820}
       ` }} />
+  <StatsTabs active="/leaderboard" />
       <h1>🏆 Leaderboard</h1>
       <nav className="lb-tabs">
         {Object.entries(BOARDS).map(([k, [label]]) => (
