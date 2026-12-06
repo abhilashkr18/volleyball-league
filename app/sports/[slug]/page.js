@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import VolleyballSportBlock from '@/components/VolleyballSportBlock';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -85,7 +86,8 @@ export default async function SportPage({ params }) {
             </div>
           </>
         )}
-        {!cricket && (comps || []).length === 0 && <p className="muted">Matches and tournaments will appear here once competitions start.</p>}
+        {sport.slug === 'volleyball' && <VolleyballSportBlock />}
+        {!cricket && sport.slug !== 'volleyball' && (comps || []).length === 0 && <p className="muted">Matches and tournaments will appear here once competitions start.</p>}
       </section>
 
       <section className="sp-sec">
