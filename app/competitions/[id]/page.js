@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
+import ArchiveByDate from '@/components/ArchiveByDate';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ function PlayerRow({ r }) {
   );
 }
 
-export default async function CompetitionPage({ params }) {
+export default async function CompetitionPage({ params, searchParams }) {
   const sb = supabaseServer();
   const { data: c } = await sb.from('competitions').select('id,name,format,status,venue,description,start_date,end_date,sports(name,slug),categories(name)').eq('id', params.id).maybeSingle();
   if (!c) notFound();
@@ -41,6 +42,7 @@ export default async function CompetitionPage({ params }) {
       <p className="muted">{[when, c.venue].filter(Boolean).join(' · ')}</p>
       {c.description && <p>{c.description}</p>}
 
+              {c.name === 'Daily Matches' && <ArchiveByDate competitionId={c.id} year={searchParams?.ay} month={searchParams?.am} />}
               <div className="sec-title" style={{ textAlign: 'left' }}><h2>Matches <em>({(matches || []).length})</em></h2></div>
       {(matches || []).length === 0 && <p className="muted">The match schedule will be announced soon.</p>}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', marginBottom: '1.5rem' }}>
