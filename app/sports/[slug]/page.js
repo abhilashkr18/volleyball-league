@@ -65,7 +65,7 @@ export default async function SportPage({ params }) {
       </section>
 
       <section className="sp-sec">
-        <div className="hd"><h3>Matches &amp; Tournaments</h3>{cricket && <Link className="btn" href="/archive">Full archive</Link>}</div>
+        <div className="hd"><h3>Matches &amp; Tournaments</h3>{cricket && <Link className="btn" href="/archive">Full archive</Link>}{sport.slug === 'volleyball' && <Link className="btn" href="/volleyball-archive">Match archive</Link>}</div>
         {(comps || []).length > 0 && <div className="sp-sub">Tournaments</div>}
         {(comps || []).map((c) => (
           <Link key={c.id} href={`/competitions/${c.id}`} className="sp-row"><b>{c.name}</b><span className="muted">{c.status}{c.venue ? ` · ${c.venue}` : ''}</span></Link>
