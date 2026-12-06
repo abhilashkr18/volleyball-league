@@ -94,6 +94,7 @@ export default async function Profile({ params }) {
                     <h3>🏆 Match Archive Record</h3>
                     <p className="pf-note">Estimated reconstructed matches. Batting and bowling use the {num(a.cards)} matches with scorecards.</p>
                     <Cards items={[['Matches', a.matches], ['Runs', a.runs], ['Best score', a.highest], ['Wickets', a.wkts], ['Best bowling', a.best], ['Fours', a.fours], ['Sixes', a.sixes], ['Player of Match', a.potm]]} />
+                <p style={{ marginTop: '.8rem' }}><Link className="btn" href={`/players/${p.player_code}/potm?sport=cricket`}>⭐ Man of the Match list ({num(a.potm)})</Link></p>
                   </section>
                   <section className="pf-box">
                     <h3>Year by Year</h3>
@@ -122,6 +123,7 @@ export default async function Profile({ params }) {
                     <>
                       {career.is_estimate && <p className="pf-note">Estimated figures, not official scorecards.</p>}
                       <Cards items={Object.entries(other)} />
+                    {name === 'Volleyball' && <p style={{ marginTop: '.8rem' }}><Link className="btn" href={`/players/${p.player_code}/potm?sport=volleyball`}>⭐ Man of the Match list ({other['Player of Match']})</Link></p>}
                     </>
                   ) : <p className="pf-note">Match stats will appear here after this player's first recorded match.</p>}
                 </section>
