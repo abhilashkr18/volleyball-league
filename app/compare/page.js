@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
+import HeadToHead from '@/components/HeadToHead';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Compare Players | Ground Zero Muri' };
@@ -110,6 +111,7 @@ export default async function Compare({ searchParams }) {
             <b><span style={{ color: A }}>{winA}</span> - <span style={{ color: B }}>{winB}</span></b>
             <div className="muted">categories won · {winA > winB ? pa.full_name : winB > winA ? pb.full_name : 'Level'}{winA !== winB ? ' leads' : ''}</div>
           </div>
+<HeadToHead a={pa.player_code} b={pb.player_code} an={pa.full_name} bn={pb.full_name} />
           {groups.length === 0 && <p className="muted" style={{ textAlign: 'center' }}>No stats available for these players yet.</p>}
           {groups.map((g) => (
             <section key={g.title}>
