@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import ProfileStyles from '@/components/ProfileStyles';
+import ProfileMilestones from '@/components/ProfileMilestones';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,7 +61,13 @@ export default async function Profile({ params }) {
           <p style={{ margin: 0 }}>{career.story}</p>
         </section>
       )}
+          </section>
+        )}
 
+        <ProfileMilestones code={p.player_code} />
+
+        <div>
+          {sports.map((name, i) => (
       <div>
         {sports.map((name, i) => (
           <input key={name} className="pf-radio" type="radio" name="pf-sport" id={`pf-tab${i}`} defaultChecked={i === 0} />
