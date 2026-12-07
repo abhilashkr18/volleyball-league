@@ -5,6 +5,7 @@ const TABS = [
   ['/hall-of-fame', '👑 Hall of Fame', '#A855F7'],
   ['/awards', '🏅 Awards', '#22C55E'],
   ['/photo-vote', '📸 Photo Vote', '#EC4899'],
+  ['/streaks', '🔥 Streaks', '#FF6A00'],
   ['/compare', '⚔️ Compare', '#38BDF8'],
 ];
 const CSS = `
