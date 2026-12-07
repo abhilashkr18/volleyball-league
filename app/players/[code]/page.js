@@ -61,11 +61,16 @@ export default async function Profile({ params }) {
           <p style={{ margin: 0 }}>{career.story}</p>
         </section>
       )}
-          </section>
-        )}
+                  <section className="pf-box" style={{ marginTop: '1rem' }}>
+          <h3>⭐ Why {p.full_name} stands out</h3>
+          <p style={{ margin: 0 }}>{career.story}</p>
+        </section>
+      )}
 
-        <ProfileMilestones code={p.player_code} />
+      <ProfileMilestones code={p.player_code} />
 
+      <div>
+        {sports.map((name, i) => (
         <div>
           {sports.map((name, i) => (
       <div>
