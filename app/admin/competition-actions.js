@@ -132,3 +132,54 @@ export async function cRemoveRegistration(formData) {
   refresh(cid);
   redirect(`/admin/competitions/${cid}/players?${error ? 'error=6' : 'ok=removed'}`);
 }
+
+// ---------- One team's own page: add many players, add a guest, remove ----------
+const teamBack = (cid, tid, q) => redirect(`/admin/competitions/${cid}/teams/${tid}?${q}`);
+
+export async function cAddPlayersToTeam(formData) {
+  const sb = supabaseServer();
+  const cid = String(formData.get('competition_id'));
+  const tid = String(formData.get('team_id'));
+  const ids = [...new Set(formData.getAll('pid').map(String).filter(Boolean))];
+  if (!ids.length) teamBack(cid, tid, 'error=1');
+  const { data: team } = await sb.from('teams').select('id').eq('id', tid).eq('competition_id', cid).maybeSingle();
+  if (!team) teamBack(cid, tid, 'error=2');
+  const { data: taken } = await sb.from('competition_players').select('player_id').eq('competition_id', cid).in('player_id', ids);
+  const busy = new Set((taken || []).map((r) => String(r.player_id)));
+  const rows = ids.filter((id) => !busy.has(id)).map((id) => ({ competition_id: cid, player_id: id, team_id: tid, jersey_number: null }));
+  if (!rows.length) teamBack(cid, tid, 'error=3');
+  const { error } = await sb.from('competition_players').insert(rows);
+  if (error) teamBack(cid, tid, 'error=4');
+  refresh(cid);
+  revalidatePath(`/admin/competitions/${cid}/teams/${tid}`);
+  teamBack(cid, tid, `added=${rows.length}`);
+}
+
+export async function cAddGuest(formData) {
+  const sb = supabaseServer();
+  const cid = String(formData.get('competition_id'));
+  const tid = String(formData.get('team_id'));
+  const name = String(formData.get('name') || '').trim().replace(/\s+/g, ' ');
+  if (!name) teamBack(cid, tid, 'error=5');
+  const { data: team } = await sb.from('teams').select('id').eq('id', tid).eq('competition_id', cid).maybeSingle();
+  if (!team) teamBack(cid, tid, 'error=2');
+  // A guest gets its own GUEST- code, so no GZM number is used up.
+  const code = `GUEST-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+  const { data: p, error } = await sb.from('players').insert({ full_name: name, player_code: code, status: 'archived', is_guest: true }).select('id').single();
+  if (error || !p) teamBack(cid, tid, 'error=4');
+  const { error: e2 } = await sb.from('competition_players').insert({ competition_id: cid, player_id: p.id, team_id: tid, jersey_number: null });
+  if (e2) { await sb.from('players').delete().eq('id', p.id); teamBack(cid, tid, 'error=4'); }
+  refresh(cid);
+  revalidatePath(`/admin/competitions/${cid}/teams/${tid}`);
+  teamBack(cid, tid, 'guest=1');
+}
+
+export async function cRemoveFromTeam(formData) {
+  const sb = supabaseServer();
+  const cid = String(formData.get('competition_id'));
+  const tid = String(formData.get('team_id'));
+  const { error } = await sb.from('competition_players').delete().eq('id', String(formData.get('id'))).eq('competition_id', cid);
+  refresh(cid);
+  revalidatePath(`/admin/competitions/${cid}/teams/${tid}`);
+  teamBack(cid, tid, error ? 'error=4' : 'removed=1');
+}
