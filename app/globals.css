@@ -107,3 +107,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}dt{color
 @keyframes auctionPulse{0%,100%{box-shadow:0 0 12px rgba(255,45,85,.45)}50%{box-shadow:0 0 30px rgba(255,45,85,.95)}}
 .live-pill{display:inline-block;margin-left:.45rem;padding:.05rem .5rem;border-radius:99px;background:#fff;color:#d10030;font-size:.7rem;font-weight:900;letter-spacing:.08em;vertical-align:middle;animation:auctionBlink 1s steps(2,jump-none) infinite}
 @keyframes auctionBlink{0%{opacity:1}50%{opacity:.35}}
+
+
+/* ===== KPL special middle tab ===== */
+nav.menu a[href="/kpl"],.menu a[href="/kpl"]{--c:#F5B820;font-family:var(--font-head),Impact,sans-serif;font-weight:400!important;font-size:1.3rem!important;letter-spacing:.14em;padding:.62rem 1.7rem;border-radius:14px;border:2px solid #FFE08A;border-bottom:5px solid #8a5a07;color:#1a1204!important;background:linear-gradient(180deg,#FFE08A 0%,#F5B820 55%,#C98A0C 100%)!important;text-shadow:0 1px 0 rgba(255,255,255,.4);box-shadow:0 0 18px rgba(245,184,32,.55),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6);animation:kplGlow 2.4s ease-in-out infinite}
+.menu a[href="/kpl"]:before{content:"✦ ";font-size:.85em}
+.menu a[href="/kpl"]:after{content:" ✦";font-size:.85em}
+.menu a[href="/kpl"]:hover,.menu a[href="/kpl"]:active{background:linear-gradient(180deg,#fff2c2,#FFD35C 55%,#E0A21A);color:#000;transform:translateY(-3px) scale(1.04);box-shadow:0 0 28px rgba(245,184,32,.85),0 8px 18px rgba(0,0,0,.6)}
+@keyframes kplGlow{0%,100%{box-shadow:0 0 12px rgba(245,184,32,.4),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 26px rgba(245,184,32,.85),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}}
+
