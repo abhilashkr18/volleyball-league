@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-const W = 1080, H = 1620, GOLD = '#F5B820';
+const W = 1080, GOLD = '#F5B820';
 let HEAD = 'Impact, sans-serif';
 let BODY = 'Arial, sans-serif';
 
@@ -24,11 +24,36 @@ function poly(x, points, fill) {
   x.fill();
 }
 
-function fit(x, text, size, family, max) {
-  do { x.font = `${size}px ${family}`; size -= 4; } while (x.measureText(text).width > max && size > 24);
+function fit(x, text, size, family, max, weight = '') {
+  do { x.font = `${weight} ${size}px ${family}`.trim(); size -= 2; } while (x.measureText(text).width > max && size > 14);
 }
 
+function spaced(x, px) { try { x.letterSpacing = px + 'px'; } catch {} }
+
+function rbox(x, X, Y, w, h, r) {
+  x.beginPath();
+  x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r);
+  x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath();
+}
+
+const n = (v) => (typeof v === 'number' ? v.toLocaleString('en-IN') : v);
+
+function boxes(card) {
+  const out = [];
+  const k = card.kpl;
+  if (k) {
+    const l1 = `${k.seasons} SEASON${k.seasons > 1 ? 'S' : ''}${k.titles ? ` · ${k.titles} TITLE${k.titles > 1 ? 'S' : ''}` : ''}`;
+    out.push(['KPL', l1, `${n(k.runs)} RUNS · ${n(k.wkts)} WKTS${k.motm ? ` · ${k.motm} MOM` : ''}`]);
+  }
+  const v = card.vb;
+  if (v) out.push(['VOLLEYBALL', `${n(v.matches)} MATCHES · ${n(v.wins)} WINS`, `${v.rate ? v.rate + ' WIN RATE' : ''}${v.potm ? ` · ${n(v.potm)} POTM` : ''}`.replace(/^ · /, '')]);
+  return out;
+}
+
+export function cardHeight(card) { return boxes(card).length ? 1800 : 1660; }
+
 function draw(x, card, img) {
+  const H = cardHeight(card);
   const bg = x.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, '#26262E'); bg.addColorStop(0.5, '#0B0B0E'); bg.addColorStop(1, '#000');
   x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -65,20 +90,48 @@ function draw(x, card, img) {
     poly(x, [[W / 2 - w / 2 + 20, 920], [W / 2 + w / 2 + 20, 920], [W / 2 + w / 2 - 20, 988], [W / 2 - w / 2 - 20, 988]], GOLD);
     x.fillStyle = '#111'; x.fillText(card.title.toUpperCase(), W / 2, 970);
   }
-  fit(x, card.name.toUpperCase(), 140, HEAD, W - 100);
-  x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = 30;
-  x.fillText(card.name.toUpperCase(), W / 2, 1135);
+  fit(x, card.name.toUpperCase(), 104, HEAD, W - 140);
+  x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = 24;
+  x.fillText(card.name.toUpperCase(), W / 2, 1140);
   x.shadowBlur = 0;
-  x.fillStyle = GOLD; x.fillRect(240, 1168, 600, 5);
+  x.fillStyle = GOLD; x.fillRect(300, 1166, 480, 4);
 
+  // sports + playing since
+  if (card.sports?.length) {
+    x.fillStyle = '#fff'; spaced(x, 5);
+    fit(x, card.sports.join('  •  ').toUpperCase(), 26, BODY, W - 140, '700');
+    x.fillText(card.sports.join('  •  ').toUpperCase(), W / 2, 1226);
+  }
+  if (card.since) {
+    x.fillStyle = GOLD; x.font = `700 22px ${BODY}`; spaced(x, 5);
+    x.fillText(`PLAYING SINCE ${card.since}`, W / 2, 1266);
+  }
+  spaced(x, 0);
+  x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(140, 1298, W - 280, 2);
+
+  // main stats
   card.stats.slice(0, 6).forEach(([label, value], i) => {
-    const cx = 220 + (i % 3) * 320, cy = 1275 + Math.floor(i / 3) * 140;
-    x.fillStyle = GOLD; fit(x, value, 76, HEAD, 290); x.fillText(value, cx, cy);
-    x.fillStyle = '#B9B9C2'; x.font = `700 28px ${BODY}`; x.fillText(label.toUpperCase(), cx, cy + 40);
+    const cx = 220 + (i % 3) * 320, cy = 1378 + Math.floor(i / 3) * 112;
+    x.fillStyle = GOLD; fit(x, value, 58, HEAD, 270); x.fillText(value, cx, cy);
+    x.fillStyle = '#A8A8B3'; x.font = `700 20px ${BODY}`; spaced(x, 2); x.fillText(label.toUpperCase(), cx, cy + 32); spaced(x, 0);
   });
 
-  if (card.tagline) { x.fillStyle = '#fff'; fit(x, `“${card.tagline}”`, 36, BODY, W - 160); x.fillText(`“${card.tagline}”`, W / 2, 1515); }
-  if (card.estimate) { x.fillStyle = '#8A8A93'; x.font = `24px ${BODY}`; x.fillText('Estimated figures, not official records', W / 2, 1558); }
+  // KPL + Volleyball boxes
+  const bs = boxes(card);
+  bs.forEach(([head, l1, l2], i) => {
+    const bw = bs.length === 1 ? W - 120 : 470, bx = bs.length === 1 ? 60 : 60 + i * 490, by = 1570, bh = 124;
+    rbox(x, bx, by, bw, bh, 18);
+    const g = x.createLinearGradient(bx, by, bx, by + bh);
+    g.addColorStop(0, 'rgba(245,184,32,.16)'); g.addColorStop(1, 'rgba(245,184,32,.04)');
+    x.fillStyle = g; x.fill(); x.strokeStyle = 'rgba(245,184,32,.6)'; x.lineWidth = 2; x.stroke();
+    const mx = bx + bw / 2;
+    x.fillStyle = GOLD; x.font = `700 20px ${BODY}`; spaced(x, 6); x.fillText(head, mx, by + 34); spaced(x, 0);
+    x.fillStyle = '#fff'; fit(x, l1, 28, BODY, bw - 40, '700'); x.fillText(l1, mx, by + 76);
+    if (l2) { x.fillStyle = '#C4C4CD'; fit(x, l2, 24, BODY, bw - 40, '600'); x.fillText(l2, mx, by + 108); }
+  });
+
+  if (card.tagline) { x.fillStyle = '#fff'; fit(x, `“${card.tagline}”`, 32, BODY, W - 160); x.fillText(`“${card.tagline}”`, W / 2, H - 78); }
+  if (card.estimate) { x.fillStyle = '#8A8A93'; x.font = `22px ${BODY}`; x.fillText('Estimated figures, not official records', W / 2, H - 48); }
   x.strokeStyle = GOLD; x.lineWidth = 8; x.strokeRect(24, 24, W - 48, H - 48);
   x.lineWidth = 2; x.strokeRect(40, 40, W - 80, H - 80);
 }
@@ -119,7 +172,7 @@ export default function PlayerCard({ card }) {
 
   return (
     <div style={{ textAlign: 'center' }}>
-      <canvas ref={ref} width={W} height={H} style={{ width: '100%', maxWidth: 420, borderRadius: 18 }} />
+      <canvas ref={ref} width={W} height={cardHeight(card)} style={{ width: '100%', maxWidth: 420, borderRadius: 18 }} />
       {noPhoto && <p className="err">Photo could not be loaded.</p>}
       <p><button type="button" onClick={download} disabled={!ready}>⬇ Download card</button></p>
     </div>
