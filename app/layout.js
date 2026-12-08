@@ -2,6 +2,7 @@ import './globals.css';
 import Link from 'next/link';
 import { Barlow, Anton, Kaushan_Script, Noto_Sans_Devanagari } from 'next/font/google';
 import JoinMenu from '@/components/JoinMenu';
+import AuctionNavBadge from '@/components/AuctionNavBadge';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -19,12 +20,12 @@ export default function RootLayout({ children }) {
             <Link href="/" aria-label="Ground Zero Muri home"><img className="logo-img" src="/logo.jpg" alt="Ground Zero Muri" /></Link>
             <nav className="menu" aria-label="Main">
                   <Link href="/">Home</Link>
+              <Link href="/auction">Auction <AuctionNavBadge /></Link>
               <Link href="/about">About</Link>
               <Link href="/sports">Sports</Link>
               <Link href="/gallery">Gallery</Link>
               <Link href="/videos">Videos</Link>
               <Link href="/events">Events</Link>
-  <Link href="/kpl">KPL</Link>
                 <Link href="/competitions">Competitions</Link>
               <Link href="/players">Players</Link> 
               <Link href="/archive">Archive</Link>
