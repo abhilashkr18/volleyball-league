@@ -80,6 +80,7 @@ export default async function AdminMatches({ params, searchParams }) {
           {!isCricket && <Link className="btn" href={`/admin/matches/${m.id}/setup`} style={{ padding: '.4rem 1rem' }}>Set up</Link>}
           {!isCricket && <Link className="btn" href={`/admin/matches/${m.id}/score`} style={{ padding: '.4rem 1rem' }}>Score</Link>}
           {isCricket && <Link className="btn" href={`/admin/matches/${m.id}/cricket-setup`} style={{ padding: '.4rem 1rem' }}>Set up</Link>}
+          {isCricket && <Link className="btn" href={`/admin/matches/${m.id}/cricket-score`} style={{ padding: '.4rem 1rem' }}>Score</Link>}
           <button className="btn-line">Delete</button>
         </form>
       ))}
