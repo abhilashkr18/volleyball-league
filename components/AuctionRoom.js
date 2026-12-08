@@ -127,7 +127,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
             {a.status === 'setup' && <><div style={{ fontSize: '3rem' }}>🔨</div><h2>Auction starts soon</h2><p className="muted">Teams and players are being set up. Keep this page open.</p></>}
             {a.status === 'live' && <><div style={{ fontSize: '3rem' }}>⏳</div><h2>Next player coming up</h2><p className="muted">{waiting.length} player{waiting.length === 1 ? '' : 's'} still to go.</p></>}
             {a.status === 'paused' && <><div style={{ fontSize: '3rem' }}>⏸</div><h2>Auction paused</h2><p className="muted">It will continue in a moment.</p></>}
-            {a.status === 'completed' && <><div style={{ fontSize: '3rem' }}>🏁</div><h2>Auction complete</h2><p className="muted">{sold.length} players sold for {rupee(spentAll)} in total.</p></>}
+            {a.status === 'completed' && <><div style={{ fontSize: '3rem' }}>🏁</div><h2>Auction complete</h2><p className="muted">{sold.length} players sold for {rupee(spentAll)} in total.</p><p><a className="btn" href={`/auction/${a.competition_id}/report`}>📄 Full auction report (PDF)</a></p></>}
           </div>
         )}
       </section>
