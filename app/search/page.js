@@ -46,7 +46,7 @@ export default async function Search({ searchParams }) {
     const num = /^\d{1,6}$/.test(q) ? Number(q) : null;
     const date = /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : null;
     const [p, c, e, m, cm, vm, dc, dv] = await Promise.all([
-      q.length >= 2 ? sb.from('players').select('player_code,full_name,photo_url,village').or(`full_name.ilike.%${q}%,player_code.ilike.%${q}%`).limit(12) : { data: [] },
+      q.length >= 2 ? sb.from('players').select('player_code,full_name,photo_url,village').eq('is_guest', false).or(`full_name.ilike.%${q}%,player_code.ilike.%${q}%`).limit(12) : { data: [] },
       q.length >= 2 ? sb.from('competitions').select('id,name,status,sports(name)').ilike('name', `%${q}%`).limit(8) : { data: [] },
       q.length >= 2 ? sb.from('events').select('id,title,starts_at').ilike('title', `%${q}%`).limit(8) : { data: [] },
       q.length >= 3 ? sb.from('archive_matches').select('no,year,match_date,pom,result').ilike('pom', `%${q}%`).order('no', { ascending: false }).limit(8) : { data: [] },
