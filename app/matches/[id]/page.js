@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import LiveMatch from '@/components/LiveMatch';
 import MatchStats from '@/components/MatchStats';
 import { computeMatchStats } from '@/lib/stats';
+import CricketLive from '@/components/CricketLive';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,15 +15,17 @@ function Logo({ t, size = 72 }) {
   return t.logo_url ? <img src={t.logo_url} alt={t.name} style={{ ...s, objectFit: 'cover' }} /> : <span className="av" style={{ ...s, fontSize: size / 2.5 }}>{t.name[0]}</span>;
 }
 
+const AV = { width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', flex: 'none' };
+
 function Squad({ list }) {
   if (list.length === 0) return <p className="muted">No players registered.</p>;
   return (
     <ul className="plist">
       {list.map((r) => (
         <li key={r.players.player_code}>
-          <Link href={`/players/${r.players.player_code}`}>
-            {r.players.photo_url ? <img className="av" src={r.players.photo_url} alt="" /> : <span className="av">{r.players.full_name[0]}</span>}
-            <span><b>{r.players.full_name}</b><br /><span className="muted">{r.players.player_code}</span></span>
+          <Link href={r.players.is_guest ? '#' : `/players/${r.players.player_code}`}>
+            {r.players.photo_url ? <img className="av" src={r.players.photo_url} alt="" style={AV} /> : <span className="av" style={AV}>{r.players.full_name[0]}</span>}
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><b>{r.players.full_name}</b><br /><span className="muted">{r.players.is_guest ? 'Guest' : r.players.player_code}</span></span>
             {r.jersey_number !== null && <span className="code" style={{ marginLeft: 'auto', fontSize: '1.4rem' }}>#{r.jersey_number}</span>}
           </Link>
         </li>
@@ -34,14 +37,36 @@ function Squad({ list }) {
 export default async function MatchPage({ params }) {
   const sb = supabaseServer();
   const { data: m } = await sb.from('matches')
-    .select(`id,round_label,scheduled_at,venue,best_of,status,winner_team_id,competitions(id,name,sports(name)),team_a:teams!matches_team_a_id_fkey(${TEAM}),team_b:teams!matches_team_b_id_fkey(${TEAM})`)
+    .select(`id,round_label,scheduled_at,venue,best_of,status,winner_team_id,cr_overs,cr_players,cr_wide_run,cr_noball_run,cr_xi_a,cr_xi_b,toss_winner_team_id,cr_toss_choice,competitions(id,name,sports(name)),team_a:teams!matches_team_a_id_fkey(${TEAM}),team_b:teams!matches_team_b_id_fkey(${TEAM})`)
     .eq('id', params.id).maybeSingle();
   if (!m || !m.team_a || !m.team_b) notFound();
   const { data: sets } = await sb.from('match_sets').select('set_number,points_a,points_b,completed').eq('match_id', m.id).order('set_number');
   const { data: regs } = await sb.from('competition_players')
-    .select('team_id,jersey_number,players(player_code,full_name,photo_url)')
+    .select('team_id,jersey_number,players(id,player_code,full_name,photo_url,is_guest)')
     .in('team_id', [m.team_a.id, m.team_b.id]).order('jersey_number', { ascending: true, nullsFirst: false });
   const squad = (tid) => (regs || []).filter((r) => r.team_id === tid && r.players);
+
+  if (m.cr_overs) {
+    const { data: balls } = await sb.from('cricket_balls').select('*').eq('match_id', m.id).order('innings').order('seq');
+    const names = {};
+    for (const r of regs || []) if (r.players) names[String(r.players.id)] = r.players.full_name;
+    const xiIds = [...(m.cr_xi_a || []), ...(m.cr_xi_b || [])].map(String).filter((id) => !names[id]);
+    if (xiIds.length) {
+      const { data: ps } = await sb.from('players').select('id,full_name').in('id', xiIds);
+      for (const p of ps || []) names[String(p.id)] = p.full_name;
+    }
+    return (
+      <main className="wrap" style={{ maxWidth: 820 }}>
+        <p><Link href={`/competitions/${m.competitions?.id}`}>← {m.competitions?.name}</Link></p>
+        <CricketLive match={m} initialBalls={balls || []} names={names} teamA={m.team_a} teamB={m.team_b} />
+        <div className="duo">
+          {[m.team_a, m.team_b].map((t) => (
+            <section className="box" key={t.id}><div className="hd"><h3>{t.name}</h3><span className="muted">{squad(t.id).length} players</span></div><Squad list={squad(t.id)} /></section>
+          ))}
+        </div>
+      </main>
+    );
+  }
   const done = (sets || []).filter((s) => s.completed);
   const winsA = done.filter((s) => s.points_a > s.points_b).length;
   const winsB = done.filter((s) => s.points_b > s.points_a).length;
