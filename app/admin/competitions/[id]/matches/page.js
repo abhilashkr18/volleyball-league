@@ -79,6 +79,7 @@ export default async function AdminMatches({ params, searchParams }) {
           <span style={{ flex: 1 }}><b>{m.team_a?.name} vs {m.team_b?.name}</b><br /><span className="muted">{m.round_label ? `${m.round_label} · ` : ''}{fmt(m.scheduled_at)} · {isCricket ? `${m.cr_overs} overs · ${m.cr_players} a side · Wide run ${onOff(m.cr_wide_run)} · No-ball run ${onOff(m.cr_noball_run)}` : `Best of ${m.best_of}`} · {m.status}</span></span>
           {!isCricket && <Link className="btn" href={`/admin/matches/${m.id}/setup`} style={{ padding: '.4rem 1rem' }}>Set up</Link>}
           {!isCricket && <Link className="btn" href={`/admin/matches/${m.id}/score`} style={{ padding: '.4rem 1rem' }}>Score</Link>}
+          {isCricket && <Link className="btn" href={`/admin/matches/${m.id}/cricket-setup`} style={{ padding: '.4rem 1rem' }}>Set up</Link>}
           <button className="btn-line">Delete</button>
         </form>
       ))}
