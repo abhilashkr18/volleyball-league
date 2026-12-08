@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
-import { cRegisterPlayer, cUpdateRegistration, cRemoveRegistration } from '../../../competition-actions';
-import PlayerPicker from '@/components/PlayerPicker';
+import { cUpdateRegistration, cRemoveRegistration } from '../../../competition-actions';
 import CompSteps, { NextStep } from '@/components/CompSteps';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +14,7 @@ const ERRORS = {
   5: 'That jersey number is already taken in this team.',
   6: 'Could not save. Please try again.',
 };
-const OK = { added: 'Player added.', saved: 'Player saved.', removed: 'Player removed.' };
+const OK = { saved: 'Player saved.', removed: 'Player removed.' };
 
 const chip = (on) => ({ textDecoration: 'none', padding: '.45rem .9rem', borderRadius: 999, border: `2px solid ${on ? 'var(--or)' : 'var(--line)'}`, background: on ? 'var(--or)' : 'var(--panel)', color: on ? '#000' : 'var(--text)', fontWeight: 700, whiteSpace: 'nowrap' });
 const face = { width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--panel2)', fontWeight: 700 };
@@ -27,7 +26,7 @@ export default async function CompetitionPlayers({ params, searchParams }) {
   if (!comp) notFound();
   const [{ data: teams }, { data: regs }] = await Promise.all([
     sb.from('teams').select('id,name,team_code,logo_url,captain_player_id').eq('competition_id', comp.id).order('created_at'),
-    sb.from('competition_players').select('id,team_id,jersey_number,players(id,player_code,full_name,photo_url)').eq('competition_id', comp.id).order('created_at'),
+    sb.from('competition_players').select('id,team_id,jersey_number,players(id,player_code,full_name,photo_url,is_guest)').eq('competition_id', comp.id).order('created_at'),
   ]);
   const all = (regs || []).filter((r) => r.players);
   const sel = (teams || []).find((t) => String(t.id) === String(searchParams.team || '')) || null;
@@ -52,21 +51,6 @@ export default async function CompetitionPlayers({ params, searchParams }) {
         ))}
       </div>
 
-      <form action={cRegisterPlayer} className="panel">
-        <h3>{sel ? `Add a player to ${sel.name}` : 'Add a player'}</h3>
-        <input type="hidden" name="competition_id" value={comp.id} />
-        <label>Player</label>
-        <PlayerPicker sportId={comp.sport_id} registered={all.map((r) => r.players.player_code)} />
-        <div className="row">
-          {sel ? <input type="hidden" name="team_id" value={sel.id} /> : (
-            <div><label htmlFor="team_id">Team</label>
-              <select id="team_id" name="team_id" defaultValue=""><option value="">No team yet</option>{teamOptions}</select></div>
-          )}
-          <div><label htmlFor="jersey">Jersey number (optional)</label><input id="jersey" name="jersey" type="number" min="0" max="99" /></div>
-        </div>
-        <p><button type="submit">Add player</button></p>
-        {!sel && (teams || []).length > 0 && <p className="muted" style={{ margin: 0 }}>Tip: tap a team above first, then every player you add goes straight into that team.</p>}
-      </form>
 
       {groups.map((g) => (
         <section key={g.team?.id || 'none'} className="panel">
@@ -76,6 +60,7 @@ export default async function CompetitionPlayers({ params, searchParams }) {
               <h2 style={{ margin: 0, fontSize: '1.3rem' }}>{g.team ? g.team.name : 'Without a team'}</h2>
               <span className="muted">{g.list.length} players</span>
             </div>
+            {g.team && <Link className="btn" href={`/admin/competitions/${comp.id}/teams/${g.team.id}`} style={{ padding: '.4rem .9rem' }}>➕ Add</Link>}
           </div>
           {g.list.length === 0 && <p className="muted" style={{ margin: 0 }}>No players yet.</p>}
           {g.list.map((r) => (
@@ -85,7 +70,9 @@ export default async function CompetitionPlayers({ params, searchParams }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ overflowWrap: 'anywhere' }}>{r.players.full_name}</b>
                   {g.team && String(g.team.captain_player_id) === String(r.players.id) && <span className="muted"> (C)</span>}
-                  <br /><span className="code" style={{ fontSize: '.95rem' }}>{r.players.player_code}</span>
+                  {r.players.is_guest
+                    ? <span style={{ fontSize: '.7rem', fontWeight: 800, padding: '.1rem .45rem', borderRadius: 6, background: 'var(--or)', color: '#000', marginLeft: '.35rem' }}>Guest</span>
+                    : <><br /><span className="code" style={{ fontSize: '.95rem' }}>{r.players.player_code}</span></>}
                   {r.jersey_number !== null && <span className="muted"> · #{r.jersey_number}</span>}
                 </div>
               </div>
