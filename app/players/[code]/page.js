@@ -3,12 +3,10 @@ import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import ProfileStyles from '@/components/ProfileStyles';
 import ProfileMilestones from '@/components/ProfileMilestones';
-import ProfileKpl from '@/components/ProfileKpl';
-import { getPlayerKpl } from '@/lib/kplPlayer';
 
 export const dynamic = 'force-dynamic';
 
-const ICONS = { Cricket: '🏏', Volleyball: '🏐', Football: '⚽', Badminton: '🏸', Kabaddi: '🤼', KPL: '🏆' };
+const ICONS = { Cricket: '🏏', Volleyball: '🏐', Football: '⚽', Badminton: '🏸', Kabaddi: '🤼' };
 const num = (v) => v?.toLocaleString('en-IN') ?? '-';
 
 function Cards({ items }) {
@@ -31,14 +29,16 @@ export default async function Profile({ params }) {
   const { data: career } = await sb.from('player_career')
     .select('stats,other,story,is_estimate,archive').eq('player_code', p.player_code).maybeSingle();
 
-  const kpl = await getPlayerKpl(sb, p.player_code).catch(() => null);
   const joined = p.player_sports || [];
   const hasCricket = career?.stats?.Matches > 0 || career?.archive;
   const order = Object.keys(ICONS);
   const rank = (s) => (order.indexOf(s) + 1) || 99;
-  const sports = [...new Set([...(hasCricket ? ['Cricket'] : []), ...joined.map((s) => s.sports.name), ...(kpl ? ['KPL'] : [])])]
+  const sports = [...new Set([...(hasCricket ? ['Cricket'] : []), ...joined.map((s) => s.sports.name)])]
     .sort((a, b) => rank(a) - rank(b));
   const a = career?.archive;
+  const { data: auc } = await sb.from('gz_auction_lots')
+    .select('sold_price,skill,resolved_at,players!inner(player_code),sold_team:teams!gz_auction_lots_sold_team_fkey(name,team_code),auctions:gz_auctions(competition_id,competitions(id,name))')
+    .eq('status', 'sold').eq('players.player_code', p.player_code).order('resolved_at', { ascending: false });
 
   return (
     <main className="wrap pf">
@@ -65,6 +65,18 @@ export default async function Profile({ params }) {
         </section>
       )}
 
+      {(auc || []).length > 0 && (
+        <section className="pf-box" style={{ marginTop: '1rem' }}>
+          <h3>🔨 Auction history</h3>
+          {auc.map((x, i) => (
+            <Link key={i} className="pf-recent" href={`/competitions/${x.auctions?.competitions?.id}`}>
+              <span>{x.auctions?.competitions?.name} · {x.sold_team?.name}{x.skill ? ` · ${x.skill}` : ''}</span>
+              <span>₹{Number(x.sold_price).toLocaleString('en-IN')} →</span>
+            </Link>
+          ))}
+        </section>
+      )}
+
       <ProfileMilestones code={p.player_code} />
 
       <div>
@@ -80,8 +92,7 @@ export default async function Profile({ params }) {
           const cricket = name === 'Cricket';
           return (
             <div key={name} className={`pf-pane pf-pane${i}`}>
-              <h2 className="pf-title">{name === 'KPL' ? 'Kasigoda Premier League' : `${name} Career`}</h2>
-              {name === 'KPL' && kpl && <ProfileKpl data={kpl} />}
+              <h2 className="pf-title">{name} Career</h2>
               {s && (
                 <section className="pf-box">
                   <h3>Player Overview</h3>
@@ -123,7 +134,7 @@ export default async function Profile({ params }) {
                   </section>
                 </>
               )}
-              {!cricket && name !== 'KPL' && (
+              {!cricket && (
                 <section className="pf-box">
                   <h3>{name} Stats</h3>
                   {other ? (
