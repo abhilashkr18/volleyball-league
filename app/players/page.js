@@ -31,7 +31,7 @@ const CSS = `
 
 export default async function Players({ searchParams }) {
   const q = (searchParams.q || '').trim();
-  let query = supabaseServer().from('players').select('player_code,full_name,photo_url,player_sports(position,preferred_jersey,sports(name))').order('player_code');
+  let query = supabaseServer().from('players').select('player_code,full_name,photo_url,player_sports(position,preferred_jersey,sports(name))').eq('is_guest', false).order('player_code');
   if (q) query = /^gzm/i.test(q) ? query.ilike('player_code', `%${q}%`) : query.ilike('full_name', `%${q}%`);
   const { data: list } = await query.limit(100);
   const items = list || [];
