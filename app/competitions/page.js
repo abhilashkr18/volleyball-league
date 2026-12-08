@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
+import KplHistory from '@/components/KplHistory';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Competitions | Ground Zero Muri' };
@@ -68,6 +69,7 @@ export default async function Competitions({ searchParams }) {
           <div><b style={{ color: '#22C55E' }}>{sportsCount}</b><small>Sports</small></div>
         </div>
       </section>
+  <KplHistory />
       <nav className="cp-chips">
         <Link href="/competitions" className={cur ? '' : 'on'} style={{ '--ch': '#F5B820' }}>All</Link>
         {(cats || []).map((c, i) => (
