@@ -48,7 +48,7 @@ async function saveSquad(fd) {
   const season = Number(s(fd, 'season'));
   const row = {
     season, team: s(fd, 'team'), player_name: s(fd, 'player_name'), player_code: s(fd, 'player_code') || null,
-    price_k: n(fd, 'price_k'), is_owner: fd.get('is_owner') === 'on', sort_order: n(fd, 'sort_order') ?? 0,
+    price_k: n(fd, 'price_k'), role: s(fd, 'role') || null, is_owner: fd.get('is_owner') === 'on', sort_order: n(fd, 'sort_order') ?? 0,
   };
   if (!row.player_name || !row.team) done(season, { message: 'Player name and team are required' });
   const id = s(fd, 'id');
@@ -102,7 +102,8 @@ export default async function AdminKpl({ searchParams }) {
         <L t="Registered player (profile)"><PSel name="player_code" value={x?.player_code} /></L>
         <L t="Auction price (₹ thousand)"><input name="price_k" type="number" defaultValue={x?.price_k ?? ''} /></L>
         <L t="Order"><input name="sort_order" type="number" defaultValue={x?.sort_order ?? 0} /></L>
-        <L t="Owner / Captain"><input name="is_owner" type="checkbox" defaultChecked={!!x?.is_owner} /></L>
+        <L t="Role label (e.g. Owner & Captain, Co-owner)"><input name="role" defaultValue={x?.role || ''} /></L>
+        <L t="Owner / Captain (tick)"><input name="is_owner" type="checkbox" defaultChecked={!!x?.is_owner} /></L>
       </div>
       <button className="btn" type="submit">{x ? 'Save' : 'Add player'}</button>
     </form>
