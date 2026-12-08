@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
+import { matchState, nextSeq, WICKET_KINDS } from '@/lib/cricket';
 
 export async function createCricketMatch(formData) {
   const sb = supabaseServer();
@@ -66,4 +67,100 @@ export async function saveCricketSetup(formData) {
   if (error) back('error=5');
   revalidatePath(`/admin/matches/${mid}/cricket-setup`);
   back('ok=1');
+}
+
+// ---------- Cricket live scoring ----------
+const S = (x) => (x == null ? '' : String(x));
+function battingTeams(m) {
+  const tw = S(m.toss_winner_team_id);
+  const other = tw === S(m.team_a_id) ? m.team_b_id : m.team_a_id;
+  const first = m.cr_toss_choice === 'bat' ? m.toss_winner_team_id : other;
+  const second = S(first) === S(m.team_a_id) ? m.team_b_id : m.team_a_id;
+  return { first, second };
+}
+const xiOf = (m, tid) => ((S(tid) === S(m.team_a_id) ? m.cr_xi_a : m.cr_xi_b) || []).map(String);
+
+async function loadCricket(sb, mid) {
+  const { data: m } = await sb.from('matches')
+    .select('id,status,competition_id,team_a_id,team_b_id,cr_overs,cr_players,cr_wide_run,cr_noball_run,cr_xi_a,cr_xi_b,toss_winner_team_id,cr_toss_choice')
+    .eq('id', mid).maybeSingle();
+  const { data: balls } = await sb.from('cricket_balls').select('*').eq('match_id', mid).order('innings').order('seq');
+  return { m, balls: balls || [] };
+}
+
+function refreshCricket(m) {
+  revalidatePath(`/admin/matches/${m.id}/cricket-score`);
+  revalidatePath(`/admin/matches/${m.id}/cricket-setup`);
+  revalidatePath(`/matches/${m.id}`);
+  revalidatePath(`/competitions/${m.competition_id}`);
+}
+
+const small = (v) => { const n = Number(v) || 0; return Number.isInteger(n) && n >= 0 && n <= 7 ? n : -1; };
+
+export async function addCricketBall(input) {
+  const sb = supabaseServer();
+  const { m, balls } = await loadCricket(sb, String(input?.matchId || ''));
+  if (!m || !m.cr_overs) return { error: 'Match not found.' };
+  if (m.status === 'completed') return { error: 'This match is already finished.' };
+  if (!m.toss_winner_team_id || !m.cr_toss_choice) return { error: 'Save the toss in Set up first.' };
+  const st = matchState(m, balls);
+  if (st.result) return { error: 'This match is already finished.' };
+  const inn = st.current;
+  const { first, second } = battingTeams(m);
+  const batTeam = inn === 1 ? first : second;
+  const bowlTeam = inn === 1 ? second : first;
+  const batXI = xiOf(m, batTeam);
+  const bowlXI = xiOf(m, bowlTeam);
+  if (!batXI.length || !bowlXI.length) return { error: 'Pick the playing XI for both teams in Set up first.' };
+  const striker = S(input.striker), non = S(input.nonStriker), bowler = S(input.bowler);
+  if (!striker || !non || !bowler) return { error: 'Choose both batsmen and the bowler.' };
+  if (striker === non) return { error: 'The two batsmen must be different players.' };
+  if (!batXI.includes(striker) || !batXI.includes(non)) return { error: 'Batsmen must be in the batting team playing XI.' };
+  if (!bowlXI.includes(bowler)) return { error: 'The bowler must be in the fielding team playing XI.' };
+  const cur = inn === 1 ? st.innings1 : st.innings2;
+  if (cur && (cur.batters[striker]?.out || cur.batters[non]?.out)) return { error: 'That batsman is already out.' };
+  if (cur && cur.bowler == null && cur.lastBowler != null && S(cur.lastBowler) === bowler) return { error: 'The same bowler cannot bowl two overs in a row.' };
+  const extra = input.extra_type || null;
+  if (extra && !['wide', 'noball', 'bye', 'legbye'].includes(extra)) return { error: 'Unknown extra.' };
+  let runsBat = small(input.runs_bat), extraRuns = small(input.extra_runs);
+  if (runsBat < 0 || extraRuns < 0) return { error: 'Runs must be from 0 to 7.' };
+  if (extra === 'wide' || extra === 'bye' || extra === 'legbye') runsBat = 0;
+  const row = {
+    match_id: m.id, innings: inn, seq: nextSeq(balls, inn), batting_team_id: batTeam,
+    striker_id: striker, non_striker_id: non, bowler_id: bowler,
+    runs_bat: runsBat, extra_type: extra, extra_runs: extraRuns,
+    is_wicket: !!input.is_wicket, wicket_kind: null, out_player_id: null, fielder_id: null,
+  };
+  if (row.is_wicket) {
+    if (!WICKET_KINDS.includes(input.wicket_kind)) return { error: 'Choose how the batsman got out.' };
+    const outId = S(input.out_player_id) || striker;
+    if (![striker, non].includes(outId)) return { error: 'The out batsman must be one of the two at the crease.' };
+    const fielder = S(input.fielder_id);
+    if (fielder && !bowlXI.includes(fielder)) return { error: 'The fielder must be in the fielding team.' };
+    row.wicket_kind = input.wicket_kind; row.out_player_id = outId; row.fielder_id = fielder || null;
+  }
+  const { error } = await sb.from('cricket_balls').insert(row);
+  if (error) return { error: 'Could not save the ball. Please try again.' };
+  const after = matchState(m, [...balls, row]);
+  if (after.result) {
+    await sb.from('matches').update({ status: 'completed', winner_team_id: after.result.winner, ended_at: new Date().toISOString() }).eq('id', m.id);
+  } else if (m.status === 'scheduled') {
+    await sb.from('matches').update({ status: 'live', started_at: new Date().toISOString() }).eq('id', m.id);
+  }
+  refreshCricket(m);
+  return { ok: true };
+}
+
+export async function undoCricketBall(input) {
+  const sb = supabaseServer();
+  const { m, balls } = await loadCricket(sb, String(input?.matchId || ''));
+  if (!m) return { error: 'Match not found.' };
+  const last = balls[balls.length - 1];
+  if (!last) return { error: 'There is no ball to undo.' };
+  const { error } = await sb.from('cricket_balls').delete().eq('id', last.id);
+  if (error) return { error: 'Could not undo. Please try again.' };
+  if (balls.length === 1) await sb.from('matches').update({ status: 'scheduled', winner_team_id: null, ended_at: null }).eq('id', m.id);
+  else if (m.status === 'completed') await sb.from('matches').update({ status: 'live', winner_team_id: null, ended_at: null }).eq('id', m.id);
+  refreshCricket(m);
+  return { ok: true };
 }
