@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import ProfileStyles from '@/components/ProfileStyles';
 import ProfileMilestones from '@/components/ProfileMilestones';
+import ProfileKpl from '@/components/ProfileKpl';
+import { getPlayerKpl } from '@/lib/kplPlayer';
 
 export const dynamic = 'force-dynamic';
 
-const ICONS = { Cricket: '🏏', Volleyball: '🏐', Football: '⚽', Badminton: '🏸', Kabaddi: '🤼' };
+const ICONS = { Cricket: '🏏', Volleyball: '🏐', Football: '⚽', Badminton: '🏸', Kabaddi: '🤼', KPL: '🏆' };
 const num = (v) => v?.toLocaleString('en-IN') ?? '-';
 
 function Cards({ items }) {
@@ -29,11 +31,12 @@ export default async function Profile({ params }) {
   const { data: career } = await sb.from('player_career')
     .select('stats,other,story,is_estimate,archive').eq('player_code', p.player_code).maybeSingle();
 
+  const kpl = await getPlayerKpl(sb, p.player_code).catch(() => null);
   const joined = p.player_sports || [];
   const hasCricket = career?.stats?.Matches > 0 || career?.archive;
   const order = Object.keys(ICONS);
   const rank = (s) => (order.indexOf(s) + 1) || 99;
-  const sports = [...new Set([...(hasCricket ? ['Cricket'] : []), ...joined.map((s) => s.sports.name)])]
+  const sports = [...new Set([...(hasCricket ? ['Cricket'] : []), ...joined.map((s) => s.sports.name), ...(kpl ? ['KPL'] : [])])]
     .sort((a, b) => rank(a) - rank(b));
   const a = career?.archive;
   const { data: auc } = await sb.from('gz_auction_lots')
@@ -92,7 +95,8 @@ export default async function Profile({ params }) {
           const cricket = name === 'Cricket';
           return (
             <div key={name} className={`pf-pane pf-pane${i}`}>
-              <h2 className="pf-title">{name} Career</h2>
+              <h2 className="pf-title">{name === 'KPL' ? 'Kasigoda Premier League' : `${name} Career`}</h2>
+              {name === 'KPL' && kpl && <ProfileKpl data={kpl} />}
               {s && (
                 <section className="pf-box">
                   <h3>Player Overview</h3>
@@ -134,7 +138,7 @@ export default async function Profile({ params }) {
                   </section>
                 </>
               )}
-              {!cricket && (
+              {!cricket && name !== 'KPL' && (
                 <section className="pf-box">
                   <h3>{name} Stats</h3>
                   {other ? (
