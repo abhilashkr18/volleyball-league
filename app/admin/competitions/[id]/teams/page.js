@@ -62,7 +62,7 @@ export default async function CompetitionTeams({ params, searchParams }) {
                 </div>
               </div>
               <p className="muted" style={{ margin: 0 }}>{list.length} players · Captain: {cap ? cap.players.full_name : 'not set'}</p>
-              <Link className="btn" href={`/admin/competitions/${comp.id}/players?team=${t.id}`} style={{ textAlign: 'center' }}>Manage players →</Link>
+              <Link className="btn" href={`/admin/competitions/${comp.id}/teams/${t.id}`} style={{ textAlign: 'center' }}>Open team · Add players →</Link>
 
               <details style={fold}>
                 <summary>Captain</summary>
