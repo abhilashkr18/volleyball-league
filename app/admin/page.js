@@ -21,6 +21,11 @@ export default async function Dashboard() {
         <div className="cat"><h3>Competitions</h3><Link className="btn" href="/admin/competitions">Manage competitions</Link></div>
         <div className="cat"><h3>Auctions</h3><Link className="btn" href="/admin/auctions">Manage auctions</Link></div>
           <div className="cat"><h3>About section</h3><Link className="btn" href="/admin/about">Manage About</Link></div>
+        <div className="cat"><h3>KPL</h3><Link className="btn" href="/admin/kpl">Manage KPL</Link></div>
+        <div className="cat"><h3>Awards</h3><Link className="btn" href="/admin/awards">Manage awards</Link></div>
+        <div className="cat"><h3>Hall of Fame</h3><Link className="btn" href="/admin/hall-of-fame">Manage Hall of Fame</Link></div>
+        <div className="cat"><h3>Highlights</h3><Link className="btn" href="/admin/highlights">Manage highlights</Link></div>
+        <div className="cat"><h3>Photo Contest</h3><Link className="btn" href="/admin/photo-contest">Manage contest</Link></div>
       </div>
       <form action={signOut} style={{ marginTop: '1.5rem' }}><button className="ghost btn">Sign out</button></form>
     </main>
