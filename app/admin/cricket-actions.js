@@ -36,3 +36,34 @@ export async function createCricketMatch(formData) {
   revalidatePath(`/competitions/${cid}`);
   back('ok=1');
 }
+
+export async function saveCricketSetup(formData) {
+  const sb = supabaseServer();
+  const mid = String(formData.get('match_id'));
+  const back = (q) => redirect(`/admin/matches/${mid}/cricket-setup?${q}`);
+  const { data: m } = await sb.from('matches').select('id,status,team_a_id,team_b_id,competition_id,cr_players').eq('id', mid).maybeSingle();
+  if (!m) back('error=1');
+  if (m.status !== 'scheduled') back('error=2');
+  const { data: regs } = await sb.from('competition_players').select('player_id,team_id').eq('competition_id', m.competition_id).in('team_id', [m.team_a_id, m.team_b_id]);
+  const pick = (key, tid) => {
+    const ok = new Set((regs || []).filter((r) => r.team_id === tid).map((r) => String(r.player_id)));
+    return [...new Set(formData.getAll(key).map(String))].filter((id) => ok.has(id));
+  };
+  const xiA = pick('xi_a', m.team_a_id);
+  const xiB = pick('xi_b', m.team_b_id);
+  const max = m.cr_players || 11;
+  if (xiA.length > max || xiB.length > max) back('error=3');
+  if (xiA.some((id) => xiB.includes(id))) back('error=4');
+  const toss = String(formData.get('toss_winner') || '');
+  const tossOk = [String(m.team_a_id), String(m.team_b_id)].includes(toss);
+  const choice = String(formData.get('toss_choice') || '');
+  const { error } = await sb.from('matches').update({
+    cr_xi_a: xiA,
+    cr_xi_b: xiB,
+    toss_winner_team_id: tossOk ? toss : null,
+    cr_toss_choice: tossOk && ['bat', 'bowl'].includes(choice) ? choice : null,
+  }).eq('id', mid);
+  if (error) back('error=5');
+  revalidatePath(`/admin/matches/${mid}/cricket-setup`);
+  back('ok=1');
+}
