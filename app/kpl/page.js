@@ -156,7 +156,7 @@ export default async function KplPage({ searchParams }) {
                   <div className="kp-th"><KplLogo name={t.name} short={t.short} color={t.color} size={52} /><div><b>{t.name}</b><small>Owner &amp; Captain · {t.owner_code ? <Link href={`/players/${t.owner_code}`}>{t.owner_name}</Link> : t.owner_name}</small></div></div>
                   {sq.map((x) => (
                     <div className="kp-sq" key={x.id}>
-                      <span>{x.player_code ? <Link className="kp-pl" href={`/players/${x.player_code}`}>{x.player_name}</Link> : <span className="kp-pl">{x.player_name}</span>}{x.is_owner ? <i className="kp-badge">C</i> : null}{x.price_k && x.price_k === maxP ? <i className="kp-badge hot">TOP BUY</i> : null}</span>
+                      <span>{x.player_code ? <Link className="kp-pl" href={`/players/${x.player_code}`}>{x.player_name}</Link> : <span className="kp-pl">{x.player_name}</span>}{x.role ? <i className="kp-badge">{x.role}</i> : x.is_owner ? <i className="kp-badge">C</i> : null}{x.price_k && x.price_k === maxP ? <i className="kp-badge hot">TOP BUY</i> : null}</span>
                       <b>{x.price_k != null ? `₹${x.price_k}K` : '-'}</b>
                     </div>
                   ))}
