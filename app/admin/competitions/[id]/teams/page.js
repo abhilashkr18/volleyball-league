@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { cAddTeam, cDeleteTeam, cSetCaptain } from '../../../competition-actions';
 import TeamLogoUpload from '@/components/TeamLogoUpload';
+import CompSteps, { NextStep } from '@/components/CompSteps';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,7 @@ const ERRORS = {
   6: 'Logo upload failed. Try a smaller image.',
   7: 'The captain must be a registered player of this team.',
 };
-const OK = { added: 'Team added.', deleted: 'Team deleted.', logo: 'Logo updated.', captain: 'Captain saved.' };
+const OK = { details: 'Details saved. Now add the teams.', added: 'Team added.', deleted: 'Team deleted.', logo: 'Logo updated.', captain: 'Captain saved.' };
 
 const card = { background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 16, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '.7rem' };
 const logo = { width: 64, height: 64, borderRadius: 14, objectFit: 'cover', flex: 'none', display: 'grid', placeItems: 'center', background: 'var(--panel2)', fontSize: '1.6rem', fontWeight: 700, border: '2px solid var(--or)' };
@@ -33,9 +34,9 @@ export default async function CompetitionTeams({ params, searchParams }) {
 
   return (
     <main className="wrap" style={{ maxWidth: 960 }}>
-      <p><Link href={`/admin/competitions/${comp.id}`}>← {comp.name}</Link></p>
-      <h1>Teams</h1>
-      <p className="muted">{comp.sports?.name} · {(teams || []).length} teams</p>
+      <p><Link href="/admin/competitions">← Competitions</Link></p>
+      <h1>{comp.name}</h1>
+      <CompSteps cid={comp.id} step={2} />
       {searchParams.error && <div className="err">{ERRORS[searchParams.error] || 'Something went wrong.'}</div>}
       {searchParams.ok && <div className="warn">{OK[searchParams.ok] || 'Saved.'}</div>}
 
@@ -94,6 +95,10 @@ export default async function CompetitionTeams({ params, searchParams }) {
           );
         })}
       </div>
+
+      {(teams || []).length >= 2
+        ? <NextStep href={`/admin/competitions/${comp.id}/players`} label="Next: Players →" />
+        : <NextStep href={`/admin/competitions/${comp.id}/players`} label="Next: Players →" note="Add at least two teams to play a match." />}
     </main>
   );
 }
