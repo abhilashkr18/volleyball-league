@@ -33,7 +33,7 @@ export async function cUpdateCompetition(formData) {
   revalidatePath('/');
   revalidatePath('/competitions');
   refresh(id);
-  back('ok=1');
+  redirect(`/admin/competitions/${id}/teams?ok=details`);
 }
 
 export async function cAddTeam(formData) {
