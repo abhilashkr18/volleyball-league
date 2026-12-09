@@ -51,6 +51,10 @@ body:has(.hfx){background:radial-gradient(circle at 0 0,rgba(168,85,247,.2),tran
 .hf-legend .big{font-family:var(--font-head),Impact,sans-serif;font-size:2.1rem;margin:.2rem 0;color:#F472B6;text-shadow:0 0 18px rgba(236,72,153,.6)}
 .hf-legend a{color:#E0F2FE;font-weight:800}
 .hf-legend .muted{color:var(--soft)}
+.hf-edit{display:inline-block;margin-top:.6rem;padding:.35rem .8rem;border-radius:999px;font-size:.78rem;font-weight:800;color:#67E8F9;text-decoration:none;border:1.5px solid #22D3EE;background:rgba(34,211,238,.1);box-shadow:0 0 12px rgba(34,211,238,.3)}
+.hf-edit:hover{background:#22D3EE;color:var(--ink)}
+.hf-edits{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem;padding-top:.5rem;border-top:1px dashed rgba(103,232,249,.25)}
+.hf-edits .hf-edit{margin-top:0}
 @keyframes hf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes hf-glow{0%,100%{box-shadow:0 0 8px color-mix(in srgb,var(--a) 30%,transparent)}50%{box-shadow:0 0 24px color-mix(in srgb,var(--a) 75%,transparent)}}
 @keyframes hf-legend{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.35)}50%{box-shadow:0 0 34px rgba(236,72,153,.7)}}
@@ -96,6 +100,7 @@ export default async function HallOfFame() {
                 {l.value && <div className="big">{l.value}</div>}
                 <div>{l.player_code ? <Link href={`/players/${l.player_code}`}>{by.get(l.player_code)?.full_name || l.player_name || l.player_code}</Link> : l.player_name}</div>
                 {l.note && <p className="muted" style={{ margin: '.4rem 0 0' }}>{l.note}</p>}
+                {isAdmin && <Link className="hf-edit" href={`/admin/hall-of-fame#rec-${l.id}`}>✏️ Edit this record</Link>}
               </div>
             ))}
           </div>
@@ -115,6 +120,11 @@ export default async function HallOfFame() {
                 <span className="hf-v">{r.v.toLocaleString('en-IN')}</span>
               </Link>
             ))}
+            {isAdmin && (
+              <div className="hf-edits">
+                {b.rows.map((r) => <Link key={r.player_code} className="hf-edit" href={`/admin/players/${r.player_code}/stats`}>✏️ {r.full_name}</Link>)}
+              </div>
+            )}
           </div>
         ))}
       </div>
