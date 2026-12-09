@@ -27,7 +27,7 @@ async function save(fd) {
   const id = fd.get('id');
   const { error } = id ? await sb.from('hall_of_fame').update(row).eq('id', id) : await sb.from('hall_of_fame').insert(row);
   revalidatePath('/hall-of-fame');
-  redirect(`/admin/hall-of-fame?${error ? 'error=1' : 'saved=1'}`);
+  redirect(`/admin/hall-of-fame?${error ? `error=${encodeURIComponent(error.message)}` : 'saved=1'}`);
 }
 async function remove(fd) {
   'use server';
@@ -71,13 +71,14 @@ export default async function AdminHof({ searchParams }) {
       <h1>Manage Hall of Fame</h1>
       <p className="muted">All-time records (runs, wickets, etc.) come from player stats automatically. Add special records here.</p>
       {searchParams?.saved && <p className="panel" style={{ borderColor: '#22C55E' }}>Saved.</p>}
-      {searchParams?.error && <p className="err">Could not save. Title is required.</p>}
+      {searchParams?.error && <p className="err">Could not save: {searchParams.error === '1' ? 'Title is required.' : searchParams.error}</p>}
+      <p><a className="btn btn-line" href="#existing">⬇ Jump to existing records (edit / delete)</a></p>
       <h2>Add new record</h2>
       <Form players={players || []} />
-      <h2>Existing records</h2>
+      <h2 id="existing">Existing records</h2>
       {(rows || []).length === 0 && <p className="muted">No special records yet.</p>}
       {(rows || []).map((r) => (
-        <div key={r.id}>
+        <div key={r.id} id={`rec-${r.id}`} style={{ scrollMarginTop: '1rem' }}>
           <Form row={r} players={players || []} />
           <form action={remove} style={{ marginTop: '-.6rem', marginBottom: '1.2rem' }}>
             <input type="hidden" name="id" value={r.id} />
