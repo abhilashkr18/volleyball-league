@@ -35,6 +35,7 @@ export default function RootLayout({ children }) {
 <Link href="/today">🎉 Today</Link>
                 <Link href="/leaderboard">Leaderboard</Link>
                 <Link href="/fund">💰 Fund</Link>
+                <Link href="/arena">🎮 Arena</Link>
                 <NavCompare />
             </nav>
                         <JoinMenu />
