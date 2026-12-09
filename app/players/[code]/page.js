@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import ProfileStyles from '@/components/ProfileStyles';
 import ProfileMilestones from '@/components/ProfileMilestones';
 import ProfileKpl from '@/components/ProfileKpl';
+import ProfileRating from '@/components/ProfileRating';
 import { getPlayerKpl } from '@/lib/kplPlayer';
 
 export const dynamic = 'force-dynamic';
@@ -60,6 +61,7 @@ export default async function Profile({ params }) {
           <div className="pf-fact"><small>✋ Dominant hand</small><b>{p.dominant_hand || 'Not set'}</b></div>
         </div>
       </section>
+      <ProfileRating code={p.player_code} />
       {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link></p>}
       {career?.story && (
         <section className="pf-box" style={{ marginTop: '1rem' }}>
