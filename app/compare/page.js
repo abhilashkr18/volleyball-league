@@ -2,51 +2,66 @@ import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
 import HeadToHead from '@/components/HeadToHead';
+import CompareRadar from '@/components/CompareRadar';
+import { computeRatings } from '@/lib/playerRating';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Compare Players | Ground Zero Muri' };
 
 const GROUPS = [
-  ['🏏 Cricket (player stats)', '#22C55E', [
+  ['🏏 Cricket (player stats)', '#4ADE80', [
     ['Matches', (c) => c.stats?.Matches], ['Runs', (c) => c.stats?.Runs], ['Highest score', (c) => c.stats?.['Highest score']],
     ['Wickets', (c) => c.stats?.Wickets], ['Catches', (c) => c.stats?.Catches], ['Fours', (c) => c.stats?.Fours], ['Sixes', (c) => c.stats?.Sixes],
   ]],
-  ['📚 Cricket (match archive)', '#F5B820', [
+  ['📚 Cricket (match archive)', '#C084FC', [
     ['Matches', (c) => c.archive?.matches], ['Runs', (c) => c.archive?.runs], ['Wickets', (c) => c.archive?.wkts],
     ['Fours', (c) => c.archive?.fours], ['Sixes', (c) => c.archive?.sixes], ['Man of the Match', (c) => c.archive?.potm],
   ]],
-  ['🏐 Volleyball', '#FF6A00', [
+  ['🏐 Volleyball', '#FB923C', [
     ['Matches', (c) => c.other?.Volleyball?.Matches], ['Wins', (c) => c.other?.Volleyball?.Wins],
     ['Win rate %', (c) => parseFloat(c.other?.Volleyball?.['Win rate'])], ['Smash points', (c) => c.other?.Volleyball?.['Smash points']],
     ['Service aces', (c) => c.other?.Volleyball?.['Service aces']], ['Defensive saves', (c) => c.other?.Volleyball?.['Defensive saves']],
     ['Setting assists', (c) => c.other?.Volleyball?.['Setting assists']], ['Man of the Match', (c) => c.other?.Volleyball?.['Player of Match']],
   ]],
 ];
-const A = '#FF6A00';
-const B = '#38BDF8';
+const A = '#F472B6';
+const B = '#22D3EE';
 const CSS = `
-.cm-hero{text-align:center;padding:1.6rem 1rem;border-radius:24px;margin-bottom:1rem;border:1px solid rgba(56,189,248,.5);background:radial-gradient(circle at 10% 0,rgba(255,106,0,.28),transparent 50%),radial-gradient(circle at 92% 100%,rgba(56,189,248,.26),transparent 50%),#0A0A0D}
-.cm-hero h1{font-size:clamp(2.2rem,8vw,3.4rem);margin:.1rem 0;background:linear-gradient(90deg,#FF6A00,#fff,#38BDF8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.cm-form{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:end;margin:1rem 0}
-.cm-form select{width:100%}
-.cm-vs{font-family:var(--font-head),Impact,sans-serif;font-size:1.6rem;color:#F5B820;padding-bottom:.4rem}
-.cm-btn{grid-column:1/-1}
-.cm-head{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;text-align:center;margin:1rem 0}
-.cm-p{display:flex;flex-direction:column;align-items:center;gap:.4rem;color:inherit;text-decoration:none}
-.cm-av{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:top;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;background:#222;border:3px solid var(--c)}
-.cm-p b{font-size:1.15rem}
-.cm-g{margin:1.2rem 0 .4rem;font-family:var(--font-head),Impact,sans-serif;font-size:1.5rem;color:var(--c)}
-.cm-row{padding:.5rem .2rem;border-top:1px solid rgba(255,255,255,.07)}
+body:has(.cmx){background:radial-gradient(circle at 0 0,rgba(244,114,182,.16),transparent 40%),radial-gradient(circle at 100% 25%,rgba(34,211,238,.16),transparent 40%),radial-gradient(circle at 50% 100%,rgba(168,85,247,.14),transparent 45%),#050B16}
+.cmx{color:#E0F2FE;--soft:#8FB8D0;--ink:#04121C}
+.cm-hero{position:relative;overflow:hidden;text-align:center;padding:1.8rem 1rem;border-radius:26px;margin-bottom:1.2rem;border:2px solid rgba(168,85,247,.6);border-bottom-width:6px;background:linear-gradient(115deg,transparent 49%,rgba(168,85,247,.9) 49% 51%,transparent 51%),radial-gradient(circle at 0 50%,rgba(244,114,182,.4),transparent 55%),radial-gradient(circle at 100% 50%,rgba(34,211,238,.4),transparent 55%),#061423;box-shadow:0 0 40px rgba(168,85,247,.3)}
+.cm-hero h1{margin:.1rem 0;font-style:italic;text-transform:uppercase;line-height:1;font-size:clamp(2.2rem,9vw,3.6rem);color:#67E8F9;background:none;-webkit-text-fill-color:#67E8F9;text-shadow:2px 2px 0 #22D3EE,4px 4px 0 #BE185D,6px 6px 0 #4C1D95,8px 14px 22px rgba(2,6,23,.8)}
+.cm-hero .muted{color:var(--soft)}
+.cm-form{display:grid;grid-template-columns:1fr auto 1fr;gap:.7rem;align-items:end;margin:1.2rem 0}
+.cm-form label{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--c,#22D3EE)}
+.cm-form label:nth-child(1){--c:#F472B6}.cm-form label:nth-child(3){--c:#22D3EE}
+.cm-form select{width:100%;margin-top:.3rem;padding:.75rem .6rem;border-radius:12px;color:#E0F2FE;background:#061423;border:2px solid var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 35%,transparent);font-weight:700}
+.cm-vs{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:50%;font-family:var(--font-head),Impact,sans-serif;font-size:1.2rem;color:var(--ink);background:conic-gradient(from 200deg,#F472B6,#A855F7,#22D3EE,#F472B6);box-shadow:0 0 22px rgba(168,85,247,.7);animation:cm-pulse 1.8s ease-in-out infinite}
+.cm-form .cm-vs{margin-bottom:.15rem}
+.cm-form .btn.cm-btn{grid-column:1/-1;border:0;border-radius:999px;color:#FDF2F8;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,#EC4899,#A855F7 50%,#06B6D4);box-shadow:0 0 24px rgba(168,85,247,.5),0 4px 0 #4C1D95}
+.cm-head{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;text-align:center;margin:1.4rem 0}
+.cm-p{display:flex;flex-direction:column;align-items:center;gap:.5rem;color:inherit;text-decoration:none;transition:transform .2s}
+.cm-p:hover{transform:translateY(-4px)}
+.cm-av{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:top;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:var(--c);background:#0B2236;border:3px solid var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 0 34px color-mix(in srgb,var(--c) 70%,transparent)}
+.cm-p b{font-size:1.15rem;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.cm-g{display:flex;align-items:center;gap:.6rem;margin:1.5rem 0 .4rem;font-family:var(--font-head),Impact,sans-serif;font-style:italic;text-transform:uppercase;font-size:1.5rem;color:var(--c);text-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.cm-g:before{content:"";width:7px;height:1.6rem;border-radius:4px;background:var(--c);box-shadow:0 0 14px var(--c)}
+.cm-row{padding:.55rem .2rem;border-top:1px solid rgba(103,232,249,.12)}
 .cm-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;font-weight:800}
-.cm-top span:first-child{text-align:left;color:#B4B4BE}.cm-top span:last-child{text-align:right;color:#B4B4BE}
-.cm-top span.w{color:#fff}
-.cm-top em{font-style:normal;color:#A9A9B2;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;text-align:center}
-.cm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:.3rem}
-.cm-bar{height:9px;border-radius:99px;background:#1a1a1f;display:flex}
-.cm-bar i{display:block;height:100%;border-radius:99px}
+.cm-top span:first-child{text-align:left;color:var(--soft)}.cm-top span:last-child{text-align:right;color:var(--soft)}
+.cm-top span:first-child.w{color:#F472B6;font-size:1.2rem;text-shadow:0 0 14px rgba(244,114,182,.6)}
+.cm-top span:last-child.w{color:#22D3EE;font-size:1.2rem;text-shadow:0 0 14px rgba(34,211,238,.6)}
+.cm-top em{font-style:normal;color:var(--soft);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;text-align:center}
+.cm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:.35rem}
+.cm-bar{height:10px;border-radius:99px;background:rgba(103,232,249,.12);display:flex}
+.cm-bar i{display:block;height:100%;border-radius:99px;box-shadow:0 0 10px currentColor}
 .cm-bar.l{justify-content:flex-end}
-.cm-score{text-align:center;margin:1rem 0;padding:1rem;border-radius:18px;background:#121216;border:1px solid rgba(255,255,255,.1)}
-.cm-score b{font-family:var(--font-head),Impact,sans-serif;font-size:2.2rem}
+.cm-score{text-align:center;margin:1.2rem 0;padding:1.1rem;border-radius:20px;border:2px solid rgba(168,85,247,.55);border-bottom-width:5px;background:radial-gradient(circle at 0 50%,rgba(244,114,182,.2),transparent 55%),radial-gradient(circle at 100% 50%,rgba(34,211,238,.2),transparent 55%),#081423}
+.cm-score b{font-family:var(--font-head),Impact,sans-serif;font-size:3.4rem;line-height:1}
+.cm-score b span{text-shadow:0 0 22px currentColor}
+.cm-score .muted{color:var(--soft);margin-top:.3rem}
+@keyframes cm-pulse{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.5)}50%{box-shadow:0 0 36px rgba(168,85,247,1)}}
+@media (prefers-reduced-motion:reduce){.cmx *{animation:none!important}}
 `;
 const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString('en-IN') : '-');
 
@@ -56,11 +71,15 @@ export default async function Compare({ searchParams }) {
   const list = players || [];
   const pa = list.find((p) => p.player_code === (searchParams?.a || '').toUpperCase());
   const pb = list.find((p) => p.player_code === (searchParams?.b || '').toUpperCase());
-  let ca = null, cb = null;
+  let ca = null, cb = null, ra = null, rb = null;
   if (pa && pb) {
     const { data } = await sb.from('player_career').select('player_code,stats,other,archive').in('player_code', [pa.player_code, pb.player_code]);
     ca = (data || []).find((c) => c.player_code === pa.player_code) || {};
     cb = (data || []).find((c) => c.player_code === pb.player_code) || {};
+    const { data: everyone } = await sb.from('player_career').select('player_code,stats,other,archive');
+    const ratings = computeRatings(everyone);
+    ra = ratings.get(pa.player_code);
+    rb = ratings.get(pb.player_code);
   }
   let winA = 0, winB = 0;
   const groups = ca && cb ? GROUPS.map(([title, color, rows]) => {
@@ -81,7 +100,7 @@ export default async function Compare({ searchParams }) {
     </Link>
   );
   return (
-    <main className="wrap" style={{ maxWidth: 760 }}>
+    <main className="wrap cmx" style={{ maxWidth: 760 }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <StatsTabs active="/compare" />
       <section className="cm-hero">
@@ -111,6 +130,7 @@ export default async function Compare({ searchParams }) {
             <b><span style={{ color: A }}>{winA}</span> - <span style={{ color: B }}>{winB}</span></b>
             <div className="muted">categories won · {winA > winB ? pa.full_name : winB > winA ? pb.full_name : 'Level'}{winA !== winB ? ' leads' : ''}</div>
           </div>
+{ra?.ovr != null && rb?.ovr != null && <CompareRadar a={{ name: pa.full_name, ...ra }} b={{ name: pb.full_name, ...rb }} />}
 <HeadToHead a={pa.player_code} b={pb.player_code} an={pa.full_name} bn={pb.full_name} />
           {groups.length === 0 && <p className="muted" style={{ textAlign: 'center' }}>No stats available for these players yet.</p>}
           {groups.map((g) => (
@@ -124,8 +144,8 @@ export default async function Compare({ searchParams }) {
                     <span className={(r.b || 0) >= (r.a || 0) && r.b > 0 ? 'w' : ''}>{fmt(r.b)}</span>
                   </div>
                   <div className="cm-bars">
-                    <div className="cm-bar l"><i style={{ width: `${r.pa}%`, background: A }} /></div>
-                    <div className="cm-bar"><i style={{ width: `${r.pb}%`, background: B }} /></div>
+                    <div className="cm-bar l"><i style={{ width: `${r.pa}%`, background: A, color: A }} /></div>
+                    <div className="cm-bar"><i style={{ width: `${r.pb}%`, background: B, color: B }} /></div>
                   </div>
                 </div>
               ))}
