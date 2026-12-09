@@ -116,3 +116,10 @@ nav.menu a[href="/kpl"],.menu a[href="/kpl"]{--c:#F5B820;font-family:var(--font-
 .menu a[href="/kpl"]:hover,.menu a[href="/kpl"]:active{background:linear-gradient(180deg,#fff2c2,#FFD35C 55%,#E0A21A);color:#000;transform:translateY(-3px) scale(1.04);box-shadow:0 0 28px rgba(245,184,32,.85),0 8px 18px rgba(0,0,0,.6)}
 @keyframes kplGlow{0%,100%{box-shadow:0 0 12px rgba(245,184,32,.4),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 26px rgba(245,184,32,.85),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}}
 
+
+/* ===== Club Fund menu tab (green + gold, bold 3D) ===== */
+nav.menu a[href="/fund"],.menu a[href="/fund"]{--c:#22E58B;font-family:var(--font-head),Impact,sans-serif;font-weight:400!important;font-size:1.15rem!important;letter-spacing:.12em;padding:.55rem 1.4rem;border-radius:14px;border:2px solid #A7F8D2;border-bottom:5px solid #0b6b3f;color:#04170d!important;background:linear-gradient(180deg,#A7F8D2 0%,#22E58B 55%,#0f9a5c 100%)!important;text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:0 0 16px rgba(34,229,139,.5),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65);animation:fundGlow 2.6s ease-in-out infinite}
+.menu a[href="/fund"]:hover,.menu a[href="/fund"]:active{background:linear-gradient(180deg,#d4ffe9,#5dffb0 55%,#18b36b)!important;color:#000!important;transform:translateY(-3px) scale(1.05);box-shadow:0 0 28px rgba(34,229,139,.9),0 8px 18px rgba(0,0,0,.6)}
+@keyframes fundGlow{0%,100%{box-shadow:0 0 10px rgba(34,229,139,.35),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 24px rgba(34,229,139,.85),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)}}
+
+
