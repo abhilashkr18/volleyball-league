@@ -16,6 +16,7 @@ const VOLUMES = [
     return { name: `Volume 03 · Part ${part}`, years, file: `/Ground_Zero_Volume_03_Part_${part}.pdf` };
   }),
   { name: 'Volleyball Archive', years: '2023–2026', file: '/Ground_Zero_Volleyball_Archive.pdf' },
+  { name: 'Football Archive', years: '2017', file: '/Ground_Zero_Football_2017.pdf' },
 ];
 
 // Vault look: electric cyan and silver. These rules sit on top of the existing archive styles.
