@@ -9,6 +9,7 @@ import StatsTab from './cricket/StatsTab';
 import SuperstarTab from './cricket/SuperstarTab';
 import BallsTab from './cricket/BallsTab';
 import InfoTab from './cricket/InfoTab';
+import VoiceCommentary from './cricket/VoiceCommentary';
 
 const TABS = [
   ['summary', 'Summary', SummaryTab], ['scorecard', 'Scorecard', ScorecardTab], ['stats', 'Stats', StatsTab],
@@ -94,6 +95,7 @@ export default function CricketLive({ match, initialBalls, names, teamA, teamB, 
             : st.current === 2 ? <b>{teams[second]?.name} need {st.need} run{st.need === 1 ? '' : 's'} from {st.ballsLeft} ball{st.ballsLeft === 1 ? '' : 's'}{st.requiredRate != null ? ` · RRR ${st.requiredRate}` : ''}</b>
             : <span>CRR <b>{cur.runRate}</b>{hasToss ? ` · ${teams[tw]?.name} won the toss` : ''}</span>}
         </div>
+        <VoiceCommentary ctx={ctx} />
       </div>
 
       {children}
