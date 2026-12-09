@@ -1,5 +1,6 @@
 import { supabaseServer } from '@/lib/supabase/server';
 import { computeRatings, ATTRS, tierOf, TIERS } from '@/lib/playerRating';
+import ProfileCountUp from '@/components/ProfileCountUp';
 
 const CSS = `
 .ovr{--tc:#22D3EE;position:relative;overflow:hidden;margin:1.1rem 0;padding:1.2rem;border-radius:24px;border:2px solid var(--tc);border-bottom:6px solid color-mix(in srgb,var(--tc) 60%,#050B16);background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--tc) 35%,transparent),transparent 55%),radial-gradient(circle at 100% 100%,rgba(34,211,238,.18),transparent 55%),repeating-linear-gradient(135deg,rgba(103,232,249,.04) 0 2px,transparent 2px 14px),#061423;box-shadow:0 0 40px color-mix(in srgb,var(--tc) 35%,transparent)}
@@ -92,6 +93,7 @@ export default async function ProfileRating({ code }) {
   return (
     <section className="ovr" style={{ '--tc': color }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <ProfileCountUp />
       <div className="ovr-main">
         <div className="ovr-num" style={{ '--p': ovr ?? 0 }}>
           <span>{ovr ?? '--'}</span><small>OVR</small>
