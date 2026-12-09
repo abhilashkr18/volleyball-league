@@ -39,6 +39,13 @@ body:has(.cmx){background:radial-gradient(circle at 0 0,rgba(244,114,182,.16),tr
 .cm-vs{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:50%;font-family:var(--font-head),Impact,sans-serif;font-size:1.2rem;color:var(--ink);background:conic-gradient(from 200deg,#F472B6,#A855F7,#22D3EE,#F472B6);box-shadow:0 0 22px rgba(168,85,247,.7);animation:cm-pulse 1.8s ease-in-out infinite}
 .cm-form .cm-vs{margin-bottom:.15rem}
 .cm-form .btn.cm-btn{grid-column:1/-1;border:0;border-radius:999px;color:#FDF2F8;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,#EC4899,#A855F7 50%,#06B6D4);box-shadow:0 0 24px rgba(168,85,247,.5),0 4px 0 #4C1D95}
+.cm-pdf{position:relative;display:flex;align-items:center;justify-content:center;gap:.9rem;margin:1.2rem 0 .4rem;padding:1.05rem 1.2rem;border-radius:18px;border:2.5px solid #F0ABFC;border-bottom-width:6px;text-decoration:none;color:#FDF2F8;text-align:left;background:linear-gradient(100deg,transparent 35%,rgba(224,242,254,.4) 50%,transparent 65%) no-repeat -120% 0/60% 100%,linear-gradient(90deg,#EC4899,#A855F7 50%,#06B6D4);transform:skewX(-4deg);animation:cm-pdfglow 1.6s ease-in-out infinite,cm-pdfshine 2.6s ease-in-out infinite;transition:transform .2s}
+.cm-pdf:hover{transform:skewX(-4deg) translateY(-3px) scale(1.02)}
+.cm-pdf:active{transform:skewX(-4deg) scale(.97)}
+.cm-pdf-i{font-size:2.2rem;line-height:1;filter:drop-shadow(0 0 10px rgba(253,242,248,.8))}
+.cm-pdf-t{display:flex;flex-direction:column}
+.cm-pdf-t b{font-family:var(--font-head),Impact,sans-serif;font-size:1.5rem;font-style:italic;letter-spacing:.06em;text-transform:uppercase;line-height:1.05;text-shadow:0 0 14px rgba(2,6,23,.6)}
+.cm-pdf-t small{margin-top:.15rem;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FDF2F8;opacity:.9}
 .cm-head{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;align-items:center;text-align:center;margin:1.4rem 0}
 .cm-p{display:flex;flex-direction:column;align-items:center;gap:.5rem;color:inherit;text-decoration:none;transition:transform .2s}
 .cm-p:hover{transform:translateY(-4px)}
@@ -61,6 +68,8 @@ body:has(.cmx){background:radial-gradient(circle at 0 0,rgba(244,114,182,.16),tr
 .cm-score b span{text-shadow:0 0 22px currentColor}
 .cm-score .muted{color:var(--soft);margin-top:.3rem}
 @keyframes cm-pulse{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.5)}50%{box-shadow:0 0 36px rgba(168,85,247,1)}}
+@keyframes cm-pdfglow{0%,100%{box-shadow:0 0 0 0 transparent,0 0 18px rgba(168,85,247,.55)}50%{box-shadow:0 0 0 6px rgba(240,171,252,.25),0 0 42px rgba(236,72,153,.95)}}
+@keyframes cm-pdfshine{0%{background-position:-120% 0,0 0}60%,100%{background-position:230% 0,0 0}}
 @media (prefers-reduced-motion:reduce){.cmx *{animation:none!important}}
 `;
 const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString('en-IN') : '-');
@@ -125,6 +134,10 @@ export default async function Compare({ searchParams }) {
       </form>
       {pa && pb && (
         <>
+          <a className="cm-pdf" href={`/compare/pdf?a=${pa.player_code}&b=${pb.player_code}`} download>
+            <span className="cm-pdf-i">📄</span>
+            <span className="cm-pdf-t"><b>Download PDF report</b><small>{pa.full_name} vs {pb.full_name}</small></span>
+          </a>
           <div className="cm-head"><Av p={pa} c={A} /><span className="cm-vs">VS</span><Av p={pb} c={B} /></div>
           <div className="cm-score">
             <b><span style={{ color: A }}>{winA}</span> - <span style={{ color: B }}>{winB}</span></b>
