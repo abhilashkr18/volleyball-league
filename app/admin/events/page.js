@@ -40,6 +40,7 @@ export default async function AdminEvents({ searchParams }) {
           {e.image_url && <img src={e.image_url} alt="" style={{ width: 64, height: 48, objectFit: 'cover', borderRadius: 6 }} />}
           <span style={{ flex: 1 }}><b>{e.title}</b><br /><span className="muted">{new Date(e.starts_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} · {e.sports?.name || 'All sports'}{e.venue ? ` · ${e.venue}` : ''}</span></span>
           <input type="hidden" name="id" value={e.id} />
+          <Link className="btn btn-line" href={`/admin/events/${e.id}`}>Edit</Link>
           <button className="btn-line">Delete</button>
         </form>
       ))}
