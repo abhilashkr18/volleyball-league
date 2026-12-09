@@ -76,6 +76,7 @@ export default async function Competitions({ searchParams }) {
       <p style={{ textAlign: 'center', margin: '0 0 1.4rem' }}>
         <Link href="/trophies" style={{ display: 'inline-block', padding: '.85rem 1.8rem', borderRadius: 16, fontFamily: 'var(--font-head),Impact,sans-serif', fontSize: '1.25rem', letterSpacing: '.08em', textTransform: 'uppercase', textDecoration: 'none', color: '#1a1200', background: 'linear-gradient(180deg,#FFE27A,#F5B820 60%,#C98A00)', border: '2px solid #FFE9A0', borderBottom: '6px solid #8f6700', boxShadow: '0 0 28px rgba(245,184,32,.5)' }}>🏆 Enter the Trophy Room</Link>
       </p>
+  <p style={{ textAlign: 'center' }}><Link className="btn" href="/fund">💰 Club Fund</Link></p>
   <KplHistory />
       <nav className="cp-chips">
         <Link href="/competitions" className={cur ? '' : 'on'} style={{ '--ch': '#F5B820' }}>All</Link>
