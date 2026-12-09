@@ -123,3 +123,9 @@ nav.menu a[href="/fund"],.menu a[href="/fund"]{--c:#22E58B;font-family:var(--fon
 @keyframes fundGlow{0%,100%{box-shadow:0 0 10px rgba(34,229,139,.35),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 24px rgba(34,229,139,.85),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)}}
 
 
+/* ===== GZ Arena menu tab (neon purple, bold 3D) ===== */
+nav.menu a[href="/arena"],.menu a[href="/arena"]{--c:#c77dff;font-family:var(--font-head),Impact,sans-serif;font-weight:400!important;font-size:1.15rem!important;letter-spacing:.12em;padding:.55rem 1.4rem;border-radius:14px;border:2px solid #ead2ff;border-bottom:5px solid #4b1fa3;color:#16062b!important;background:linear-gradient(180deg,#ead2ff 0%,#c77dff 55%,#8b3df0 100%)!important;text-shadow:0 1px 0 rgba(255,255,255,.45);box-shadow:0 0 16px rgba(199,125,255,.55),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65);animation:arenaGlow 2.6s ease-in-out infinite}
+.menu a[href="/arena"]:hover,.menu a[href="/arena"]:active{background:linear-gradient(180deg,#f6e6ff,#dba2ff 55%,#a35bff)!important;color:#000!important;transform:translateY(-3px) scale(1.05);box-shadow:0 0 28px rgba(199,125,255,.95),0 8px 18px rgba(0,0,0,.6)}
+@keyframes arenaGlow{0%,100%{box-shadow:0 0 10px rgba(199,125,255,.35),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 26px rgba(199,125,255,.9),0 5px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.65)}}
+
+
