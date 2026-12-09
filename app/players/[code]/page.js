@@ -37,7 +37,7 @@ export default async function Profile({ params }) {
   const hasCricket = career?.stats?.Matches > 0 || career?.archive;
   const order = Object.keys(ICONS);
   const rank = (s) => (order.indexOf(s) + 1) || 99;
-  const sports = [...new Set([...(hasCricket ? ['Cricket'] : []), ...joined.map((s) => s.sports.name), ...(kpl ? ['KPL'] : [])])]
+  const sports = [...new Set([...(hasCricket ? ['Cricket'] : []), ...joined.map((s) => s.sports.name), ...(career?.other?.Football ? ['Football'] : []), ...(kpl ? ['KPL'] : [])])]
     .sort((a, b) => rank(a) - rank(b));
   const a = career?.archive;
   const { data: auc } = await sb.from('gz_auction_lots')
