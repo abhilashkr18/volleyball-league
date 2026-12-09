@@ -15,9 +15,15 @@ body:has(.pf){background:radial-gradient(circle at 0 0,rgba(34,211,238,.16),tran
 .pf-fact b{color:var(--k)}
 .pf-fact small,.pf-card small{display:block;color:var(--soft);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
 .pf-radio{position:absolute;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
-.pf-tabs{max-width:100%;padding:.2rem .4rem .5rem;display:flex;overflow-x:auto;gap:.5rem;margin:1.3rem 0}
-.pf-tabs label{--t:#22D3EE;flex:1 0 auto;text-align:center;padding:.8rem 1.15rem;cursor:pointer;font-weight:800;color:var(--t);border:1.5px solid var(--t);border-bottom-width:4px;border-radius:10px;background:color-mix(in srgb,var(--t) 12%,#061423);transform:skewX(-10deg);transition:.2s}
-.pf-tabs label:nth-of-type(6n+2){--t:#F472B6}.pf-tabs label:nth-of-type(6n+3){--t:#4ADE80}.pf-tabs label:nth-of-type(6n+4){--t:#C084FC}.pf-tabs label:nth-of-type(6n+5){--t:#FB923C}.pf-tabs label:nth-of-type(6n+6){--t:#60A5FA}
+.pf-tabs{max-width:100%;padding:.9rem .6rem 1.1rem;display:flex;overflow-x:auto;gap:.6rem;margin:1rem 0 1.1rem}
+.pf-tabs label{--t:#22D3EE;position:relative;flex:1 0 auto;text-align:center;padding:.85rem 1.2rem;cursor:pointer;font-weight:900;font-style:italic;letter-spacing:.05em;text-transform:uppercase;color:var(--t);text-shadow:0 0 12px color-mix(in srgb,var(--t) 70%,transparent);border:2px solid var(--t);border-bottom-width:5px;border-radius:12px;background:linear-gradient(100deg,transparent 35%,rgba(224,242,254,.4) 50%,transparent 65%) no-repeat -120% 0/60% 100%,color-mix(in srgb,var(--t) 14%,#061423);transform:skewX(-10deg);transition:transform .2s;animation:pf-breathe 2.2s ease-in-out infinite,pf-shine 3.2s ease-in-out infinite}
+.pf-tabs label:hover{transform:skewX(-10deg) translateY(-3px) scale(1.05)}
+.pf-tabs label:active{transform:skewX(-10deg) scale(.95)}
+.pf-tabs label:nth-of-type(6n+2){--t:#F472B6;animation-delay:.3s,.5s}.pf-tabs label:nth-of-type(6n+3){--t:#4ADE80;animation-delay:.6s,1s}.pf-tabs label:nth-of-type(6n+4){--t:#C084FC;animation-delay:.9s,1.5s}.pf-tabs label:nth-of-type(6n+5){--t:#FB923C;animation-delay:1.2s,2s}.pf-tabs label:nth-of-type(6n+6){--t:#60A5FA;animation-delay:1.5s,2.5s}
+@keyframes pf-breathe{0%,100%{box-shadow:0 0 0 0 transparent,0 0 8px color-mix(in srgb,var(--t) 35%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--t) 22%,transparent),0 0 28px color-mix(in srgb,var(--t) 85%,transparent)}}
+@keyframes pf-shine{0%{background-position:-120% 0,0 0}60%,100%{background-position:230% 0,0 0}}
+@keyframes pf-bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.pf-tabs label,.pf-tabs label:after{animation:none!important}}
 .pf-pane{display:none}
 .pf-title{display:flex;align-items:center;gap:.7rem;margin:0 0 1rem;font-style:italic;text-transform:uppercase;color:#67E8F9;text-shadow:2px 3px 0 #9D174D}
 .pf-title:before{content:"";width:8px;height:1.9rem;border-radius:4px;background:linear-gradient(180deg,#22D3EE,#EC4899);box-shadow:0 0 14px rgba(34,211,238,.7)}
@@ -51,7 +57,8 @@ body:has(.pf){background:radial-gradient(circle at 0 0,rgba(34,211,238,.16),tran
 `;
 export default function ProfileStyles({ count }) {
   const tabs = Array.from({ length: count }, (_, i) => `
-#pf-tab${i}:checked~.pf-tabs label[for=pf-tab${i}]{background:var(--t);color:var(--ink);box-shadow:0 0 22px var(--t)}
+#pf-tab${i}:checked~.pf-tabs label[for=pf-tab${i}]{background:linear-gradient(100deg,transparent 35%,rgba(224,242,254,.5) 50%,transparent 65%) no-repeat -120% 0/60% 100%,var(--t);color:var(--ink);text-shadow:none;transform:skewX(-10deg) translateY(-3px) scale(1.07);z-index:1;animation:pf-breathe 1.3s ease-in-out infinite,pf-shine 2.4s ease-in-out infinite}
+#pf-tab${i}:checked~.pf-tabs label[for=pf-tab${i}]:after{content:"";position:absolute;left:50%;bottom:-15px;border:8px solid transparent;border-top:9px solid var(--t);border-bottom:0;transform:translateX(-50%);animation:pf-bounce 1s ease-in-out infinite}
 #pf-tab${i}:focus-visible~.pf-tabs label[for=pf-tab${i}]{outline:2px solid #22D3EE}
 #pf-tab${i}:checked~.pf-pane${i}{display:block}`).join('');
   return <style dangerouslySetInnerHTML={{ __html: CSS + tabs }} />;
