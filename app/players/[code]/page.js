@@ -53,7 +53,7 @@ export default async function Profile({ params }) {
           <div style={{ fontSize: '2rem' }}>👑</div>
           <h1>{p.full_name}</h1>
           <div className="pf-code">{p.player_code}</div>
-            <div style={{ marginTop: '.8rem' }}><Link className="btn" href={`/players/${p.player_code}/card`}>🃏 Player Card</Link></div>
+            <div style={{ marginTop: '.8rem' }}><Link className="btn" href={`/players/${p.player_code}/card`}>🃏 Player Card</Link>{' '}<Link className="btn" href={`/players/${p.player_code}/wrapped`}>✨ GZ Wrapped</Link></div>
         </div>
         <div className="pf-facts">
           <div className="pf-fact"><small>📍 Village / area</small><b>{p.village || 'Not set'}</b></div>
