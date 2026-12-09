@@ -7,17 +7,20 @@ export const dynamic = 'force-dynamic';
 
 const CRICKET = ['Matches', 'Runs', 'Highest score', 'Wickets', 'Catches', 'Fours', 'Sixes', 'Run-outs'];
 const OTHER = {
-  Volleyball: ['Matches', 'Service points', 'Attacks', 'Blocks', 'Digs'],
+  Volleyball: ['Matches', 'Wins', 'Smash points', 'Service aces', 'Defensive saves', 'Setting assists', 'Player of Match', 'Service points', 'Attacks', 'Blocks', 'Digs'],
   Football: ['Matches', 'Goals', 'Assists', 'Wins', 'Losses', 'Training sessions'],
   Badminton: ['Matches', 'Wins', 'Losses'],
   Kabaddi: ['Matches', 'Wins', 'Losses'],
 };
 
-function read(formData, prefix, keys) {
-  const out = {};
+// Starts from the saved values so keys that are not on this form are kept.
+// A blank field removes that one key; an invalid value keeps the old one.
+function read(formData, prefix, keys, previous = {}) {
+  const out = { ...(previous || {}) };
   keys.forEach((k) => {
     const v = String(formData.get(`${prefix}|${k}`) ?? '').trim();
-    if (v !== '' && Number.isInteger(Number(v)) && Number(v) >= 0) out[k] = Number(v);
+    if (v === '') delete out[k];
+    else if (Number.isInteger(Number(v)) && Number(v) >= 0) out[k] = Number(v);
   });
   return out;
 }
@@ -28,22 +31,24 @@ async function saveStats(formData) {
   const { data: isAdmin } = await sb.rpc('is_admin');
   if (!isAdmin) redirect('/login');
   const code = String(formData.get('code'));
-  const { data: old } = await sb.from('player_career').select('other').eq('player_code', code).maybeSingle();
+  const { data: old } = await sb.from('player_career').select('stats,other').eq('player_code', code).maybeSingle();
   const other = { ...(old?.other || {}) };
   Object.entries(OTHER).forEach(([sport, keys]) => {
-    const values = read(formData, sport, keys);
+    const values = read(formData, sport, keys, old?.other?.[sport]);
     if (Object.keys(values).length) other[sport] = values;
     else delete other[sport];
   });
   const { error } = await sb.from('player_career').upsert({
     player_code: code,
-    stats: read(formData, 'Cricket', CRICKET),
+    stats: read(formData, 'Cricket', CRICKET, old?.stats),
     other,
     story: String(formData.get('story') || '').trim() || null,
     is_estimate: formData.get('estimate') === 'on',
   }, { onConflict: 'player_code' });
   revalidatePath(`/players/${code}`);
   revalidatePath('/leaderboard');
+  revalidatePath('/hall-of-fame');
+  revalidatePath('/compare');
   redirect(`/admin/players/${code}/stats?${error ? 'error=1' : 'saved=1'}`);
 }
 
