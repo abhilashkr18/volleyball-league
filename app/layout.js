@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Barlow, Anton, Kaushan_Script, Noto_Sans_Devanagari } from 'next/font/google';
 import JoinMenu from '@/components/JoinMenu';
 import AuctionNavBadge from '@/components/AuctionNavBadge';
+import NavCompare from '@/components/NavCompare';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
   <Link href="/search">🔍 Search</Link>
 <Link href="/today">🎉 Today</Link>
                 <Link href="/leaderboard">Leaderboard</Link>
+                <NavCompare />
             </nav>
                         <JoinMenu />
           </div>
