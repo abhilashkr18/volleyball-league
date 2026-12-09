@@ -4,6 +4,7 @@ import { Barlow, Anton, Kaushan_Script, Noto_Sans_Devanagari } from 'next/font/g
 import JoinMenu from '@/components/JoinMenu';
 import AuctionNavBadge from '@/components/AuctionNavBadge';
 import NavCompare from '@/components/NavCompare';
+import OwnerTag from '@/components/OwnerTag';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -62,6 +63,7 @@ export default function RootLayout({ children }) {
                               <a href="https://youtube.com/@groundzero_muri" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.instagram.com/ground_zero_muri" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://maps.app.goo.gl/ZJa4pZNaUE3GKRFaA" target="_blank" rel="noopener noreferrer">Location</a>  
               </div>
             </div>
+            <OwnerTag />
             <p className="copy muted">© 2026 Ground Zero Muri. All rights reserved. Muri, Jharkhand.</p>
           </div>
         </footer>
