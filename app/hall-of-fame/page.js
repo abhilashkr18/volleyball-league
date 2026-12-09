@@ -6,40 +6,55 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Hall of Fame | Ground Zero Muri' };
 
 const RECORDS = [
-  ['🏏 Most Runs', '#22C55E', (c) => c.stats?.Runs],
-  ['🎯 Most Wickets', '#22C55E', (c) => c.stats?.Wickets],
-  ['🔥 Highest Score', '#22C55E', (c) => c.stats?.['Highest score']],
-  ['💥 Most Sixes', '#22C55E', (c) => c.stats?.Sixes],
-  ['🧤 Most Catches', '#22C55E', (c) => c.stats?.Catches],
-  ['📅 Most Matches', '#22C55E', (c) => c.stats?.Matches],
-  ['⭐ Cricket Man of the Match', '#F5B820', (c) => c.archive?.potm],
-  ['🏐 Smash Points', '#FF6A00', (c) => c.other?.Volleyball?.['Smash points']],
-  ['🏐 Service Aces', '#FF6A00', (c) => c.other?.Volleyball?.['Service aces']],
-  ['🏐 Defensive Saves', '#FF6A00', (c) => c.other?.Volleyball?.['Defensive saves']],
-  ['🏐 Setting Assists', '#FF6A00', (c) => c.other?.Volleyball?.['Setting assists']],
-  ['🏐 Volleyball Man of the Match', '#FF6A00', (c) => c.other?.Volleyball?.['Player of Match']],
-  ['⚽ Most Goals', '#38BDF8', (c) => c.other?.Football?.Goals],
+  ['🏏 Most Runs', '#4ADE80', (c) => c.stats?.Runs],
+  ['🎯 Most Wickets', '#4ADE80', (c) => c.stats?.Wickets],
+  ['🔥 Highest Score', '#4ADE80', (c) => c.stats?.['Highest score']],
+  ['💥 Most Sixes', '#4ADE80', (c) => c.stats?.Sixes],
+  ['🧤 Most Catches', '#4ADE80', (c) => c.stats?.Catches],
+  ['📅 Most Matches', '#4ADE80', (c) => c.stats?.Matches],
+  ['⭐ Cricket Man of the Match', '#C084FC', (c) => c.archive?.potm],
+  ['🏐 Smash Points', '#FB923C', (c) => c.other?.Volleyball?.['Smash points']],
+  ['🏐 Service Aces', '#FB923C', (c) => c.other?.Volleyball?.['Service aces']],
+  ['🏐 Defensive Saves', '#FB923C', (c) => c.other?.Volleyball?.['Defensive saves']],
+  ['🏐 Setting Assists', '#FB923C', (c) => c.other?.Volleyball?.['Setting assists']],
+  ['🏐 Volleyball Man of the Match', '#FB923C', (c) => c.other?.Volleyball?.['Player of Match']],
+  ['⚽ Most Goals', '#60A5FA', (c) => c.other?.Football?.Goals],
 ];
-const MEDAL = ['🥇', '🥈', '🥉'];
 const CSS = `
-.hf-hero{text-align:center;padding:1.8rem 1rem;border-radius:24px;margin-bottom:1rem;border:1px solid rgba(168,85,247,.5);background:radial-gradient(circle at 15% 0,rgba(168,85,247,.3),transparent 50%),radial-gradient(circle at 90% 100%,rgba(245,184,32,.22),transparent 50%),#0A0A0D}
-.hf-script{font-family:var(--font-script),cursive;color:#F5B820;font-size:1.4rem}
-.hf-hero h1{font-size:clamp(2.2rem,8vw,3.6rem);margin:.1rem 0;background:linear-gradient(90deg,#fff,#A855F7 55%,#F5B820);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hf-h{font-family:var(--font-head),Impact,sans-serif;font-size:1.8rem;margin:1.6rem 0 .6rem;color:#F5B820}
+body:has(.hfx){background:radial-gradient(circle at 0 0,rgba(168,85,247,.2),transparent 42%),radial-gradient(circle at 100% 30%,rgba(236,72,153,.16),transparent 42%),radial-gradient(circle at 20% 95%,rgba(34,211,238,.14),transparent 45%),#050B16}
+.hfx{color:#E0F2FE;--soft:#8FB8D0;--ink:#04121C}
+.hf-hero{position:relative;overflow:hidden;text-align:center;padding:2rem 1rem 1.8rem;border-radius:28px;margin-bottom:1rem;border:2px solid rgba(192,132,252,.65);border-bottom-width:6px;background:linear-gradient(115deg,transparent 58%,rgba(236,72,153,.35) 58% 62%,transparent 62% 65%,rgba(34,211,238,.25) 65% 67%,transparent 67%),radial-gradient(circle at 12% 0,rgba(168,85,247,.5),transparent 55%),radial-gradient(circle at 92% 100%,rgba(236,72,153,.4),transparent 55%),repeating-linear-gradient(90deg,rgba(103,232,249,.05) 0 1px,transparent 1px 46px),#061423;box-shadow:0 0 44px rgba(168,85,247,.3)}
+.hf-crown{display:block;font-size:2.4rem;line-height:1;animation:hf-float 2s ease-in-out infinite;filter:drop-shadow(0 0 14px #EC4899)}
+.hf-script{font-family:var(--font-script),cursive;color:#67E8F9;font-size:1.5rem;text-shadow:0 0 14px rgba(34,211,238,.7)}
+.hf-hero h1{margin:.1rem 0;font-style:italic;text-transform:uppercase;line-height:1;font-size:clamp(2.4rem,11vw,4.2rem);color:#67E8F9;background:none;-webkit-text-fill-color:#67E8F9;text-shadow:2px 2px 0 #22D3EE,4px 4px 0 #BE185D,6px 6px 0 #4C1D95,8px 14px 22px rgba(2,6,23,.8)}
+.hf-hero .muted{color:var(--soft)}
+.hf-h{display:flex;align-items:center;gap:.7rem;margin:1.8rem 0 .8rem;font-family:var(--font-head),Impact,sans-serif;font-style:italic;text-transform:uppercase;font-size:1.8rem;color:#F472B6;text-shadow:0 0 16px rgba(236,72,153,.5)}
+.hf-h:before{content:"";width:8px;height:1.9rem;border-radius:4px;background:linear-gradient(180deg,#22D3EE,#EC4899);box-shadow:0 0 14px rgba(34,211,238,.7)}
 .hf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
-.hf-card{padding:1rem;border-radius:20px;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);border-top:4px solid var(--a);background:linear-gradient(160deg,color-mix(in srgb,var(--a) 18%,#121216),#09090B 75%)}
-.hf-card h3{margin:0 0 .7rem;font-size:1.4rem;color:var(--a)}
-.hf-row{display:flex;align-items:center;gap:.7rem;padding:.45rem .3rem;color:inherit;text-decoration:none;border-radius:10px}
-.hf-row:hover{background:rgba(255,255,255,.06)}
-.hf-row.first{padding:.7rem .4rem;background:rgba(255,255,255,.05)}
-.hf-av{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:top;background:#222;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800}
-.first .hf-av{width:58px;height:58px;border:2px solid var(--a)}
-.hf-n{flex:1;min-width:0;font-weight:700}
-.hf-v{font-family:var(--font-head),Impact,sans-serif;font-size:1.3rem;color:var(--a)}
-.first .hf-v{font-size:1.8rem}
-.hf-legend{padding:1rem;border-radius:20px;border:1px solid rgba(245,184,32,.5);background:linear-gradient(160deg,rgba(245,184,32,.16),#09090B 75%)}
-.hf-legend b{color:#F5B820;font-size:1.1rem}
-.hf-legend .big{font-family:var(--font-head),Impact,sans-serif;font-size:1.8rem;margin:.2rem 0}
+.hf-card{position:relative;padding:1rem;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--a) 55%,transparent);border-top:5px solid var(--a);background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--a) 22%,transparent),transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--a) 12%,#081423),#070F1D 75%);box-shadow:0 14px 30px -14px color-mix(in srgb,var(--a) 50%,transparent);transition:transform .2s,box-shadow .2s}
+.hf-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px -12px color-mix(in srgb,var(--a) 75%,transparent)}
+.hf-card h3{margin:0 0 .7rem;font-size:1.25rem;font-style:italic;text-transform:uppercase;color:var(--a);text-shadow:0 0 14px color-mix(in srgb,var(--a) 55%,transparent)}
+.hf-row{display:flex;align-items:center;gap:.7rem;padding:.5rem .4rem;color:inherit;text-decoration:none;border-radius:12px;transition:background .2s}
+.hf-row:hover{background:color-mix(in srgb,var(--a) 14%,transparent)}
+.hf-row.first{padding:.8rem .5rem;margin-bottom:.3rem;background:linear-gradient(100deg,color-mix(in srgb,var(--a) 28%,transparent),transparent 85%);border:1.5px solid color-mix(in srgb,var(--a) 60%,transparent);animation:hf-glow 2.4s ease-in-out infinite}
+.hf-rk{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;color:var(--ink);background:#22D3EE}
+.hf-row:nth-of-type(3) .hf-rk{background:#C084FC}
+.hf-row.first .hf-rk{position:relative;background:#F472B6;box-shadow:0 0 14px #F472B6}
+.hf-av{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:top;background:#0B2236;color:var(--a);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;border:2px solid color-mix(in srgb,var(--a) 50%,transparent)}
+.first .hf-av{width:60px;height:60px;border:3px solid var(--a);box-shadow:0 0 20px color-mix(in srgb,var(--a) 65%,transparent)}
+.hf-n{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hf-v{font-family:var(--font-head),Impact,sans-serif;font-size:1.3rem;color:var(--a);text-shadow:0 0 12px color-mix(in srgb,var(--a) 50%,transparent)}
+.first .hf-v{font-size:1.9rem}
+.hf-legend{position:relative;padding:1.1rem;border-radius:22px;border:2px solid #C084FC;border-bottom-width:6px;background:radial-gradient(circle at 100% 0,rgba(236,72,153,.3),transparent 55%),radial-gradient(circle at 0 100%,rgba(34,211,238,.18),transparent 55%),#081423;animation:hf-legend 2.6s ease-in-out infinite}
+.hf-legend:before{content:"\\1F451";position:absolute;top:-16px;right:14px;font-size:1.6rem;filter:drop-shadow(0 0 10px #EC4899)}
+.hf-legend b{color:#67E8F9;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em}
+.hf-legend .big{font-family:var(--font-head),Impact,sans-serif;font-size:2.1rem;margin:.2rem 0;color:#F472B6;text-shadow:0 0 18px rgba(236,72,153,.6)}
+.hf-legend a{color:#E0F2FE;font-weight:800}
+.hf-legend .muted{color:var(--soft)}
+@keyframes hf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes hf-glow{0%,100%{box-shadow:0 0 8px color-mix(in srgb,var(--a) 30%,transparent)}50%{box-shadow:0 0 24px color-mix(in srgb,var(--a) 75%,transparent)}}
+@keyframes hf-legend{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.35)}50%{box-shadow:0 0 34px rgba(236,72,153,.7)}}
+@media (prefers-reduced-motion:reduce){.hfx *{animation:none!important}}
 `;
 
 export default async function HallOfFame() {
@@ -60,10 +75,11 @@ export default async function HallOfFame() {
     return { title, color, rows };
   }).filter((b) => b.rows.length > 0);
   return (
-    <main className="wrap">
+    <main className="wrap hfx">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <StatsTabs active="/hall-of-fame" />
       <section className="hf-hero">
+        <span className="hf-crown">👑</span>
         <div className="hf-script">Legends of Ground Zero</div>
         <h1>Hall of Fame</h1>
         <p className="muted" style={{ margin: 0 }}>Records that will be remembered. Includes estimated figures.</p>
@@ -93,7 +109,7 @@ export default async function HallOfFame() {
             <h3>{b.title}</h3>
             {b.rows.map((r, i) => (
               <Link key={r.player_code} href={`/players/${r.player_code}`} className={`hf-row${i === 0 ? ' first' : ''}`}>
-                <span>{MEDAL[i]}</span>
+                <span className="hf-rk">{i + 1}</span>
                 {r.photo_url ? <img className="hf-av" src={r.photo_url} alt="" /> : <span className="hf-av">{r.full_name[0]}</span>}
                 <span className="hf-n">{r.full_name}</span>
                 <span className="hf-v">{r.v.toLocaleString('en-IN')}</span>
