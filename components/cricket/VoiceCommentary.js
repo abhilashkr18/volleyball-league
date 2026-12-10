@@ -4,18 +4,33 @@ import { LANGS } from '@/lib/cricketPhrases';
 import { ballKey, newLines, inningsEndLine, resultLine, startLine } from '@/lib/cricketVoice';
 import { C, S } from './ui';
 
-function pickVoice(want) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+const FEMALE = /female|woman|swara|kalpana|neerja|lekha|heera|aditi|priya|veena|kajal|google (हिन्दी|hindi)/i;
+const MALE = /(^|[^e])male|hemant|madhur|ravi|prabhat|kunal|rishi|sagar|rajesh|arjun|man\b/i;
+
+// Picks a phone voice for the language. For "male" it looks for a male-sounding voice by name.
+function pickVoice(want, gender = 'm') {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return { voice: null, sure: false };
   const vs = window.speechSynthesis.getVoices();
   const base = want.split('-')[0];
-  return vs.find((v) => v.lang.replace('_', '-') === want) || vs.find((v) => v.lang.toLowerCase().startsWith(base)) || null;
+  const list = vs.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
+  const exact = list.filter((v) => v.lang.replace('_', '-') === want);
+  const pool = exact.length ? exact : list;
+  if (!pool.length) return { voice: null, sure: false };
+  if (gender === 'm') {
+    const m = pool.find((v) => MALE.test(v.name) && !FEMALE.test(v.name));
+    if (m) return { voice: m, sure: true };
+    return { voice: pool.find((v) => !FEMALE.test(v.name)) || pool[0], sure: false };
+  }
+  const f = pool.find((v) => FEMALE.test(v.name));
+  return { voice: f || pool[0], sure: !!f };
 }
 
 // Spoken commentary: a button on the match page. Each new ball is read out in the chosen language.
 export default function VoiceCommentary({ ctx }) {
   const { match, balls, st, name, teams, first, second, status } = ctx;
   const [on, setOn] = useState(false);
-  const [lang, setLang] = useState('hi');
+  const [lang, setLang] = useState('bho');
+  const [gender, setGender] = useState('m');
   const [supported, setSupported] = useState(true);
   const [noVoice, setNoVoice] = useState(false);
   const latest = balls.reduce((m, b) => Math.max(m, ballKey(b)), 0);
@@ -25,21 +40,26 @@ export default function VoiceCommentary({ ctx }) {
 
   useEffect(() => {
     if (!('speechSynthesis' in window)) { setSupported(false); return undefined; }
-    try { const l = window.localStorage.getItem('cricketVoiceLang'); if (l && LANGS.some((x) => x.id === l)) setLang(l); } catch (e) { /* ignore */ }
-    const check = () => setNoVoice(!pickVoice('hi-IN'));
+    try {
+      const l = window.localStorage.getItem('cricketVoiceLang'); if (l && LANGS.some((x) => x.id === l)) setLang(l);
+      const g = window.localStorage.getItem('cricketVoiceGender'); if (g === 'm' || g === 'f') setGender(g);
+    } catch (e) { /* ignore */ }
+    const check = () => setNoVoice(!pickVoice('hi-IN').voice);
     check();
     window.speechSynthesis.addEventListener?.('voiceschanged', check);
     return () => window.speechSynthesis.removeEventListener?.('voiceschanged', check);
   }, []);
 
-  const say = (text, langId = lang) => {
+  const say = (text, langId = lang, g = gender) => {
     if (!text || !('speechSynthesis' in window)) return;
     const want = LANGS.find((l) => l.id === langId)?.voice || 'hi-IN';
     const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(want);
-    u.lang = v ? v.lang : want;
-    if (v) u.voice = v;
-    u.rate = 0.95;
+    const { voice, sure } = pickVoice(want, g);
+    u.lang = voice ? voice.lang : want;
+    if (voice) u.voice = voice;
+    // No clearly male voice on the phone? Lower the pitch to get a deeper, desi male sound.
+    u.pitch = g === 'm' ? (sure ? 0.9 : 0.55) : 1.15;
+    u.rate = g === 'm' ? 1.0 : 0.95;
     window.speechSynthesis.speak(u);
   };
 
@@ -75,6 +95,12 @@ export default function VoiceCommentary({ ctx }) {
     window.speechSynthesis.cancel();
     say(startLine(id), id);
   };
+  const chooseGender = (g) => {
+    setGender(g);
+    try { window.localStorage.setItem('cricketVoiceGender', g); } catch (e) { /* ignore */ }
+    window.speechSynthesis.cancel();
+    say(startLine(lang), lang, g);
+  };
 
   return (
     <div style={{ marginTop: '.8rem', borderTop: `1px solid ${C.line}`, paddingTop: '.7rem' }}>
@@ -83,7 +109,13 @@ export default function VoiceCommentary({ ctx }) {
           padding: '.5rem 1rem', borderRadius: 999, fontWeight: 800, boxShadow: 'none',
           background: on ? C.cyan : 'transparent', color: on ? '#06202c' : C.text, border: `2px solid ${C.cyan}`,
         }}>{on ? '🔊 Commentary ON' : '🔇 Commentary'}</button>
-        {on && LANGS.map((l) => (
+        {on && [['m', '👨 पुरुष'], ['f', '👩 महिला']].map(([g, l]) => (
+          <button key={g} type="button" onClick={() => chooseGender(g)} style={{
+            padding: '.45rem .8rem', borderRadius: 999, fontWeight: 700, boxShadow: 'none',
+            background: gender === g ? C.pink : 'transparent', color: gender === g ? '#06202c' : C.text, border: `2px solid ${C.pink}`,
+          }}>{l}</button>
+        ))}
+        {on && LANGS.map((
           <button key={l.id} type="button" onClick={() => choose(l.id)} style={{
             padding: '.45rem .8rem', borderRadius: 999, fontWeight: 700, boxShadow: 'none',
             background: lang === l.id ? C.violet : 'transparent', color: lang === l.id ? '#06202c' : C.text, border: `2px solid ${C.violet}`,
