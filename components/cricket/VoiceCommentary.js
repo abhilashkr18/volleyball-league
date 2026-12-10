@@ -8,11 +8,15 @@ const FEMALE = /female|woman|swara|kalpana|neerja|lekha|heera|aditi|priya|veena|
 const MALE = /(^|[^e])male|hemant|madhur|ravi|prabhat|kunal|rishi|sagar|rajesh|arjun/i;
 
 // Picks a phone voice for the language. For "male" it looks for a male-sounding voice by name.
-function pickVoice(want, gender = 'm') {
+function pickVoice(want, gender = 'm', chosen = '') {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return { voice: null, sure: false };
   const vs = window.speechSynthesis.getVoices();
   const base = want.split('-')[0];
   const list = vs.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
+  if (chosen) {
+    const c = list.find((v) => v.name === chosen);
+    if (c) return { voice: c, sure: true, picked: true };
+  }
   const exact = list.filter((v) => v.lang.replace('_', '-') === want);
   const pool = exact.length ? exact : list;
   if (!pool.length) return { voice: null, sure: false };
@@ -31,6 +35,8 @@ export default function VoiceCommentary({ ctx }) {
   const [on, setOn] = useState(false);
   const [lang, setLang] = useState('bho');
   const [gender, setGender] = useState('m');
+  const [voiceName, setVoiceName] = useState('');
+  const [voices, setVoices] = useState([]);
   const [supported, setSupported] = useState(true);
   const [noVoice, setNoVoice] = useState(false);
   const latest = balls.reduce((m, b) => Math.max(m, ballKey(b)), 0);
@@ -43,23 +49,27 @@ export default function VoiceCommentary({ ctx }) {
     try {
       const l = window.localStorage.getItem('cricketVoiceLang'); if (l && LANGS.some((x) => x.id === l)) setLang(l);
       const g = window.localStorage.getItem('cricketVoiceGender'); if (g === 'm' || g === 'f') setGender(g);
+      const vn = window.localStorage.getItem('cricketVoiceName'); if (vn) setVoiceName(vn);
     } catch (e) { /* ignore */ }
-    const check = () => setNoVoice(!pickVoice('hi-IN').voice);
+    const check = () => {
+      setNoVoice(!pickVoice('hi-IN').voice);
+      setVoices(window.speechSynthesis.getVoices().filter((v) => /^(hi|en)/i.test(v.lang)).map((v) => ({ name: v.name, lang: v.lang })));
+    };
     check();
     window.speechSynthesis.addEventListener?.('voiceschanged', check);
     return () => window.speechSynthesis.removeEventListener?.('voiceschanged', check);
   }, []);
 
-  const say = (text, langId = lang, g = gender) => {
+  const say = (text, langId = lang, g = gender, vn = voiceName) => {
     if (!text || !('speechSynthesis' in window)) return;
     const want = LANGS.find((l) => l.id === langId)?.voice || 'hi-IN';
     const u = new SpeechSynthesisUtterance(text);
-    const { voice, sure } = pickVoice(want, g);
+    const { voice, sure, picked } = pickVoice(want, g, vn);
     u.lang = voice ? voice.lang : want;
     if (voice) u.voice = voice;
-    // No clearly male voice on the phone? Lower the pitch to get a deeper, desi male sound.
-    u.pitch = g === 'm' ? (sure ? 0.9 : 0.55) : 1.15;
-    u.rate = g === 'm' ? 1.0 : 0.95;
+    // Keep the voice natural. Only a very small pitch change, and none for a voice the person picked.
+    u.pitch = picked ? 1 : g === 'm' ? (sure ? 1 : 0.85) : 1.05;
+    u.rate = g === 'm' ? 1.02 : 0.97;
     window.speechSynthesis.speak(u);
   };
 
@@ -95,6 +105,12 @@ export default function VoiceCommentary({ ctx }) {
     window.speechSynthesis.cancel();
     say(startLine(id), id);
   };
+  const chooseVoice = (name) => {
+    setVoiceName(name);
+    try { window.localStorage.setItem('cricketVoiceName', name); } catch (e) { /* ignore */ }
+    window.speechSynthesis.cancel();
+    say(startLine(lang), lang, gender, name);
+  };
   const chooseGender = (g) => {
     setGender(g);
     try { window.localStorage.setItem('cricketVoiceGender', g); } catch (e) { /* ignore */ }
@@ -122,6 +138,15 @@ export default function VoiceCommentary({ ctx }) {
           }}>{l.label}</button>
         ))}
       </div>
+      {on && voices.length > 0 && (
+        <div style={{ marginTop: '.6rem' }}>
+          <label htmlFor="cricket-voice" style={{ color: C.muted, fontSize: '.8rem' }}>Awaaz chuno (jo natural lage woh rakho)</label>
+          <select id="cricket-voice" value={voiceName} onChange={(e) => chooseVoice(e.target.value)} style={{ width: '100%', marginTop: '.2rem' }}>
+            <option value="">Auto</option>
+            {voices.map((v) => <option key={`${v.name}-${v.lang}`} value={v.name}>{v.name} ({v.lang})</option>)}
+          </select>
+        </div>
+      )}
       {on && noVoice && lang !== 'en' && (
         <p style={{ color: C.muted, fontSize: '.8rem', margin: '.5rem 0 0' }}>
           Is phone mein Hindi voice nahi mili. Phone Settings, Language, Text-to-speech mein Hindi voice install kar lo. Tab tak English awaaz aa sakti hai.
