@@ -6,9 +6,9 @@ export const metadata = { title: 'GZ Arena | Ground Zero Muri' };
 // Flip "ready" to true as each game goes live.
 const GAMES = [
   { href: '/arena/packs', ready: true, i: '🎁', t: 'Card Packs', d: 'Roz ek free pack kholo. Dost-players ke Bronze, Silver, Gold aur Icon cards collect karo.', c: '#c77dff', c2: '#38BDF8' },
-  { href: '/arena/roast', ready: false, i: '🔥', t: 'Roast & Toast', d: 'Stats se Hinglish roast ya toast card. Dosto ko tag karo.', c: '#FF6A00', c2: '#FF3B6B' },
-  { href: '/arena/guess', ready: false, i: '🕵️', t: 'Guess The Player', d: 'Clues dekho aur pehchano ye kaun hai. Kam clue, zyada points.', c: '#38BDF8', c2: '#22E58B' },
-  { href: '/arena/time-machine', ready: false, i: '⏳', t: 'Time Machine', d: '2005 se aaj tak, Ground Zero ki poori kahani cinematic scroll mein.', c: '#F5B820', c2: '#FF6A00' },
+  { href: '/arena/roast', ready: true, i: '🔥', t: 'Roast & Toast', d: 'Stats se Hinglish roast ya toast card. Dosto ko tag karo.', c: '#FF6A00', c2: '#FF3B6B' },
+  { href: '/arena/guess', ready: true, i: '🕵️', t: 'Guess The Player', d: 'Clues dekho aur pehchano ye kaun hai. Kam clue, zyada points.', c: '#38BDF8', c2: '#22E58B' },
+  { href: '/arena/time-machine', ready: true, i: '⏳', t: 'Time Machine', d: '2005 se aaj tak, Ground Zero ki poori kahani cinematic scroll mein.', c: '#F5B820', c2: '#FF6A00' },
 ];
 
 const CSS = `
