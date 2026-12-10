@@ -8,6 +8,15 @@ import Coverflow from '@/components/Coverflow';
 
 export const dynamic = 'force-dynamic';
 
+const LANG_CSS = `
+.hm-lang{position:absolute;top:1rem;right:1rem;z-index:20;padding:.5rem 1.2rem;border-radius:999px;font-weight:900;font-size:.95rem;text-decoration:none;color:#FDF2F8;border:2px solid #F0ABFC;background:linear-gradient(90deg,#EC4899,#A855F7 55%,#06B6D4);box-shadow:0 0 18px rgba(168,85,247,.6);animation:hmLangGlow 1.8s ease-in-out infinite}
+.hm-lang:hover{transform:scale(1.06)}
+@keyframes hmLangGlow{0%,100%{box-shadow:0 0 12px rgba(168,85,247,.5)}50%{box-shadow:0 0 30px rgba(236,72,153,.95)}}
+.hm-hi p,.hm-hi h2,.hm-hi h3,.hm-hi small,.hm-hi .hm-btn,.hm-hi .k,.hm-hi .tg,.hm-hi .hm-kick,.hm-hi .hm-stat span,.hm-hi .lab,.hm-hi .nm,.hm-hi .hm-mq span,.hm-hi li,.hm-hi .hm-years span,.hm-hi .eb,.hm-hi .ch,.hm-hi .tx b,.hm-hi .hm-live{font-family:var(--font-deva),var(--font-body),system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.hm-hi h2{font-weight:800;line-height:1.25}
+@media (prefers-reduced-motion:reduce){.hm-lang{animation:none}}
+`;
+
 const SPORT = {
   cricket: ['🏏', '#B6F23A', '/about/p07_i01.jpg'],
   football: ['⚽', '#FF7A1A', '/about/p13_i02.jpg'],
@@ -23,9 +32,9 @@ function ytId(url) {
   return m ? m[1] : null;
 }
 
-function VideoPreview({ v }) {
+function VideoPreview({ v, hi }) {
   const box = { width: '100%', aspectRatio: '16/9', borderRadius: 12, display: 'block' };
-  if (!v) return <Link href="/videos" className="hm-btn g" style={{ ...box, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#1b1b1f,#0e3a2a)' }}>Highlights are coming soon</Link>;
+  if (!v) return <Link href="/videos" className="hm-btn g" style={{ ...box, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#1b1b1f,#0e3a2a)' }}>{hi ? 'हाइलाइट्स जल्द आ रहे हैं' : 'Highlights are coming soon'}</Link>;
   const id = ytId(v.video_url);
   if (id) {
     return (
@@ -41,7 +50,10 @@ function VideoPreview({ v }) {
   return <video controls preload="metadata" src={v.video_url} style={{ ...box, background: '#000' }} />;
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }) {
+  const hi = searchParams?.lang === 'hi';
+  const t = (en, h) => (hi ? h : en);
+  const aboutHref = hi ? '/about?lang=hi' : '/about';
   const sb = supabaseServer();
   const [ev, news, photos, vids, comps, cats, sports, live, latest, pc, hl, ranked, kplS] = await Promise.all([
     sb.from('events').select('id,title,venue,starts_at,image_url').gte('starts_at', new Date().toISOString()).order('starts_at').limit(1),
@@ -69,61 +81,63 @@ export default async function Home() {
   const kpl = kplS.data && kplS.data[0];
 
   return (
-    <div className="hm">
+    <div className={`hm${hi ? ' hm-hi' : ''}`}>
       <HomeStyles />
+      <style dangerouslySetInnerHTML={{ __html: LANG_CSS }} />
       {liveMatch && (
-        <Link className="hm-live" href={`/matches/${liveMatch.id}`}><i />LIVE NOW: {liveMatch.team_a ? liveMatch.team_a.name : ''} vs {liveMatch.team_b ? liveMatch.team_b.name : ''} · Watch the score →</Link>
+        <Link className="hm-live" href={`/matches/${liveMatch.id}`}><i />{t('LIVE NOW', 'लाइव')}: {liveMatch.team_a ? liveMatch.team_a.name : ''} vs {liveMatch.team_b ? liveMatch.team_b.name : ''} · {t('Watch the score →', 'स्कोर देखें →')}</Link>
       )}
 
       <Tilt as="section" mode="vars" className="hm-hero">
+        <Link className="hm-lang" href={hi ? '/' : '/?lang=hi'}>{hi ? 'English' : 'हिंदी'}</Link>
         <div className="hm-bg" aria-hidden="true" />
         <div className="hm-aur" aria-hidden="true" />
         <div className="hm-grid3d" aria-hidden="true" />
         <div className="hm-orbit" aria-hidden="true">
-          <div className="ch glass c1"><small>Since 2005</small>🏏 Cricket</div>
-          <div className="ch glass c2"><small>Every year</small>🏆 KPL</div>
-          <div className="ch glass c3"><small>Since 2023</small>🏐 Volleyball</div>
+          <div className="ch glass c1"><small>{t('Since 2005', '2005 से')}</small>{t('🏏 Cricket', '🏏 क्रिकेट')}</div>
+          <div className="ch glass c2"><small>{t('Every year', 'हर साल')}</small>🏆 KPL</div>
+          <div className="ch glass c3"><small>{t('Since 2023', '2023 से')}</small>{t('🏐 Volleyball', '🏐 वॉलीबॉल')}</div>
         </div>
         <div className="in">
-          <span className="hm-kick">Kasigoda · Muri · Jharkhand</span>
+          <span className="hm-kick">{t('Kasigoda · Muri · Jharkhand', 'कसीगोडा · मुरी · झारखंड')}</span>
           <h1>Ground Zero<span>Muri</span></h1>
-          <p className="tg">One ground. Many sports. Generations of players. A story that began with cricket and keeps growing.</p>
+          <p className="tg">{t('One ground. Many sports. Generations of players. A story that began with cricket and keeps growing.', 'एक मैदान। कई खेल। पीढ़ियों के खिलाड़ी। एक कहानी जो क्रिकेट से शुरू हुई और बढ़ती जा रही है।')}</p>
           <div className="hm-cta">
-            <Link className="hm-btn p" href="/sports">Explore sports</Link>
+            <Link className="hm-btn p" href="/sports">{t('Explore sports', 'खेल देखें')}</Link>
             <Link className="hm-btn g" href="/kpl">🏆 KPL</Link>
-            <Link className="hm-btn g" href="/about">Our story</Link>
-            <Link className="hm-btn g" href="/videos">Watch highlights</Link>
+            <Link className="hm-btn g" href={aboutHref}>{t('Our story', 'हमारी कहानी')}</Link>
+            <Link className="hm-btn g" href="/videos">{t('Watch highlights', 'हाइलाइट्स देखें')}</Link>
           </div>
         </div>
       </Tilt>
 
       <div className="hm-mq" aria-hidden="true">
-        <div>{[0, 1, 2, 3].map((k) => (<span key={k}>Cricket ✦ Football ✦ Volleyball ✦ Badminton ✦ Kabaddi ✦ KPL ✦ Community ✦ </span>))}</div>
+        <div>{[0, 1, 2, 3].map((k) => (<span key={k}>{t('Cricket ✦ Football ✦ Volleyball ✦ Badminton ✦ Kabaddi ✦ KPL ✦ Community ✦ ', 'क्रिकेट ✦ फुटबॉल ✦ वॉलीबॉल ✦ बैडमिंटन ✦ कबड्डी ✦ KPL ✦ समुदाय ✦ ')}</span>))}</div>
       </div>
 
       <div className="hm-wrap">
         <div className="hm-st">
-          {[['2005-06', 'Cricket roots', '#B6F23A'], [String(pc.count ?? 0), 'Players', '#37D6FF'], [String(compList.length), 'Competitions', '#FFC84A'], [String(sportList.length), 'Sports', '#FF7A1A']].map(([v, l, c]) => (
+          {[['2005-06', t('Cricket roots', 'क्रिकेट की जड़ें'), '#B6F23A'], [String(pc.count ?? 0), t('Players', 'खिलाड़ी'), '#37D6FF'], [String(compList.length), t('Competitions', 'प्रतियोगिताएँ'), '#FFC84A'], [String(sportList.length), t('Sports', 'खेल'), '#FF7A1A']].map(([v, l, c]) => (
             <Tilt key={l} max={14} className="hm-stat glass" style={{ '--c': c }}><b>{v}</b><span>{l}</span></Tilt>
           ))}
         </div>
 
         <Tilt max={3} className="hm-evbar glass">
-          <div className="lab">Upcoming<b>Event</b></div>
-          <div className="nm"><b>{event ? event.title : 'Next event coming soon'}</b><span className="muted">{event ? [fmt(event.starts_at), event.venue].filter(Boolean).join(' · ') : 'Muri, Jharkhand'}</span></div>
+          <div className="lab">{t('Upcoming', 'आने वाला')}<b>{t('Event', 'इवेंट')}</b></div>
+          <div className="nm"><b>{event ? event.title : t('Next event coming soon', 'अगला इवेंट जल्द आ रहा है')}</b><span className="muted">{event ? [fmt(event.starts_at), event.venue].filter(Boolean).join(' · ') : t('Muri, Jharkhand', 'मुरी, झारखंड')}</span></div>
           {event ? <Countdown target={event.starts_at} /> : <div />}
-          <Link className="hm-btn p" href="/events" style={{ padding: '.6rem 1.2rem' }}>Know more</Link>
+          <Link className="hm-btn p" href="/events" style={{ padding: '.6rem 1.2rem' }}>{t('Know more', 'और जानें')}</Link>
         </Tilt>
 
         <Reveal>
-          <div className="hm-h"><span className="k">01 · Play</span><h2>Our <em>Sports</em></h2><p>Multiple games. One community.</p></div>
+          <div className="hm-h"><span className="k">{t('01 · Play', '01 · खेलो')}</span><h2>{hi ? <>हमारे <em>खेल</em></> : <>Our <em>Sports</em></>}</h2><p>{t('Multiple games. One community.', 'कई खेल। एक समुदाय।')}</p></div>
           <div className="hm-sp">
             {sportList.map((s) => {
               const m = SPORT[s.slug] || ['🏆', '#37D6FF', '/about/p01_i01.jpg'];
               return (
                 <Tilt key={s.slug} max={12}>
                   <Link href={`/sports/${s.slug}`} className="hm-sc" style={{ '--c': m[1], '--img': `url(${m[2]})` }}>
-                    <div className="tx"><span className="ic">{m[0]}</span><b>{s.name}</b><small>{(s.player_sports && s.player_sports[0] ? s.player_sports[0].count : 0)} players</small><span className="go">Explore →</span></div>
+                    <div className="tx"><span className="ic">{m[0]}</span><b>{s.name}</b><small>{(s.player_sports && s.player_sports[0] ? s.player_sports[0].count : 0)} {t('players', 'खिलाड़ी')}</small><span className="go">{t('Explore →', 'देखें →')}</span></div>
                   </Link>
                 </Tilt>
               );
@@ -133,7 +147,7 @@ export default async function Home() {
 
         {highlights.length > 0 && (
           <Reveal>
-            <div className="hm-h"><span className="k">02 · Highlights</span><h2>Ground <em>Moments</em></h2><p>Swipe through the best of Ground Zero.</p></div>
+            <div className="hm-h"><span className="k">{t('02 · Highlights', '02 · हाइलाइट्स')}</span><h2>{hi ? <>मैदान के <em>पल</em></> : <>Ground <em>Moments</em></>}</h2><p>{t('Swipe through the best of Ground Zero.', 'ग्राउंड ज़ीरो के सबसे यादगार पल देखें।')}</p></div>
             <Coverflow>
               {highlights.map((h) => (
                 <Tilt key={h.id} max={8} className="hm-fr glass">
@@ -146,36 +160,36 @@ export default async function Home() {
         )}
 
         <Reveal>
-          <div className="hm-h"><span className="k">03 · Legacy</span><h2>Our <em>Story</em></h2></div>
+          <div className="hm-h"><span className="k">{t('03 · Legacy', '03 · विरासत')}</span><h2>{hi ? <>हमारी <em>कहानी</em></> : <>Our <em>Story</em></>}</h2></div>
           <div className="hm-split">
             <div className="hm-fig"><Tilt max={7} className="hm-fr wide glass"><div className="ph"><img src="/about/p10_i01.jpg" alt="Ground Zero Muri players with the Season 5 winners cheque" loading="lazy" /></div></Tilt></div>
             <div className="hm-tx">
-              <h2>More than a <em>place to play.</em></h2>
-              <p>Ground Zero Muri is the modern identity of the long-running Kasigoda Ground sporting community in Muri, Jharkhand. It began around 2005-06, when local senior players needed a large, flat ground, and it grew into a meeting point for generations: cricket, football, volleyball, badminton and the people who keep coming back.</p>
+              <h2>{hi ? <>खेलने की जगह से <em>कहीं बढ़कर।</em></> : <>More than a <em>place to play.</em></>}</h2>
+              <p>{t('Ground Zero Muri is the modern identity of the long-running Kasigoda Ground sporting community in Muri, Jharkhand. It began around 2005-06, when local senior players needed a large, flat ground, and it grew into a meeting point for generations: cricket, football, volleyball, badminton and the people who keep coming back.', 'ग्राउंड ज़ीरो मुरी, झारखंड के मुरी में सालों से चल रहे कसीगोडा ग्राउंड खेल समुदाय की आधुनिक पहचान है। इसकी शुरुआत लगभग 2005-06 में हुई, जब स्थानीय वरिष्ठ खिलाड़ियों को एक बड़े, समतल मैदान की ज़रूरत थी। फिर यह पीढ़ियों के मिलने की जगह बन गया: क्रिकेट, फुटबॉल, वॉलीबॉल, बैडमिंटन और वे लोग जो बार-बार लौटकर आते हैं।')}</p>
               <div className="hm-years">
-                {[['2005-06 Cricket', '#B6F23A'], ['2018 Football', '#FF7A1A'], ['2022 KPL', '#FFC84A'], ['2023 Volleyball', '#37D6FF']].map(([t, c]) => <span key={t} style={{ '--c': c }}>{t}</span>)}
+                {[[t('2005-06 Cricket', '2005-06 क्रिकेट'), '#B6F23A'], [t('2018 Football', '2018 फुटबॉल'), '#FF7A1A'], ['2022 KPL', '#FFC84A'], [t('2023 Volleyball', '2023 वॉलीबॉल'), '#37D6FF']].map(([t, c]) => <span key={t} style={{ '--c': c }}>{t}</span>)}
               </div>
               <div className="hm-cta">
-                <Link className="hm-btn p" href="/about">Read our story</Link>
-                <Link className="hm-btn g" href="/about?lang=hi">हिंदी में पढ़ें</Link>
+                <Link className="hm-btn p" href={aboutHref}>{t('Read our story', 'हमारी कहानी पढ़ें')}</Link>
+                <Link className="hm-btn g" href={hi ? '/about' : '/about?lang=hi'}>{hi ? 'Read in English' : 'हिंदी में पढ़ें'}</Link>
               </div>
             </div>
           </div>
         </Reveal>
 
         <Reveal>
-          <div className="hm-h"><span className="k">04 · League</span><h2>The <em>KPL</em></h2><p>Kasigoda Premier League</p></div>
+          <div className="hm-h"><span className="k">{t('04 · League', '04 · लीग')}</span><h2>{hi ? <>हमारी <em>KPL</em></> : <>The <em>KPL</em></>}</h2><p>{t('Kasigoda Premier League', 'कसीगोडा प्रीमियर लीग')}</p></div>
           <Tilt max={3} className="hm-kpl glass">
             <div className="hm-split">
               <div className="hm-fig"><Tilt max={8} className="hm-fr wide glass"><div className="ph"><img src="/about/p09_i02.jpg" alt="KPL winners with the cheque" loading="lazy" /></div></Tilt></div>
               <div className="hm-tx">
-                <div className="eb">Player-owned · Player-run</div>
-                <h2>Paper slips. <em style={{ color: 'var(--gold)' }}>Live bidding.</em></h2>
-                {kpl && kpl.champion && <div className="hm-champ"><span style={{ fontSize: '2rem' }}>🏆</span><div><b>KPL {kpl.season} Champions</b><small>{kpl.champion}</small></div></div>}
-                <p>Every year three teams, an auction at the ground and cold-morning matches decide the KPL champions. Scorecards, points tables and leaders of every season are on the KPL page.</p>
+                <div className="eb">{t('Player-owned · Player-run', 'खिलाड़ियों का · खिलाड़ियों द्वारा')}</div>
+                <h2>{hi ? 'काग़ज़ की पर्चियाँ। ' : 'Paper slips. '}<em style={{ color: 'var(--gold)' }}>{hi ? 'लाइव बोली।' : 'Live bidding.'}</em></h2>
+                {kpl && kpl.champion && <div className="hm-champ"><span style={{ fontSize: '2rem' }}>🏆</span><div><b>KPL {kpl.season} {t('Champions', 'चैंपियन')}</b><small>{kpl.champion}</small></div></div>}
+                <p>{t('Every year three teams, an auction at the ground and cold-morning matches decide the KPL champions. Scorecards, points tables and leaders of every season are on the KPL page.', 'हर साल तीन टीमें, मैदान पर नीलामी और सर्दी की सुबह के मैच KPL के चैंपियन तय करते हैं। हर सीज़न के स्कोरकार्ड, पॉइंट्स टेबल और लीडर KPL पेज पर हैं।')}</p>
                 <div className="hm-cta">
-                  <Link className="hm-btn p" href="/kpl" style={{ background: 'linear-gradient(180deg,#ffe08a,#FFC84A 50%,#FF7A1A)', color: '#1a0f00', boxShadow: '0 5px 0 #8a5a07,0 12px 30px rgba(255,200,74,.4)' }}>Open KPL stats</Link>
-                  <Link className="hm-btn g" href="/about?tab=kpl">KPL story</Link>
+                  <Link className="hm-btn p" href="/kpl" style={{ background: 'linear-gradient(180deg,#ffe08a,#FFC84A 50%,#FF7A1A)', color: '#1a0f00', boxShadow: '0 5px 0 #8a5a07,0 12px 30px rgba(255,200,74,.4)' }}>{t('Open KPL stats', 'KPL आँकड़े खोलें')}</Link>
+                  <Link className="hm-btn g" href={hi ? '/about?tab=kpl&lang=hi' : '/about?tab=kpl'}>{t('KPL story', 'KPL की कहानी')}</Link>
                 </div>
               </div>
             </div>
@@ -184,7 +198,7 @@ export default async function Home() {
 
         {players.length > 0 && (
           <Reveal>
-            <div className="hm-h"><span className="k">05 · Squad</span><h2>Our <em>Players</em></h2><p>Seniors first. One ID for every sport.</p></div>
+            <div className="hm-h"><span className="k">{t('05 · Squad', '05 · टीम')}</span><h2>{hi ? <>हमारे <em>खिलाड़ी</em></> : <>Our <em>Players</em></>}</h2><p>{t('Seniors first. One ID for every sport.', 'सीनियर पहले। हर खेल के लिए एक ID।')}</p></div>
             <Coverflow>
               {players.map((p, i) => (
                 <Tilt key={p.player_code} max={9} className="hm-pc glass">
@@ -198,20 +212,20 @@ export default async function Home() {
                 </Tilt>
               ))}
             </Coverflow>
-            <p style={{ textAlign: 'center' }}><Link className="hm-btn g" href="/players">See all players</Link></p>
+            <p style={{ textAlign: 'center' }}><Link className="hm-btn g" href="/players">{t('See all players', 'सभी खिलाड़ी देखें')}</Link></p>
           </Reveal>
         )}
 
         {cats.data && cats.data.length > 0 && (
           <Reveal>
-            <div className="hm-h"><span className="k">06 · Compete</span><h2>Our <em>Competitions</em></h2></div>
+            <div className="hm-h"><span className="k">{t('06 · Compete', '06 · मुकाबला')}</span><h2>{hi ? <>हमारी <em>प्रतियोगिताएँ</em></> : <>Our <em>Competitions</em></>}</h2></div>
             <div className="grid">
               {cats.data.map((c) => {
                 const mine = compList.filter((x) => x.category_id === c.id);
                 return (
                   <div className="cat" key={c.id}>
                     <h3><Link href={`/competitions?category=${c.id}`}>{c.name}</Link></h3>
-                    {mine.length === 0 ? <p className="muted">No competitions yet.</p> : mine.slice(0, 3).map((x) => <p key={x.id} style={{ margin: '.25rem 0' }}><Link href={`/competitions/${x.id}`}>{x.name}</Link></p>)}
+                    {mine.length === 0 ? <p className="muted">{t('No competitions yet.', 'अभी कोई प्रतियोगिता नहीं।')}</p> : mine.slice(0, 3).map((x) => <p key={x.id} style={{ margin: '.25rem 0' }}><Link href={`/competitions/${x.id}`}>{x.name}</Link></p>)}
                   </div>
                 );
               })}
@@ -220,33 +234,33 @@ export default async function Home() {
         )}
 
         <Reveal>
-          <div className="hm-h"><span className="k">07 · Gallery</span><h2>Moments that <em>inspire</em></h2></div>
+          <div className="hm-h"><span className="k">{t('07 · Gallery', '07 · गैलरी')}</span><h2>{hi ? <>प्रेरित करने वाले <em>पल</em></> : <>Moments that <em>inspire</em></>}</h2></div>
           <div className="hm-gl">
             {gallery.map((p) => (<Tilt key={p.id} max={12} className="tile glass"><Link href="/gallery"><img src={p.image_url} alt={p.caption || 'Ground Zero Muri photo'} loading="lazy" /></Link></Tilt>))}
           </div>
-          <p style={{ textAlign: 'center', marginTop: '1rem' }}><Link className="hm-btn g" href="/gallery">Open the gallery</Link></p>
+          <p style={{ textAlign: 'center', marginTop: '1rem' }}><Link className="hm-btn g" href="/gallery">{t('Open the gallery', 'गैलरी खोलें')}</Link></p>
         </Reveal>
 
         <Reveal>
-          <div className="hm-h"><span className="k">08 · Watch</span><h2>Relive the <em>action</em></h2></div>
+          <div className="hm-h"><span className="k">{t('08 · Watch', '08 · देखो')}</span><h2>{hi ? <>एक्शन को फिर से <em>जियो</em></> : <>Relive the <em>action</em></>}</h2></div>
           <div style={{ maxWidth: 720, margin: '0 auto' }}>
-            <VideoPreview v={video} />
+            <VideoPreview v={video} hi={hi} />
             {video && <p className="muted" style={{ margin: '.5rem 0 0' }}>{video.title}</p>}
-            <p style={{ textAlign: 'center', marginTop: '.8rem' }}><Link className="hm-btn g" href="/videos">All videos</Link></p>
+            <p style={{ textAlign: 'center', marginTop: '.8rem' }}><Link className="hm-btn g" href="/videos">{t('All videos', 'सभी वीडियो')}</Link></p>
           </div>
         </Reveal>
 
         {((news.data && news.data.length > 0) || event) && (
           <Reveal>
-            <div className="hm-h"><span className="k">09 · Updates</span><h2>Events &amp; <em>News</em></h2></div>
+            <div className="hm-h"><span className="k">{t('09 · Updates', '09 · अपडेट')}</span><h2>{hi ? <>इवेंट और <em>ख़बरें</em></> : <>Events &amp; <em>News</em></>}</h2></div>
             <div className="box">
               <div className="news">
                 {event && event.image_url && <Link href="/events"><img src={event.image_url} alt={event.title} /></Link>}
                 <div>
                   {event && <h3>{event.title}</h3>}
                   {event && <p className="muted">{[fmt(event.starts_at), event.venue].filter(Boolean).join(' · ')}</p>}
-                  {news.data && news.data.length > 0 && (<><h3>Latest Updates</h3><ul>{news.data.map((n) => <li key={n.id}>{n.title}</li>)}</ul></>)}
-                  <Link className="hm-btn g" href="/events">All events</Link>
+                  {news.data && news.data.length > 0 && (<><h3>{t('Latest Updates', 'ताज़ा अपडेट')}</h3><ul>{news.data.map((n) => <li key={n.id}>{n.title}</li>)}</ul></>)}
+                  <Link className="hm-btn g" href="/events">{t('All events', 'सभी इवेंट')}</Link>
                 </div>
               </div>
             </div>
@@ -254,9 +268,9 @@ export default async function Home() {
         )}
 
         <Tilt max={3} className="hm-join glass">
-          <h2>Join the <em style={{ color: 'var(--lime)', fontStyle: 'italic' }}>community</em></h2>
-          <p>Follow Ground Zero Muri and find us on the map. One ground, every generation.</p>
-          <Link className="hm-btn p" href="/about">Meet Ground Zero Muri</Link>
+          <h2>{hi ? <>हमारे <em style={{ color: 'var(--lime)', fontStyle: 'italic' }}>समुदाय</em> से जुड़ें</> : <>Join the <em style={{ color: 'var(--lime)', fontStyle: 'italic' }}>community</em></>}</h2>
+          <p>{t('Follow Ground Zero Muri and find us on the map. One ground, every generation.', 'ग्राउंड ज़ीरो मुरी को फ़ॉलो करें और हमें नक्शे पर ढूँढें। एक मैदान, हर पीढ़ी।')}</p>
+          <Link className="hm-btn p" href={aboutHref}>{t('Meet Ground Zero Muri', 'ग्राउंड ज़ीरो मुरी से मिलें')}</Link>
         </Tilt>
       </div>
     </div>
