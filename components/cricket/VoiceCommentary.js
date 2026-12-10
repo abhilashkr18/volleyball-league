@@ -5,7 +5,7 @@ import { ballKey, newLines, inningsEndLine, resultLine, startLine } from '@/lib/
 import { C, S } from './ui';
 
 const FEMALE = /female|woman|swara|kalpana|neerja|lekha|heera|aditi|priya|veena|kajal|google (हिन्दी|hindi)/i;
-const MALE = /(^|[^e])male|hemant|madhur|ravi|prabhat|kunal|rishi|sagar|rajesh|arjun|man\b/i;
+const MALE = /(^|[^e])male|hemant|madhur|ravi|prabhat|kunal|rishi|sagar|rajesh|arjun/i;
 
 // Picks a phone voice for the language. For "male" it looks for a male-sounding voice by name.
 function pickVoice(want, gender = 'm') {
@@ -115,7 +115,7 @@ export default function VoiceCommentary({ ctx }) {
             background: gender === g ? C.pink : 'transparent', color: gender === g ? '#06202c' : C.text, border: `2px solid ${C.pink}`,
           }}>{l}</button>
         ))}
-        {on && LANGS.map((
+        {on && LANGS.map((l) => (
           <button key={l.id} type="button" onClick={() => choose(l.id)} style={{
             padding: '.45rem .8rem', borderRadius: 999, fontWeight: 700, boxShadow: 'none',
             background: lang === l.id ? C.violet : 'transparent', color: lang === l.id ? '#06202c' : C.text, border: `2px solid ${C.violet}`,
