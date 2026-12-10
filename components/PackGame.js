@@ -2,41 +2,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import GzCard, { CARD_CSS, RAR_LABEL } from '@/components/GzCard';
+import { openPack, exchangeDupes, claimGift } from '@/app/arena/actions';
 
-const W = { bronze: 50, silver: 30, gold: 16, icon: 4 };
 const FX = { bronze: '#d99a5b', silver: '#dfe6f2', gold: '#FFD84D', icon: '#c77dff' };
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-const load = () => { try { return JSON.parse(localStorage.getItem('gz_cards') || '{}'); } catch { return {}; } };
-const lastDay = () => { try { return localStorage.getItem('gz_pack_day') || ''; } catch { return ''; } };
-
-function drawPack(players, owned) {
-  const by = { bronze: [], silver: [], gold: [], icon: [] };
-  players.forEach((p) => by[p.rar].push(p));
-  const rollRar = () => {
-    const ok = Object.keys(W).filter((r) => by[r].length);
-    let t = ok.reduce((a, r) => a + W[r], 0), x = Math.random() * t;
-    for (const r of ok) { if ((x -= W[r]) < 0) return r; }
-    return ok[0];
-  };
-  const pick = (rar, taken) => {
-    const pool = by[rar].filter((p) => !taken.has(p.code));
-    const base = pool.length ? pool : players.filter((p) => !taken.has(p.code));
-    let c = base[Math.floor(Math.random() * base.length)];
-    if (owned[c.code] && Math.random() < 0.4) { const fresh = base.filter((p) => !owned[p.code]); if (fresh.length) c = fresh[Math.floor(Math.random() * fresh.length)]; }
-    return c;
-  };
-  const taken = new Set(), out = [];
-  for (let i = 0; i < 3; i++) { let rar = rollRar(); if (i === 2 && out.every((c) => c.rar === 'bronze') && rar === 'bronze' && by.silver.length) rar = 'silver'; const c = pick(rar, taken); taken.add(c.code); out.push(c); }
-  return out.sort((a, b) => a.rating - b.rating);
-}
-
-export default function PackGame({ players }) {
-  const [owned, setOwned] = useState({});
-  const [ready, setReady] = useState(false);
-  const [canOpen, setCanOpen] = useState(false);
+export default function PackGame({ players, init, gifts, claims }) {
+  const [owned, setOwned] = useState(init.cards || {});
+  const [canOpen, setCanOpen] = useState(!!init.canOpen);
+  const [bonus, setBonus] = useState(init.bonus || 0);
   const [view, setView] = useState('home');
   const [pack, setPack] = useState([]);
   const [fresh, setFresh] = useState({});
+  const [qtys, setQtys] = useState({});
   const [idx, setIdx] = useState(0);
   const [flip, setFlip] = useState(false);
   const [fx, setFx] = useState(0);
@@ -44,14 +20,18 @@ export default function PackGame({ players }) {
   const [big, setBig] = useState(null);
   const [left, setLeft] = useState('');
   const [tilt, setTilt] = useState([0, 0]);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [myClaims, setMyClaims] = useState(claims || []);
+  const [party, setParty] = useState(false);
   const stage = useRef(null);
+  const byCode = useMemo(() => Object.fromEntries(players.map((p) => [p.code, p])), [players]);
 
-  useEffect(() => { setOwned(load()); setCanOpen(lastDay() !== today()); setReady(true); }, []);
   useEffect(() => {
     const t = setInterval(() => {
       const d = new Date(), end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d;
       setLeft(`${String(Math.floor(end / 3600000)).padStart(2, '0')}:${String(Math.floor((end % 3600000) / 60000)).padStart(2, '0')}:${String(Math.floor((end % 60000) / 1000)).padStart(2, '0')}`);
-      if (lastDay() !== today()) setCanOpen(true);
+      if (end < 1500) setCanOpen(true);
     }, 1000);
     return () => clearInterval(t);
   }, []);
@@ -59,18 +39,42 @@ export default function PackGame({ players }) {
   const counts = useMemo(() => {
     const c = { all: players.length, bronze: 0, silver: 0, gold: 0, icon: 0, own: 0, ownBy: { bronze: 0, silver: 0, gold: 0, icon: 0 } };
     players.forEach((p) => { c[p.rar]++; if (owned[p.code]) { c.own++; c.ownBy[p.rar]++; } });
+    c.dup = players.reduce((a, p) => a + Math.max(0, (owned[p.code] || 0) - 1), 0);
+    c.done = c.own === c.all && c.all > 0;
     return c;
   }, [players, owned]);
 
-  function open() {
-    if (!canOpen || !players.length) return;
-    const cards = drawPack(players, owned);
-    const nf = {}; cards.forEach((c) => { if (!owned[c.code]) nf[c.code] = true; });
-    const next = { ...owned }; cards.forEach((c) => { next[c.code] = (next[c.code] || 0) + 1; });
-    try { localStorage.setItem('gz_cards', JSON.stringify(next)); localStorage.setItem('gz_pack_day', today()); } catch {}
-    setOwned(next); setCanOpen(false); setPack(cards); setFresh(nf); setIdx(0); setFlip(false);
+  useEffect(() => {
+    if (!counts.done) return;
+    try { if (localStorage.getItem('gz_done_seen') !== '1') { setParty(true); localStorage.setItem('gz_done_seen', '1'); } } catch {}
+  }, [counts.done]);
+
+  async function open(useBonus = false) {
+    if (busy || (!useBonus && !canOpen) || (useBonus && bonus < 1)) return;
+    setBusy(true); setErr('');
+    const res = await openPack(useBonus);
+    setBusy(false);
+    if (!res || res.error || !res.picks) { setErr(res?.error || 'Kuch gadbad hui.'); if (res?.error && /khul chuka/i.test(res.error)) setCanOpen(false); return; }
+    const cards = res.picks.map((x) => byCode[x.code]).filter(Boolean).sort((a, b) => a.rating - b.rating);
+    const nf = {}, q = {}, next = { ...owned };
+    res.picks.forEach((x) => { q[x.code] = x.qty; if (x.qty === 1) nf[x.code] = true; next[x.code] = x.qty; });
+    setOwned(next); setQtys(q); setFresh(nf); setPack(cards); setIdx(0); setFlip(false);
+    if (useBonus) setBonus((b) => b - 1); else setCanOpen(false);
     setView('tear');
     setTimeout(() => setView('reveal'), 1250);
+  }
+  async function exchange() {
+    if (busy || counts.dup < 5) return;
+    setBusy(true); setErr('');
+    const res = await exchangeDupes();
+    setBusy(false);
+    if (!res || res.error) { setErr(res?.error || 'Kuch gadbad hui.'); return; }
+    setBonus((b) => b + 1);
+    setOwned((o) => {
+      const n = { ...o }; let need = 5;
+      Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)).forEach((k) => { if (need > 0 && n[k] > 1) { const t = Math.min(n[k] - 1, need); n[k] -= t; need -= t; } });
+      return n;
+    });
   }
   function tap() {
     const c = pack[idx];
@@ -97,17 +101,21 @@ export default function PackGame({ players }) {
         <button className={view === 'album' ? 'on' : ''} onClick={() => setView('album')}>📚 Album <small>{counts.own}/{counts.all}</small></button>
       </div>
 
+      <GiftBox gifts={gifts} counts={counts} claims={myClaims} onClaimed={(c) => setMyClaims((m) => [...m, c])} />
       {view === 'home' && (
         <section className="pg-home">
           <div className="pk-wrap" onPointerMove={move} onPointerLeave={() => setTilt([0, 0])}>
-            <div className="pk" style={{ transform: `rotateX(${tilt[0]}deg) rotateY(${tilt[1]}deg)` }} onClick={open}>
+            <div className="pk" style={{ transform: `rotateX(${tilt[0]}deg) rotateY(${tilt[1]}deg)` }} onClick={() => open(false)}>
               <div className="pk-edge t" /><div className="pk-body"><b>GZ</b><small>ARENA</small><em>DAILY PACK</em><span>3 PLAYER CARDS</span><i /></div><div className="pk-edge" />
             </div>
           </div>
-          {ready && (canOpen
-            ? <button className="pg-cta" onClick={open}>🎁 OPEN TODAY&apos;S PACK</button>
-            : <div className="pg-wait"><small>NEXT FREE PACK IN</small><b>{left || '--:--:--'}</b></div>)}
+          {canOpen
+            ? <button className="pg-cta" onClick={() => open(false)} disabled={busy}>{busy ? 'OPENING...' : "🎁 OPEN TODAY'S PACK"}</button>
+            : <div className="pg-wait"><small>NEXT FREE PACK IN</small><b>{left || '--:--:--'}</b></div>}
+          {bonus > 0 && <div><button className="pg-bonus" onClick={() => open(true)} disabled={busy}>⚡ OPEN BONUS PACK ({bonus})</button></div>}
+          {err && <p className="pg-err">{err}</p>}
           <p className="pg-note">Roz ek free pack. Har pack mein 3 player cards. Rarity asli stats se aati hai.</p>
+          <Exchange counts={counts} busy={busy} onGo={exchange} />
           <div className="pg-prog"><div className="pg-bar"><i style={{ width: `${counts.all ? (counts.own / counts.all) * 100 : 0}%` }} /></div><span>{counts.own} / {counts.all} cards collected</span></div>
           <div className="pg-rar">{['icon', 'gold', 'silver', 'bronze'].map((r) => <span key={r} className={`rr-${r}`}><b>{counts.ownBy[r]}/{counts[r]}</b>{RAR_LABEL[r]}</span>)}</div>
         </section>
@@ -128,7 +136,7 @@ export default function PackGame({ players }) {
               <div className="pg-hint">
                 {!flip && 'TAP TO REVEAL'}
                 {flip && fresh[cur.code] && <b className="pg-new">NEW!</b>}
-                {flip && !fresh[cur.code] && <b className="pg-dup">DUPLICATE x{owned[cur.code]}</b>}
+                {flip && !fresh[cur.code] && <b className="pg-dup">DUPLICATE x{qtys[cur.code] || owned[cur.code]}</b>}
               </div>
               {flip && (cur.rar === 'icon' || cur.rar === 'gold') && <div className={`pg-ban b-${cur.rar}`}>{cur.rar === 'icon' ? '💀 ICON WALKOUT! 💀' : '⭐ GOLD PULL! ⭐'}</div>}
               {flip && <div className="pg-next">{idx < pack.length - 1 ? 'Next card →' : 'See all cards →'}</div>}
@@ -149,6 +157,8 @@ export default function PackGame({ players }) {
 
       {view === 'album' && (
         <section className="pg-album">
+          <Exchange counts={counts} busy={busy} onGo={exchange} />
+          {err && <p className="pg-err">{err}</p>}
           <div className="pg-prog"><div className="pg-bar"><i style={{ width: `${counts.all ? (counts.own / counts.all) * 100 : 0}%` }} /></div><span>{counts.own} / {counts.all} collected</span></div>
           <div className="pg-chips">
             {[['all', 'All', '#fff'], ['icon', 'Icon', '#c77dff'], ['gold', 'Gold', '#F5B820'], ['silver', 'Silver', '#cfd6e4'], ['bronze', 'Bronze', '#d99a5b']].map(([k, l, c]) => (
@@ -164,6 +174,12 @@ export default function PackGame({ players }) {
         </section>
       )}
 
+      {party && (
+        <div className="pg-party" onClick={() => setParty(false)}>
+          {Array.from({ length: 70 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 14) * 0.18}s`, background: ['#FFE27A', '#c77dff', '#38BDF8', '#22E58B', '#FF6A00', '#fff'][i % 6] }} />)}
+          <div><span>🏆</span><h2>ALBUM COMPLETE!</h2><p>Tumne saare GZ cards collect kar liye. Neeche gift claim karo!</p><b>Tap to continue</b></div>
+        </div>
+      )}
       {big && (
         <div className="pg-modal" onClick={() => setBig(null)}>
           <div onClick={(e) => e.stopPropagation()}>
@@ -174,6 +190,59 @@ export default function PackGame({ players }) {
         </div>
       )}
     </div>
+  );
+}
+
+function Exchange({ counts, busy, onGo }) {
+  if (counts.dup < 1) return null;
+  return (
+    <div className="pg-ex">
+      <span>♻ Duplicate cards: <b>{counts.dup}</b> (5 ke badle 1 bonus pack)</span>
+      <button onClick={onGo} disabled={busy || counts.dup < 5}>Exchange</button>
+    </div>
+  );
+}
+
+function GiftBox({ gifts, counts, claims, onClaimed }) {
+  const [f, setF] = useState({ name: '', code: '', phone: '' });
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!gifts || !gifts.length) return null;
+  const g = gifts[0];
+  const mine = (claims || []).find((c) => String(c.gift_id) === String(g.id));
+  const slotsLeft = g.max_winners ? Math.max(0, g.max_winners - g.taken) : null;
+  async function submit(e) {
+    e.preventDefault(); setBusy(true); setMsg('');
+    const res = await claimGift(g.id, f.name, f.code, f.phone);
+    setBusy(false);
+    if (res?.ok) onClaimed({ id: res.id, gift_id: g.id, status: 'pending' });
+    else setMsg(res?.error || 'Kuch gadbad hui.');
+  }
+  return (
+    <section className="gb">
+      <div className="gb-h">
+        {g.image_url ? <img src={g.image_url} alt="" /> : <span className="gb-e">🎁</span>}
+        <div>
+          <small>GROUND ZERO GIFT</small>
+          <h3>{g.title}</h3>
+          {g.description && <p>{g.description}</p>}
+        </div>
+      </div>
+      <div className="gb-rule">Poora album complete karo aur ye gift jeeto! {slotsLeft !== null && <b>{slotsLeft > 0 ? `Sirf ${slotsLeft} gift bache hain` : 'Sabhi gifts claim ho chuke'}</b>}</div>
+      <div className="gb-bar"><i style={{ width: `${counts.all ? (counts.own / counts.all) * 100 : 0}%` }} /><em>{counts.own} / {counts.all}</em></div>
+      {mine ? (
+        <div className="gb-ok">✅ Claim #{mine.id} mil gaya. Status: <b>{mine.status === 'delivered' ? 'Gift de diya gaya 🎉' : 'Management tumse contact karegi'}</b></div>
+      ) : counts.done && slotsLeft !== 0 ? (
+        <form className="gb-form" onSubmit={submit}>
+          <b>🎉 Tum jeet gaye! Gift claim karo:</b>
+          <input placeholder="Poora naam" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required maxLength={60} />
+          <input placeholder="GZM ID (agar hai, jaise GZM-000001)" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} maxLength={12} />
+          <input placeholder="Phone number" inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} required maxLength={16} />
+          <button disabled={busy}>{busy ? 'Sending...' : '🎁 CLAIM MY GIFT'}</button>
+          {msg && <p className="pg-err">{msg}</p>}
+        </form>
+      ) : null}
+    </section>
   );
 }
 
@@ -248,4 +317,32 @@ const CSS = `
 .pg-modal{position:fixed;inset:0;z-index:9999;background:rgba(3,0,10,.85);backdrop-filter:blur(8px);display:grid;place-items:center;text-align:center;overflow:auto;padding:1rem}
 .pg-modal>div{display:flex;flex-direction:column;align-items:center;gap:.7rem}
 .pg-modal .gc{margin-bottom:.4rem}.pg-modal a{color:#c9b8ff;font-weight:700}
+
+.pg-bonus{all:unset;cursor:pointer;margin-top:.7rem;padding:.6rem 1.4rem;border-radius:14px;font-family:var(--font-head),Impact,sans-serif;letter-spacing:.08em;color:#04170d;background:linear-gradient(180deg,#A7F8D2,#22E58B);border-bottom:5px solid #0b6b3f;box-shadow:0 0 18px rgba(34,229,139,.6)}
+.pg-cta:disabled,.pg-bonus:disabled{opacity:.6}
+.pg-err{color:#ff8fa3;font-weight:700;margin:.6rem 1rem}
+.pg-ex{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:.8rem 0;padding:.6rem .9rem;border-radius:14px;background:#0d0a18;border:1.5px dashed #6b2bd9;font-size:.9rem;text-align:left}
+.pg-ex b{color:#c77dff}.pg-ex button{all:unset;cursor:pointer;flex:none;padding:.45rem .9rem;border-radius:10px;background:#c77dff;color:#1a0a2e;font-weight:800}.pg-ex button:disabled{opacity:.35;cursor:default}
+.gb{margin:0 0 1.2rem;padding:1rem;border-radius:22px;border:2px solid #F5B820;border-bottom:6px solid #8f6700;background:linear-gradient(160deg,#2a1d05,#0c0903 70%);box-shadow:0 0 30px rgba(245,184,32,.25)}
+.gb-h{display:flex;gap:.9rem;align-items:center}
+.gb-h img{width:84px;height:84px;object-fit:cover;border-radius:14px;border:2px solid #FFE27A}
+.gb-e{font-size:3.4rem;width:84px;text-align:center}
+.gb-h small{letter-spacing:.35em;color:#F5B820;font-weight:800;font-size:.65rem}
+.gb-h h3{font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:1.7rem;margin:.1rem 0;color:#fff;text-shadow:0 3px 0 #6b4c00;text-transform:uppercase}
+.gb-h p{margin:0;color:#d8c89a;font-size:.9rem}
+.gb-rule{margin:.8rem 0 .5rem;color:#e9dca8;font-size:.92rem}.gb-rule b{color:#FFE27A;margin-left:.3rem}
+.gb-bar{position:relative;height:22px;border-radius:99px;background:#000;border:2px solid #3a2b08;overflow:hidden}
+.gb-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#FFE27A,#F5B820);box-shadow:0 0 14px rgba(245,184,32,.8)}
+.gb-bar em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:.8rem;color:#fff;text-shadow:0 1px 3px #000}
+.gb-ok{margin-top:.8rem;padding:.7rem .9rem;border-radius:12px;background:rgba(34,229,139,.12);border:1.5px solid #22E58B;color:#cffff0}
+.gb-form{display:flex;flex-direction:column;gap:.5rem;margin-top:.9rem}
+.gb-form b{color:#FFE27A}
+.gb-form input{font:inherit;padding:.65rem .8rem;border-radius:10px;border:1.5px solid #6b4c00;background:#0a0804;color:#fff}
+.gb-form button{all:unset;cursor:pointer;text-align:center;padding:.8rem;border-radius:14px;font-family:var(--font-head),Impact,sans-serif;font-size:1.25rem;letter-spacing:.08em;color:#1a1200;background:linear-gradient(180deg,#FFE27A,#F5B820 60%,#C98A00);border-bottom:5px solid #8f6700;box-shadow:0 0 22px rgba(245,184,32,.6)}
+.pg-party{position:fixed;inset:0;z-index:10000;background:rgba(5,2,15,.88);display:grid;place-items:center;text-align:center;overflow:hidden;padding:1rem}
+.pg-party i{position:absolute;top:-20px;width:10px;height:18px;border-radius:2px;animation:conf 3.2s linear infinite}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}
+.pg-party div{position:relative}.pg-party span{font-size:5rem;display:block;animation:pop .6s}
+.pg-party h2{font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:2.6rem;margin:.3rem 0;color:#FFE27A;text-shadow:0 4px 0 #6b4c00,0 0 30px rgba(245,184,32,.8)}
+.pg-party p{color:#e9dca8;max-width:300px;margin:0 auto 1rem}.pg-party b{letter-spacing:.3em;font-size:.75rem;color:#b9a8ff}
 `;
