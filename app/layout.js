@@ -5,6 +5,7 @@ import JoinMenu from '@/components/JoinMenu';
 import AuctionNavBadge from '@/components/AuctionNavBadge';
 import NavCompare from '@/components/NavCompare';
 import OwnerTag from '@/components/OwnerTag';
+import KhabarNav from '@/components/KhabarNav';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
             <nav className="menu" aria-label="Main">
                   <Link href="/">Home</Link>
               <Link href="/auction">Auction <AuctionNavBadge /></Link>
+              <KhabarNav />
               <Link href="/about">About</Link>
               <Link href="/sports">Sports</Link>
               <Link href="/gallery">Gallery</Link>
