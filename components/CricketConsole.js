@@ -12,7 +12,7 @@ const tbl = { width: '100%', borderCollapse: 'collapse', fontSize: '.95rem' };
 const td = { padding: '.3rem .25rem', textAlign: 'right' };
 const tdl = { ...td, textAlign: 'left' };
 
-export default function CricketConsole({ match: m, balls, names, teams }) {
+export default function CricketConsole({ match: m, balls, names, teams, compact = false }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [err, setErr] = useState('');
@@ -84,6 +84,7 @@ export default function CricketConsole({ match: m, balls, names, teams }) {
 
   return (
     <div>
+      {!compact && (
       <section className="panel" style={{ textAlign: 'center' }}>
         {inn === 2 && <p className="muted" style={{ margin: 0 }}>{teams[first]} {i1.runs}/{i1.wickets} ({i1.overs})</p>}
         <h2 style={{ margin: '.3rem 0' }}>{teams[batTeam]} {cur ? `${cur.runs}/${cur.wickets}` : '0/0'} <span className="muted" style={{ fontSize: '1rem' }}>({cur ? cur.overs : '0.0'} / {m.cr_overs})</span></h2>
@@ -94,6 +95,7 @@ export default function CricketConsole({ match: m, balls, names, teams }) {
         </p>
         {cur?.overBalls?.length > 0 && <p style={{ margin: '.4rem 0 0' }}>This over: {cur.overBalls.join('  ')}</p>}
       </section>
+      )}
 
       {st.result ? (
         <section className="panel" style={{ textAlign: 'center' }}>
