@@ -25,6 +25,7 @@ export default async function Dashboard() {
         <div className="cat"><h3>Awards</h3><Link className="btn" href="/admin/awards">Manage awards</Link></div>
         <div className="cat"><h3>Hall of Fame</h3><Link className="btn" href="/admin/hall-of-fame">Manage Hall of Fame</Link></div>
         <div className="cat"><h3>Trophy Room</h3><Link className="btn" href="/admin/trophies">Manage trophies</Link></div>
+  <div className="cat"><h3>GZ Arena</h3><Link className="btn" href="/admin/arena">Manage Arena</Link></div>
   <div className="cat"><h3>Club Fund</h3><Link className="btn" href="/admin/fund">Manage fund</Link></div>
         <div className="cat"><h3>Highlights</h3><Link className="btn" href="/admin/highlights">Manage highlights</Link></div>
         <div className="cat"><h3>Photo Contest</h3><Link className="btn" href="/admin/photo-contest">Manage contest</Link></div>
