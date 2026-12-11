@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { skillsFor } from '@/lib/auction';
+import RegisterForm from '@/components/RegisterForm';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Registration | Ground Zero Muri' };
@@ -9,9 +10,14 @@ export const metadata = { title: 'Registration | Ground Zero Muri' };
 const ERR = {
   closed: 'Registration abhi band hai.',
   name: 'Poora naam likho (2 se 60 letters).',
-  phone: 'Phone number 10 digit ka sahi likho.',
-  code: 'Ye GZM ID nahi mili. Sahi ID likho ya khali chhod do.',
-  dup: 'Is phone number se pehle hi registration ho chuka hai.',
+  phone: 'Phone number 10 digit ka sahi likho ya khali chhod do.',
+  emergency: 'Emergency number 10 digit ka sahi likho ya khali chhod do.',
+  dob: 'Date of birth sahi daalo.',
+  required: 'Saare Required sawalon ke jawab do.',
+  kpl: 'KPL khele ho to kam se kam ek KPL number tick karo.',
+  declare: 'Neeche Declaration par tick karna zaroori hai.',
+  code: 'Ye Ground Zero ID nahi mili. Profile me dekh kar sahi ID daalo (jaise GZM-000052).',
+  dup: 'Ye registration pehle hi ho chuka hai (same naam + date of birth, ya same ID).',
   full: 'Registration full ho gaya.',
   x: 'Kuch gadbad hui. Dobara try karo.',
 };
@@ -21,10 +27,16 @@ async function submit(fd) {
   'use server';
   const sb = supabaseServer();
   const comp = String(fd.get('comp') || '');
-  const { data } = await sb.rpc('reg_submit', {
-    p_comp: comp, p_name: String(fd.get('name') || ''), p_phone: String(fd.get('phone') || ''),
-    p_skill: String(fd.get('skill') || ''), p_code: String(fd.get('code') || ''),
-  });
+  const g = (k) => String(fd.get(k) || '');
+  const kplq = g('kplq');
+  const nums = fd.getAll('kplnum').map(String).filter((n) => /^[1-9]$/.test(n));
+  const kpl = kplq === 'no' ? 'none' : kplq === 'yes' ? [...new Set(nums)].join(',') : '';
+  const payload = {
+    member: g('member'), name: g('name'), nickname: g('nickname'), dob: g('dob'), about: g('about'), place: g('place'),
+    code: g('code'), phone: g('phone'), role: g('role'), bat: g('bat'), bowl: g('bowl'), keeper: g('keeper'), exp: g('exp'),
+    kpl, avail: g('avail'), emergency: g('emergency'), extra: g('extra'), declared: g('declared'),
+  };
+  const { data } = await sb.rpc('reg_submit', { p_comp: comp, p: payload });
   if (data && data.id) redirect(`/register/${comp}?done=${data.id}&o=${data.outside ? 1 : 0}`);
   redirect(`/register/${comp}?error=${(data && data.error) || 'x'}`);
 }
@@ -99,21 +111,9 @@ export default async function Register({ params, searchParams }) {
           <p className="muted">{searchParams.o === '1' ? 'Tum "OUTSIDE" player ke roop me register hue ho. ' : ''}Admin approve karega to tumhara naam neeche list me aa jayega. Is page ka screenshot rakh lo.</p>
         </div>
       ) : open ? (
-        <form action={submit} className="rg-box">
-          {searchParams.error && <div className="err">{ERR[searchParams.error] || ERR.x}</div>}
-          <input type="hidden" name="comp" value={id} />
-          <label htmlFor="name">Poora naam</label>
-          <input id="name" name="name" required minLength={2} maxLength={60} autoComplete="name" />
-          <label htmlFor="phone">Phone number</label>
-          <input id="phone" name="phone" type="tel" inputMode="numeric" required minLength={10} maxLength={15} autoComplete="tel" />
-          <label htmlFor="skill">Tum kya ho?</label>
-          <input id="skill" name="skill" list="rg-skills" maxLength={40} placeholder="Batsman, Bowler, All-rounder..." />
-          <datalist id="rg-skills">{skills.map((s) => <option key={s} value={s} />)}</datalist>
-          <label htmlFor="code">GZM ID (agar hai)</label>
-          <input id="code" name="code" maxLength={20} placeholder="rohan5736GZM" autoCapitalize="none" />
-          <p className="muted" style={{ margin: '.3rem 0 0' }}>ID nahi hai to khali chhod do. Tab tum <b>OUTSIDE player</b> ke roop me register hoge, koi dikkat nahi.</p>
-          <button type="submit" className="rg-go">📝 REGISTER KARO</button>
-        </form>
+        <div className="rg-box">
+          <RegisterForm action={submit} comp={id} cricket={/cricket/i.test(comp.sports?.name || '')} skills={skills} error={searchParams.error} errors={ERR} />
+        </div>
       ) : (
         <div className="rg-box"><h3>Registration abhi band hai</h3><p className="muted">{w?.opens_at && new Date(w.opens_at) > now ? `Ye ${ist(w.opens_at)} se khulega.` : 'Ya to abhi khula nahi, ya time khatam ho gaya.'}</p></div>
       )}
