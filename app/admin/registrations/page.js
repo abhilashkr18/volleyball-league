@@ -116,9 +116,10 @@ export default async function AdminRegistrations({ searchParams }) {
               <form key={r.id} action={updateReg} style={{ borderTop: '1px solid var(--line)', marginTop: '.8rem', paddingTop: '.7rem' }}>
                 <input type="hidden" name="id" value={r.id} />
                 <p style={{ margin: '0 0 .3rem' }}><b>#{r.id} {r.name}</b> {r.is_outside ? <span className="muted">· OUTSIDE</span> : <span className="code">{r.player_code}</span>} <span className="muted">· {ST[r.status]}{r.lot_id ? ' · auction me' : ''}</span></p>
-                <p style={{ margin: '0 0 .4rem' }}>📞 <a href={`tel:${r.phone}`}>{r.phone}</a></p>
+                <p style={{ margin: '0 0 .3rem' }}>{r.nickname ? `"${r.nickname}" · ` : ''}{r.age ? `${r.age} yrs · ` : ''}{r.place ? `${r.place} · ` : ''}📞 {r.phone ? <a href={`tel:${r.phone}`}>{r.phone}</a> : 'no number'}{r.emergency ? ` · SOS ${r.emergency}` : ''}</p>
+                <p className="muted" style={{ margin: '0 0 .4rem', fontSize: '.85rem' }}>{[r.bat_style, r.bowl_style, r.keeper && `WK: ${r.keeper}`, r.experience, r.kpl_played && (r.kpl_played === 'none' ? 'KPL: no' : `KPL ${r.kpl_played}`), r.availability && `Avail: ${r.availability}`].filter(Boolean).join(' · ')}{r.about ? ` — "${r.about}"` : ''}{r.extra ? ` — Note: ${r.extra}` : ''}</p>
                 <div className="row">
-                  <div><label>Skill</label><input name="skill" defaultValue={r.skill || ''} maxLength={40} /></div>
+                  <div><label>Role</label><input name="skill" defaultValue={r.skill || ''} maxLength={40} /></div>
                   <div><label>GZM ID (khali = outside)</label><input name="player_code" defaultValue={r.player_code || ''} /></div>
                 </div>
                 <div className="row">
