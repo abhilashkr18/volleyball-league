@@ -15,10 +15,26 @@ export default async function AuctionHome() {
   const live = list.filter((x) => x.status === 'live');
   if (live.length === 1) redirect(`/auction/${live[0].competition_id}`);
 
+  // Open player registrations (nayi cheez)
+  const { data: wins } = await sb.from('reg_windows').select('competition_id,closes_at,auction_at').eq('is_open', true);
+  const openWins = (wins || []).filter((w) => !w.closes_at || new Date(w.closes_at) > new Date());
+  const wids = openWins.map((w) => w.competition_id);
+  const [{ data: rcomps }, { data: rcounts }] = await Promise.all([
+    wids.length ? sb.from('competitions').select('id,name,sports(name)').in('id', wids) : Promise.resolve({ data: [] }),
+    wids.length ? sb.rpc('reg_counts') : Promise.resolve({ data: {} }),
+  ]);
+
   return (
     <main className="wrap">
       <h1>Player <em style={{ color: 'var(--or)', fontStyle: 'normal' }}>Auction</em></h1>
       <p className="muted">Watch teams bid for players live, right from your phone.</p>
+      {(rcomps || []).map((c) => (
+        <Link key={c.id} href={`/register/${c.id}`} className="box" style={{ display: 'block', textDecoration: 'none', color: 'inherit', borderColor: '#22E58B', margin: '1rem 0', boxShadow: '0 0 26px rgba(34,229,139,.25)' }}>
+          <p className="muted" style={{ margin: 0 }}>📝 PLAYER REGISTRATION OPEN · {c.sports?.name}</p>
+          <h3 style={{ margin: '.3rem 0' }}>{c.name}</h3>
+          <span className="code" style={{ color: '#22E58B' }}>{(rcounts || {})[c.id] || 0} registered · Abhi register karo →</span>
+        </Link>
+      ))}
       {list.length === 0 && <p className="muted">No auction has been scheduled yet. Check back soon.</p>}
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))' }}>
         {list.map((x) => (
