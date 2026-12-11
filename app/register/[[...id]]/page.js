@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { skillsFor } from '@/lib/auction';
 import RegisterForm from '@/components/RegisterForm';
+import { REG_CSS } from '@/lib/gzTheme';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Registration | Ground Zero Muri' };
@@ -41,16 +42,9 @@ async function submit(fd) {
   redirect(`/register/${comp}?error=${(data && data.error) || 'x'}`);
 }
 
-const CSS = `
-.rg{--a:#FF2D55;--b:#FF9A3D}
-.rg h1{font-size:clamp(2.2rem,10vw,3.6rem);margin:.2rem 0;background:linear-gradient(180deg,#fff,var(--b) 55%,var(--a));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 16px rgba(255,45,85,.4))}
-.rg-box{background:linear-gradient(160deg,rgba(255,45,85,.12),rgba(255,255,255,.03));border:1px solid rgba(255,45,85,.5);border-radius:16px;padding:1rem;margin:1rem 0;box-shadow:0 12px 30px -14px #000}
-.rg-date{display:inline-block;background:#000;border:1px solid var(--a);border-radius:12px;padding:.5rem .9rem;font-weight:800}
-.rg-tag{display:inline-block;font-size:.68rem;font-weight:900;letter-spacing:.08em;padding:.1rem .5rem;border-radius:99px;background:#38BDF8;color:#04202e;margin-left:.4rem;vertical-align:middle}
-.rg-go{font:inherit;font-weight:900;letter-spacing:.05em;width:100%;padding:.9rem;border-radius:14px;border:0;background:linear-gradient(180deg,#ff4468,#b3001f);color:#fff;box-shadow:0 6px 0 #5e0010,0 0 22px rgba(255,45,85,.5);cursor:pointer;margin-top:1rem}
-.rg-ok{border-color:#22E58B;background:linear-gradient(160deg,rgba(34,229,139,.15),rgba(255,255,255,.03))}
-.rg-li{display:flex;justify-content:space-between;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
-`;
+const Marq = ({ text }) => (
+  <div className="rg-marq" aria-hidden="true"><div>{Array.from({ length: 12 }).map((_, i) => <span key={i}>{text}</span>)}</div></div>
+);
 
 export default async function Register({ params, searchParams }) {
   const sb = supabaseServer();
@@ -65,15 +59,20 @@ export default async function Register({ params, searchParams }) {
       sb.rpc('reg_counts'),
     ]);
     return (
-      <main className="wrap rg" style={{ maxWidth: 720 }}>
-        <style dangerouslySetInnerHTML={{ __html: CSS }} />
-        <h1>REGISTRATION</h1>
-        {(comps || []).length === 0 && <p className="muted">Abhi koi registration open nahi hai. Jald hi khulega.</p>}
+      <main className="rg">
+        <style dangerouslySetInnerHTML={{ __html: REG_CSS }} />
+        <div className="rg-bg" />
+        <Marq text="🔥 REGISTRATIONS OPEN • GROUND ZERO MURI •" />
+        <section className="rg-hero">
+          <p className="rg-kick">GROUND ZERO MURI</p>
+          <h1 className="rg-title">Registration</h1>
+        </section>
+        {(comps || []).length === 0 && <p className="rg-note">Abhi koi registration open nahi hai. Jald hi khulega. 🔥</p>}
         {(comps || []).map((c) => (
-          <Link key={c.id} href={`/register/${c.id}`} className="rg-box" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
-            <p className="muted" style={{ margin: 0 }}>{c.sports?.name}</p>
-            <h3 style={{ margin: '.2rem 0' }}>{c.name}</h3>
-            <span className="code">{(counts || {})[c.id] || 0} registered · Register karo →</span>
+          <Link key={c.id} href={`/register/${c.id}`} className="rg-card" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
+            <p className="rg-kick">{c.sports?.name}</p>
+            <h2 className="rg-h" style={{ margin: '.2rem 0' }}>{c.name}</h2>
+            <span className="rg-chip hot">{(counts || {})[c.id] || 0} REGISTERED · REGISTER KARO →</span>
           </Link>
         ))}
       </main>
@@ -91,42 +90,51 @@ export default async function Register({ params, searchParams }) {
   const approved = (pub && pub.approved) || [];
   const days = w?.auction_at ? Math.ceil((new Date(w.auction_at) - now) / 86400000) : null;
   const skills = skillsFor(comp.sports?.name);
+  const sport = comp.sports?.name || '';
 
   return (
-    <main className="wrap rg" style={{ maxWidth: 720 }}>
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <p><Link href="/auction">← Auction</Link></p>
-      <p className="muted" style={{ margin: 0 }}>{comp.sports?.name} · Player registration</p>
-      <h1>{comp.name}</h1>
+    <main className="rg">
+      <style dangerouslySetInnerHTML={{ __html: REG_CSS }} />
+      <div className="rg-bg" />
+      <Marq text={open ? `🔥 REGISTRATION OPEN • ${comp.name.toUpperCase()} • GROUND ZERO MURI •` : `⏳ ${comp.name.toUpperCase()} • GROUND ZERO MURI •`} />
+      <p style={{ margin: '1rem 0 0' }}><Link href="/auction">← Auction</Link></p>
 
-      {w?.auction_at && (
-        <p><span className="rg-date">🔨 Auction: {ist(w.auction_at)}{days !== null && days >= 0 ? ` · ${days === 0 ? 'Aaj!' : `${days} din baaki`}` : ''}</span> <span className="muted">(date badal sakti hai)</span></p>
-      )}
-      {w?.note && <p>{w.note}</p>}
+      <section className="rg-hero">
+        <p className="rg-kick">{sport} · PLAYER REGISTRATION</p>
+        <h1 className="rg-title">{comp.name}</h1>
+        <div className="rg-chips">
+          {open ? <span className="rg-chip hot">● REGISTRATION OPEN</span> : <span className="rg-chip">REGISTRATION CLOSED</span>}
+          {w?.auction_at && <span className="rg-chip">🔨 {ist(w.auction_at)}{days !== null && days >= 0 ? ` · ${days === 0 ? 'AAJ!' : `${days} DIN BAAKI`}` : ''}</span>}
+          <span className="rg-chip ok">{pub ? pub.total : 0} REGISTERED</span>
+        </div>
+        {w?.auction_at && <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>(auction ki date badal sakti hai)</p>}
+        {w?.note && <p className="rg-note">{w.note}</p>}
+      </section>
 
       {searchParams.done ? (
-        <div className="rg-box rg-ok">
-          <h3>✅ Registration ho gaya!</h3>
-          <p>Tumhara registration number: <b>#{searchParams.done}</b></p>
-          <p className="muted">{searchParams.o === '1' ? 'Tum "OUTSIDE" player ke roop me register hue ho. ' : ''}Admin approve karega to tumhara naam neeche list me aa jayega. Is page ka screenshot rakh lo.</p>
+        <div className="rg-ticket">
+          <p className="big">✅ REGISTRATION DONE!</p>
+          <p style={{ margin: '.3rem 0 0' }}>Tumhara registration number</p>
+          <p className="no">#{searchParams.done}</p>
+          <p className="muted" style={{ margin: 0 }}>{searchParams.o === '1' ? 'Tum OUTSIDE player ke roop me register hue ho. ' : ''}Admin approve karega to tumhara naam neeche list me aa jayega. Is page ka screenshot rakh lo. 📸</p>
         </div>
       ) : open ? (
-        <div className="rg-box">
-          <RegisterForm action={submit} comp={id} cricket={/cricket/i.test(comp.sports?.name || '')} skills={skills} error={searchParams.error} errors={ERR} />
-        </div>
+        <RegisterForm action={submit} comp={id} cricket={/cricket/i.test(sport)} skills={skills} error={searchParams.error} errors={ERR} />
       ) : (
-        <div className="rg-box"><h3>Registration abhi band hai</h3><p className="muted">{w?.opens_at && new Date(w.opens_at) > now ? `Ye ${ist(w.opens_at)} se khulega.` : 'Ya to abhi khula nahi, ya time khatam ho gaya.'}</p></div>
+        <div className="rg-card"><h2 className="rg-h" style={{ marginTop: 0 }}>Registration abhi band hai</h2><p className="muted" style={{ margin: 0 }}>{w?.opens_at && new Date(w.opens_at) > now ? `Ye ${ist(w.opens_at)} se khulega.` : 'Ya to abhi khula nahi, ya time khatam ho gaya.'}</p></div>
       )}
 
-      <h3>Registered players ({approved.length})</h3>
-      <p className="muted">Ye woh players hain jinhe admin ne approve kar diya hai. Auction me yahi aayenge.{pub ? ` Abhi tak kul ${pub.total} registrations.` : ''}</p>
+      <h2 className="rg-h">Registered players ({approved.length})</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Jinhe admin ne approve kar diya hai. Auction me yahi aayenge.</p>
       {approved.length === 0 && <p className="muted">Abhi koi approved player nahi.</p>}
-      {approved.map((p, i) => (
-        <div key={i} className="rg-li">
-          <span><b>{p.name}</b>{p.outside && <span className="rg-tag">OUTSIDE</span>}</span>
-          <span className="muted">{[p.skill, p.cat].filter(Boolean).join(' · ')}</span>
-        </div>
-      ))}
+      <div className="rg-grid">
+        {approved.map((p, i) => (
+          <div key={i} className="rg-pl">
+            <i>{String(p.name || '?')[0]}</i>
+            <span><b>{p.name}{p.outside && <span className="rg-tag">OUTSIDE</span>}</b><small>{[p.skill, p.cat].filter(Boolean).join(' · ')}</small></span>
+          </div>
+        ))}
+      </div>
     </main>
   );
 }
