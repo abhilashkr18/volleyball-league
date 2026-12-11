@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { matchState } from '@/lib/cricket';
@@ -146,6 +147,7 @@ export default function TvScreen({ match, initialBalls, names, initialSets, upco
         <img src="/logo.jpg" alt="" className="tv-logo" />
         <div><b>GROUND ZERO MURI</b><span>{(liveCricket || liveVb) ? 'LIVE SCORE' : 'WELCOME TO THE GROUND'}</span></div>
         <div className="tv-ctl">
+          <Link href="/" className="tv-back">← Site</Link>
           {LANGS.map((l) => <button key={l.id} type="button" className={lang === l.id ? 'on' : ''} onClick={() => chooseLang(l.id)}>{l.label}</button>)}
           <button type="button" className={sound ? 'on' : ''} onClick={toggleSound}>{sound ? '🔊' : '🔇'}</button>
           <button type="button" onClick={fs}>⛶</button>
@@ -155,10 +157,11 @@ export default function TvScreen({ match, initialBalls, names, initialSets, upco
 
       <main className={'tv-main' + (showMatch ? ' with' : '')}>
         {showMatch && (
-          <section className="tv-score">
+          <Link href={`/tv/${match.id}`} className="tv-score">
             <p className="tv-comp"><span className="tv-live">● LIVE</span>{match.competitions?.name || ''}{match.round_label ? ` · ${match.round_label}` : ''}{match.cr_overs ? ` · ${match.cr_overs} overs` : ''}</p>
             {cr ? <CricketBoard match={match} cr={cr} status={status} /> : <VolleyBoard match={match} sets={sets} />}
-          </section>
+            <span className="tv-tap">TAP FOR FULL MATCH ▸</span>
+          </Link>
         )}
         {cr && (
           <section className="tv-comm">
@@ -222,6 +225,13 @@ function CricketBoard({ match, cr, status }) {
           </div>
         </div>
       )}
+      {!result && started && now && (
+        <p className="tv-more">{(now.legal === 0 && now.runs === 0
+          ? ['Innings break', 'Waiting for the first ball']
+          : [`Partnership ${now.partnership.runs} (${now.partnership.balls})`, `Extras ${now.extras.total}`,
+            now.fallOfWickets.length ? `Last wicket ${name(now.fallOfWickets[now.fallOfWickets.length - 1].player_id)} ${now.fallOfWickets[now.fallOfWickets.length - 1].runs}-${now.fallOfWickets[now.fallOfWickets.length - 1].wicket}` : null,
+            st.target ? `Target ${st.target}` : null]).filter(Boolean).join(' · ')}</p>
+      )}
     </>
   );
 }
@@ -264,22 +274,22 @@ function Slide({ s, lang, sl, upcoming, recent, auction, compact }) {
       </div>
     );
   }
-  if (s.t === 'upcoming') return <ListSlide title="UP NEXT" rows={upcoming.map((m) => ({ k: m.id, l: `${m.a.name} vs ${m.b.name}`, r: when(m.at), s: [m.comp, m.round].filter(Boolean).join(' · ') }))} />;
-  if (s.t === 'recent') return <ListSlide title="RECENT RESULTS" rows={recent.map((m) => ({ k: m.id, l: `${m.a.name} vs ${m.b.name}`, r: m.winner ? `${m.winner === m.a.id ? m.a.name : m.b.name} won` : 'Result', s: [m.comp, m.sets.join(', ')].filter(Boolean).join(' · ') }))} />;
+  if (s.t === 'upcoming') return <ListSlide title="UP NEXT" rows={upcoming.map((m) => ({ k: m.id, h: `/tv/${m.id}`, l: `${m.a.name} vs ${m.b.name}`, r: when(m.at), s: [m.comp, m.round].filter(Boolean).join(' · ') }))} />;
+  if (s.t === 'recent') return <ListSlide title="RECENT RESULTS" rows={recent.map((m) => ({ k: m.id, h: `/tv/${m.id}`, l: `${m.a.name} vs ${m.b.name}`, r: m.winner ? `${m.winner === m.a.id ? m.a.name : m.b.name} won` : 'Result', s: [m.comp, m.sets.join(', ')].filter(Boolean).join(' · ') }))} />;
   if (s.t === 'auction') return <div className="tv-st"><div className="tv-tx"><p className="tv-kd">LIVE NOW</p><h2>🔨 AUCTION IS LIVE</h2><p className="tv-sm">Open the website and tap Auction to watch every bid.</p></div></div>;
   return <div className="tv-st"><div className="tv-tx"><h2>Welcome to Ground Zero Muri</h2><p className="tv-sm">Play hard. Dream big.</p></div></div>;
 }
 function ListSlide({ title, rows }) {
   return (
     <div className="tv-list"><h2>{title}</h2>
-      {rows.slice(0, 5).map((r) => <div key={r.k} className="tv-li"><div><b>{r.l}</b><span>{r.s}</span></div><em>{r.r}</em></div>)}
+      {rows.slice(0, 5).map((r) => <Link key={r.k} href={r.h} className="tv-li"><div><b>{r.l}</b><span>{r.s}</span></div><em>{r.r}</em></Link>)}
     </div>
   );
 }
 
 const CSS = `
 html,body{background:#05060a}
-.tv{--or:#ff6a00;--gold:#ffb347;--tx:#f6f1e8;--mut:#9aa0ad;position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;color:var(--tx);font-family:var(--font-body),system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,#2a1204 0,transparent 45%),radial-gradient(circle at 100% 100%,#1b0f33 0,transparent 50%),#05060a;overflow:hidden;cursor:none}
+.tv{--or:#ff6a00;--gold:#ffb347;--tx:#f6f1e8;--mut:#9aa0ad;position:fixed;inset:0;z-index:99999;display:grid;grid-template-rows:auto 1fr auto;color:var(--tx);font-family:var(--font-body),system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,#2a1204 0,transparent 45%),radial-gradient(circle at 100% 100%,#1b0f33 0,transparent 50%),#05060a;overflow:hidden}
 .tv:hover{cursor:default}
 .tv *{box-sizing:border-box}
 .tv-hd{display:flex;align-items:center;gap:1.2vw;padding:1.1vh 2vw;border-bottom:2px solid #ffffff14;background:#0008}
@@ -294,6 +304,11 @@ html,body{background:#05060a}
 .tv-main{display:grid;gap:1.4vh 1.4vw;padding:1.6vh 2vw;min-height:0;grid-template-columns:1fr;grid-template-rows:1fr}
 .tv-main.with{grid-template-columns:1.25fr 1fr;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
 .tv-score{background:linear-gradient(160deg,#16110b,#0c0a08);border:1px solid #ffffff1a;border-bottom:.6vh solid var(--or);border-radius:2vh;padding:1.4vh 2vw;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0;overflow:hidden;box-shadow:0 0 6vh rgba(255,106,0,.18)}
+.tv-score{text-decoration:none;color:inherit;position:relative}.tv-score:hover{box-shadow:0 0 6vh rgba(255,106,0,.4)}
+.tv-tap{align-self:flex-end;font-size:clamp(.7rem,1vw,1rem);font-weight:800;letter-spacing:.14em;color:var(--or)}
+.tv-more{margin:.4vh 0 0;text-align:center;color:var(--mut);font-size:clamp(.8rem,1.3vw,1.4rem)}
+.tv-back{color:#fff;text-decoration:none;font-weight:800;border:1px solid #ffffff40;border-radius:6px;padding:.3em .7em;font-size:clamp(.7rem,1vw,1rem)}
+.tv-li{color:inherit;text-decoration:none}
 .tv-comp{margin:0;color:var(--mut);font-size:clamp(.8rem,1.4vw,1.4rem);letter-spacing:.06em;text-transform:uppercase}
 .tv-live{background:#e11d2e;color:#fff;font-weight:800;padding:.15em .6em;border-radius:999px;margin-right:.8em;animation:tvb 1.4s infinite}
 @keyframes tvb{50%{opacity:.55}}
@@ -340,7 +355,7 @@ html,body{background:#05060a}
 .tv-tick b{margin-right:3vw}.tv-tick i{font-style:normal;margin-right:.8vw}
 @keyframes tvt{to{transform:translateX(-100%)}}
 @media (max-width:900px){
- .tv{position:static;min-height:100vh}.tv-main.with{grid-template-columns:1fr;grid-template-rows:none}.tv-slide{min-height:34vh}.tv-st{grid-template-columns:1fr}.tv-pic{min-height:18vh}
+ .tv{display:block;overflow-y:auto}.tv-main{min-height:60vh}.tv-tick{position:sticky;bottom:0}.tv-main.with{grid-template-columns:1fr;grid-template-rows:none}.tv-slide{min-height:34vh}.tv-st{grid-template-columns:1fr}.tv-pic{min-height:18vh}
  .tv-hd{flex-wrap:wrap}.tv-ctl{opacity:1;order:5;width:100%;flex-wrap:wrap}
  .tv-crest,.tv-crest.big{width:56px;height:56px;font-size:28px}.tv-logo{height:44px}.tv-chips i{min-width:30px;height:30px}.tv-team{font-size:1.2rem}.tv-big{font-size:2.4rem}
 }
