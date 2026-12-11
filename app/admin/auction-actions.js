@@ -1,5 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 import { teamStats, minBidFor, maxAllowedBid, pickNextTurn, orderOf, rupee } from '@/lib/auction';
@@ -32,7 +33,15 @@ function bump(a) {
 const currentLot = (s) => s.lots.find((l) => l.id === s.a.current_lot_id && l.status === 'live') || null;
 
 // ---------- SETUP (forms, redirect back with ?error=N or ?ok=1) ----------
-const back = (cid, q) => redirect(`/admin/auctions/${cid}?${q}`);
+// Jis admin step page se form bheja gaya, wahin wapas bhejo (warna hub par).
+const back = (cid, q) => {
+  let path = `/admin/auctions/${cid}`;
+  try {
+    const ref = headers().get('referer');
+    if (ref) { const p = new URL(ref).pathname; if (p.startsWith(path)) path = p; }
+  } catch (e) {}
+  redirect(`${path}?${q}`);
+};
 
 function readSettings(formData) {
   return {
