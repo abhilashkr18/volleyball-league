@@ -6,6 +6,7 @@ import AuctionNavBadge from '@/components/AuctionNavBadge';
 import NavCompare from '@/components/NavCompare';
 import OwnerTag from '@/components/OwnerTag';
 import KhabarNav from '@/components/KhabarNav';
+import TvNav from '@/components/TvNav';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -39,6 +40,7 @@ export default function RootLayout({ children }) {
                 <Link href="/leaderboard">Leaderboard</Link>
                 <Link href="/fund">💰 Fund</Link>
                 <Link href="/arena">🎮 Arena</Link>
+                <TvNav />
                 <NavCompare />
             </nav>
                         <JoinMenu />
@@ -73,3 +75,4 @@ export default function RootLayout({ children }) {
     </html>
   );
           }
+
