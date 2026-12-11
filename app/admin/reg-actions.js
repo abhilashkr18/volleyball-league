@@ -46,3 +46,16 @@ export async function importRegistrations(formData) {
   revalidatePath(`/admin/auctions/${a.competition_id}`);
   back(cid, `ok=1&imported=${added}`);
 }
+
+// Commentary intro me ek extra line (jaise trophy ya inaam ki baat)
+export async function saveIntro(formData) {
+  const sb = supabaseServer();
+  const cid = String(formData.get('competition_id'));
+  const { data: ok } = await sb.rpc('is_admin');
+  if (!ok) back(cid, 'error=99');
+  const intro = String(formData.get('intro') || '').trim().slice(0, 300) || null;
+  const { error } = await sb.from('gz_auctions').update({ intro }).eq('id', String(formData.get('auction_id')));
+  if (error) back(cid, 'error=3');
+  revalidatePath(`/auction/${cid}`);
+  back(cid, 'ok=1');
+}
