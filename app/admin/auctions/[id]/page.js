@@ -6,6 +6,7 @@ import {
   createAuction, saveAuctionSettings, saveAuctionTeam, removeAuctionTeam, splitPool,
   addAuctionPlayer, addForeignPlayer, updateLot, removeLot, startAuction,
 } from '../../auction-actions';
+import { importRegistrations } from '../../reg-actions';
 import AuctionRoom from '@/components/AuctionRoom';
 import AuctionAddPlayer from '@/components/AuctionAddPlayer';
 
@@ -27,6 +28,7 @@ const ERRORS = {
   13: 'Only players who are still waiting can be changed or removed.',
   14: 'Add at least 2 teams to the auction before starting.',
   15: 'Add at least one player before starting.',
+  16: 'No approved registrations are waiting to be imported.',
   99: 'Only admins can do this.',
 };
 
@@ -62,7 +64,7 @@ export default async function AdminAuction({ params, searchParams }) {
     <>
       <p style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}><Link href="/admin/auctions">← Auctions</Link><Link href={`/admin/competitions/${comp.id}`}>Competition</Link>{a && <Link href={`/auction/${comp.id}`}>Public live page</Link>}</p>
       {searchParams.error && <div className="err">{ERRORS[searchParams.error] || 'Something went wrong.'}</div>}
-      {searchParams.ok && <div className="warn">Saved.</div>}
+      {searchParams.ok && <div className="warn">{searchParams.imported ? `${searchParams.imported} registered players pool me aa gaye.` : 'Saved.'}</div>}
     </>
   );
 
@@ -96,6 +98,7 @@ export default async function AdminAuction({ params, searchParams }) {
     sb.from('gz_auction_teams').select('id,team_id,owner_name,purse,turn_pos').eq('auction_id', a.id),
     sb.from('gz_auction_lots').select('id,status,skill,base_price,is_foreign,foreign_name,sold_price,players(player_code,full_name)').eq('auction_id', a.id).order('created_at'),
   ]);
+  const { count: regReady } = await sb.from('registrations').select('id', { count: 'exact', head: true }).eq('competition_id', String(comp.id)).eq('status', 'approved').is('lot_id', null);
   const inAuction = Object.fromEntries((aTeams || []).map((t) => [String(t.team_id), t]));
   const allocated = (aTeams || []).reduce((n, t) => n + Number(t.purse || 0), 0);
   const takenCodes = (lots || []).map((l) => l.players?.player_code).filter(Boolean);
@@ -109,13 +112,25 @@ export default async function AdminAuction({ params, searchParams }) {
     </section>
   );
 
+  const importPanel = a.status !== 'completed' && (
+    <section className="panel">
+      <h3>Registered players</h3>
+      <p className="muted">{regReady || 0} approved registrations pool me aane baaki hain. <Link href="/admin/registrations">Registrations manage karo</Link></p>
+      <form action={importRegistrations}>
+        <input type="hidden" name="auction_id" value={a.id} />
+        <input type="hidden" name="competition_id" value={comp.id} />
+        <button type="submit" disabled={!regReady}>⬇ Approved registrations pool me daalo</button>
+      </form>
+    </section>
+  );
+
   const poolPanel = (
     <section className="panel">
       <h3>Player pool ({(lots || []).length})</h3>
       {(lots || []).length === 0 && <p className="muted">No players yet.</p>}
       {(lots || []).map((l) => (
         <div key={l.id} style={{ borderTop: '1px solid var(--line)', paddingTop: '.6rem', marginTop: '.6rem' }}>
-          <p style={{ margin: '0 0 .4rem' }}><b>{nm(l)}</b> {l.players?.player_code && <span className="code">{l.players.player_code}</span>} {l.is_foreign && <span className="muted">· Guest</span>} <span className="muted">· {l.status}{l.status === 'sold' ? ` for ${rupee(l.sold_price)}` : ''}</span></p>
+          <p style={{ margin: '0 0 .4rem' }}><b>{nm(l)}</b> {l.players?.player_code && <span className="code">{l.players.player_code}</span>} {l.is_foreign && <span className="muted">· Outside</span>} <span className="muted">· {l.status}{l.status === 'sold' ? ` for ${rupee(l.sold_price)}` : ''}</span></p>
           {l.status === 'pending' ? (
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
               <form action={updateLot} style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center', flex: 1 }}>
@@ -146,6 +161,7 @@ export default async function AdminAuction({ params, searchParams }) {
         {head}
         <AuctionRoom auctionId={a.id} initial={initial} compName={comp.name} sportName={comp.sports?.name} isAdmin />
         <div style={{ maxWidth: 720, marginTop: '1.5rem' }}>
+          {importPanel}
           {addPanel}
           {poolPanel}
           {a.status === 'paused' && <Settings a={a} comp={comp} locked={false} />}
@@ -204,6 +220,7 @@ export default async function AdminAuction({ params, searchParams }) {
         })}
       </section>
 
+      {importPanel}
       {addPanel}
       {poolPanel}
 
