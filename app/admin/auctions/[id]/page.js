@@ -6,7 +6,7 @@ import {
   createAuction, saveAuctionSettings, saveAuctionTeam, removeAuctionTeam, splitPool,
   addAuctionPlayer, addForeignPlayer, updateLot, removeLot, startAuction,
 } from '../../auction-actions';
-import { importRegistrations } from '../../reg-actions';
+import { importRegistrations, saveIntro } from '../../reg-actions';
 import AuctionRoom from '@/components/AuctionRoom';
 import AuctionAddPlayer from '@/components/AuctionAddPlayer';
 
@@ -124,6 +124,19 @@ export default async function AdminAuction({ params, searchParams }) {
     </section>
   );
 
+  const introPanel = (
+    <section className="panel">
+      <h3>Commentary intro</h3>
+      <p className="muted">Auction shuru hone par aawaz competition ka naam, teams, owners aur "trophy" ki line bolegi. Yahan extra line likh sakte ho (Hindi me), jaise inaam ya trophy ki baat.</p>
+      <form action={saveIntro}>
+        <input type="hidden" name="auction_id" value={a.id} />
+        <input type="hidden" name="competition_id" value={comp.id} />
+        <textarea name="intro" rows={3} maxLength={300} defaultValue={a.intro || ''} placeholder="जैसे: विजेता टीम को ग्यारह हज़ार रुपये का इनाम और शानदार ट्रॉफी मिलेगी" style={{ width: '100%', font: 'inherit', padding: '.6rem', borderRadius: 8, border: '1px solid #3A3A40', background: '#0A0A0B', color: 'inherit' }} />
+        <p style={{ marginBottom: 0 }}><button type="submit">Save intro</button></p>
+      </form>
+    </section>
+  );
+
   const poolPanel = (
     <section className="panel">
       <h3>Player pool ({(lots || []).length})</h3>
@@ -161,6 +174,7 @@ export default async function AdminAuction({ params, searchParams }) {
         {head}
         <AuctionRoom auctionId={a.id} initial={initial} compName={comp.name} sportName={comp.sports?.name} isAdmin />
         <div style={{ maxWidth: 720, marginTop: '1.5rem' }}>
+          {introPanel}
           {importPanel}
           {addPanel}
           {poolPanel}
@@ -220,6 +234,7 @@ export default async function AdminAuction({ params, searchParams }) {
         })}
       </section>
 
+      {introPanel}
       {importPanel}
       {addPanel}
       {poolPanel}
