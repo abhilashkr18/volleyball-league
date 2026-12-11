@@ -4,6 +4,7 @@ import { useAuctionLive } from '@/lib/useAuctionLive';
 import { teamStats, rupee } from '@/lib/auction';
 import AuctionStyles from './AuctionStyles';
 import AuctionAdminControls from './AuctionAdminControls';
+import AuctionCommentary from './AuctionCommentary';
 
 const LABEL = { setup: 'STARTING SOON', live: 'LIVE', paused: 'PAUSED', completed: 'COMPLETED' };
 const nameOf = (l) => l.players?.full_name || l.foreign_name || 'Player';
@@ -71,6 +72,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
   return (
     <div className="au">
       <AuctionStyles />
+      <AuctionCommentary a={a} teams={teams} lots={lots} lot={lot} bids={bids} teamBy={teamBy} compName={compName} sportName={sportName} />
       <div className="au-head">
         <h1>{compName} <em style={{ color: 'var(--or)', fontStyle: 'normal' }}>Auction</em></h1>
         <span className={`au-pill ${a.status}`}>{LABEL[a.status]}</span>
@@ -95,7 +97,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
                 <h2 className="au-name">{nameOf(lot)}</h2>
                 <div className="au-tags">
                   {lot.skill && <span className="au-tag skill">{lot.skill}</span>}
-                  {lot.is_foreign && <span className="au-tag foreign">Guest player</span>}
+                  {lot.is_foreign && <span className="au-tag foreign">Outside player</span>}
                   {lot.players?.player_code && <span className="au-tag">{lot.players.player_code}</span>}
                   <span className="au-tag base">Base {rupee(lot.base_price)}</span>
                 </div>
@@ -173,7 +175,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
                 {mine.length === 0 && <p className="muted">No players yet.</p>}
                 <div className="au-list">
                   {mine.map((l) => (
-                    <div key={l.id} className="au-item"><Face l={l} /><span className="grow"><b>{nameOf(l)}</b><span className="muted">{[l.skill, l.is_foreign ? 'Guest' : null].filter(Boolean).join(' · ')}</span></span><span className="au-price">{rupee(l.sold_price)}</span></div>
+                    <div key={l.id} className="au-item"><Face l={l} /><span className="grow"><b>{nameOf(l)}</b><span className="muted">{[l.skill, l.is_foreign ? 'Outside' : null].filter(Boolean).join(' · ')}</span></span><span className="au-price">{rupee(l.sold_price)}</span></div>
                   ))}
                 </div>
               </section>
@@ -198,7 +200,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
         <div className="au-list">
           {waiting.length + unsold.length === 0 && <p className="muted">Everyone has been auctioned.</p>}
           {[...waiting, ...unsold].map((l) => (
-            <div key={l.id} className="au-item"><Face l={l} /><span className="grow"><b>{nameOf(l)}</b><span className="muted">{[l.skill, l.is_foreign ? 'Guest' : null, l.status === 'unsold' ? 'Unsold' : null].filter(Boolean).join(' · ')}</span></span><span className="au-price">{rupee(l.base_price)}</span></div>
+            <div key={l.id} className="au-item"><Face l={l} /><span className="grow"><b>{nameOf(l)}</b><span className="muted">{[l.skill, l.is_foreign ? 'Outside' : null, l.status === 'unsold' ? 'Unsold' : null].filter(Boolean).join(' · ')}</span></span><span className="au-price">{rupee(l.base_price)}</span></div>
           ))}
         </div>
       )}
