@@ -1,9 +1,18 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 
-const back = (cid, q) => redirect(`/admin/auctions/${cid}?${q}`);
+// Jis admin step page se form bheja gaya, wahin wapas bhejo (warna hub par).
+const back = (cid, q) => {
+  let path = `/admin/auctions/${cid}`;
+  try {
+    const ref = headers().get('referer');
+    if (ref) { const p = new URL(ref).pathname; if (p.startsWith(path)) path = p; }
+  } catch (e) {}
+  redirect(`${path}?${q}`);
+};
 
 // Approved registrations ko auction ke player pool me daalta hai (ek registration sirf ek baar).
 export async function importRegistrations(formData) {
