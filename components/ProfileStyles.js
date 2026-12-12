@@ -54,6 +54,22 @@ body:has(.pf){background:radial-gradient(circle at 0 0,rgba(34,211,238,.16),tran
 .pf .ms-box h2{color:#FB923C;font-style:italic;text-transform:uppercase}
 .pf .ms-s{border-radius:16px;background:color-mix(in srgb,var(--c) 12%,#061423);border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);border-bottom:4px solid var(--c)}
 .pf .ms-s small,.pf .muted{color:var(--soft)}
+
+/* ---------- hero action buttons: pulse + rotating neon border ---------- */
+@property --pfg{syntax:'<angle>';inherits:false;initial-value:0deg}
+.pf-id>div:last-child{display:flex;flex-wrap:wrap;gap:1.1rem .8rem;justify-content:center;margin-top:1.2rem!important}
+.pf-id>div:last-child>.btn{--c:#22D3EE;--c2:#F472B6;--c3:#A855F7;position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.45rem;padding:.85rem 1.4rem;border:0;border-radius:14px;font-weight:900;font-size:1rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:#fff;text-shadow:0 0 10px var(--c),0 0 3px var(--c);background:linear-gradient(100deg,transparent 35%,rgba(224,242,254,.34) 50%,transparent 65%) no-repeat -120% 0/60% 100%,linear-gradient(180deg,#141a2e,#070b16);box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent);animation:pfBtnPulse 2.2s ease-in-out infinite,pfBtnShine 3s ease-in-out infinite;transition:transform .15s}
+.pf-id>div:last-child>.btn::before{content:"";position:absolute;inset:-3px;border-radius:17px;padding:3px;z-index:-1;background:conic-gradient(from var(--pfg),var(--c),var(--c2),var(--c3),var(--c));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:pfSpin 3.5s linear infinite}
+.pf-id>div:last-child>.btn:nth-child(2){--c:#C084FC;--c2:#22D3EE;--c3:#F472B6;animation-delay:-.7s,.4s}
+.pf-id>div:last-child>.btn:nth-child(3){--c:#4ADE80;--c2:#22D3EE;--c3:#FB923C;animation-delay:-1.4s,.8s}
+.pf-id>div:last-child>.btn:hover{transform:translateY(-4px) scale(1.07)}
+.pf-id>div:last-child>.btn:hover::before{animation-duration:1.2s}
+.pf-id>div:last-child>.btn:active{transform:scale(.94)}
+@keyframes pfSpin{to{--pfg:360deg}}
+@keyframes pfBtnPulse{0%,100%{box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent)}50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent),0 0 30px color-mix(in srgb,var(--c) 90%,transparent)}}
+@keyframes pfBtnShine{0%{background-position:-120% 0,0 0}60%,100%{background-position:230% 0,0 0}}
+@media (max-width:520px){.pf-id>div:last-child{gap:.9rem .6rem}.pf-id>div:last-child>.btn{flex:1 1 auto;justify-content:center;padding:.62rem .9rem;font-size:.8rem;letter-spacing:.03em;border-radius:12px}.pf-id>div:last-child>.btn::before{border-radius:15px}}
+@media (prefers-reduced-motion:reduce){.pf-id>div:last-child>.btn,.pf-id>div:last-child>.btn::before{animation:none}}
 `;
 export default function ProfileStyles({ count }) {
   const tabs = Array.from({ length: count }, (_, i) => `
