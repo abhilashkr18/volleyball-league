@@ -7,6 +7,7 @@ import NavCompare from '@/components/NavCompare';
 import OwnerTag from '@/components/OwnerTag';
 import KhabarNav from '@/components/KhabarNav';
 import TvNav from '@/components/TvNav';
+import BackButton from '@/components/BackButton';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
                         <JoinMenu />
           </div>
         </header>
+        <BackButton />
         {children}
         <footer className="foot">
           <div className="wrap">
