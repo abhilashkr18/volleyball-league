@@ -18,11 +18,11 @@ const LANG_CSS = `
 `;
 
 const SPORT = {
-  cricket: ['🏏', '#B6F23A', '/about/p07_i01.jpg'],
-  football: ['⚽', '#FF7A1A', '/about/p13_i02.jpg'],
-  volleyball: ['🏐', '#37D6FF', '/about/p17_i01.jpg'],
-  badminton: ['🏸', '#FFC84A', '/about/p01_i01.jpg'],
-  kabaddi: ['🤼', '#FF5C8A', '/about/p33_i01.jpg'],
+  cricket: ['🏏', '#22D3EE', '/about/p07_i01.jpg'],
+  football: ['⚽', '#FB923C', '/about/p13_i02.jpg'],
+  volleyball: ['🏐', '#A855F7', '/about/p17_i01.jpg'],
+  badminton: ['🏸', '#F472B6', '/about/p01_i01.jpg'],
+  kabaddi: ['🤼', '#C084FC', '/about/p33_i01.jpg'],
 };
 const FALLBACK_GALLERY = ['p31_i01', 'p30_i01', 'p29_i01', 'p13_i02', 'p17_i02', 'p10_i01'].map((n) => ({ id: n, image_url: `/about/${n}.jpg`, caption: 'Ground Zero Muri' }));
 const fmt = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
@@ -34,18 +34,18 @@ function ytId(url) {
 
 function VideoPreview({ v, hi }) {
   const box = { width: '100%', aspectRatio: '16/9', borderRadius: 12, display: 'block' };
-  if (!v) return <Link href="/videos" className="hm-btn g" style={{ ...box, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#1b1b1f,#0e3a2a)' }}>{hi ? 'हाइलाइट्स जल्द आ रहे हैं' : 'Highlights are coming soon'}</Link>;
+  if (!v) return <Link href="/videos" className="hm-btn g" style={{ ...box, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#1b1b1f,#06394A)' }}>{hi ? 'हाइलाइट्स जल्द आ रहे हैं' : 'Highlights are coming soon'}</Link>;
   const id = ytId(v.video_url);
   if (id) {
     return (
       <Link href="/videos" style={{ position: 'relative', display: 'block' }}>
         <img src={`https://img.youtube.com/vi/${id}/hqdefault.jpg`} alt={v.title} style={{ ...box, objectFit: 'cover' }} />
-        <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '3rem', color: '#fff', textShadow: '0 0 20px #000' }}>▶</span>
+        <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '3rem', color: '#E0F2FE', textShadow: '0 0 20px #000' }}>▶</span>
       </Link>
     );
   }
   if (/instagram\.com|facebook\.com|fb\.watch/i.test(v.video_url)) {
-    return <Link href="/videos" style={{ ...box, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#1b1b1f,#3a1d05)', border: '1px solid var(--orline)', color: '#fff', textDecoration: 'none', fontWeight: 700 }}>▶ {v.title}</Link>;
+    return <Link href="/videos" style={{ ...box, display: 'grid', placeItems: 'center', background: 'linear-gradient(135deg,#1b1b1f,#3B0764)', border: '1px solid var(--orline)', color: '#E0F2FE', textDecoration: 'none', fontWeight: 700 }}>▶ {v.title}</Link>;
   }
   return <video controls preload="metadata" src={v.video_url} style={{ ...box, background: '#000' }} />;
 }
@@ -117,7 +117,7 @@ export default async function Home({ searchParams }) {
 
       <div className="hm-wrap">
         <div className="hm-st">
-          {[['2005-06', t('Cricket roots', 'क्रिकेट की जड़ें'), '#B6F23A'], [String(pc.count ?? 0), t('Players', 'खिलाड़ी'), '#37D6FF'], [String(compList.length), t('Competitions', 'प्रतियोगिताएँ'), '#FFC84A'], [String(sportList.length), t('Sports', 'खेल'), '#FF7A1A']].map(([v, l, c]) => (
+          {[['2005-06', t('Cricket roots', 'क्रिकेट की जड़ें'), '#22D3EE'], [String(pc.count ?? 0), t('Players', 'खिलाड़ी'), '#A855F7'], [String(compList.length), t('Competitions', 'प्रतियोगिताएँ'), '#F472B6'], [String(sportList.length), t('Sports', 'खेल'), '#FB923C']].map(([v, l, c]) => (
             <Tilt key={l} max={14} className="hm-stat glass" style={{ '--c': c }}><b>{v}</b><span>{l}</span></Tilt>
           ))}
         </div>
@@ -133,7 +133,7 @@ export default async function Home({ searchParams }) {
           <div className="hm-h"><span className="k">{t('01 · Play', '01 · खेलो')}</span><h2>{hi ? <>हमारे <em>खेल</em></> : <>Our <em>Sports</em></>}</h2><p>{t('Multiple games. One community.', 'कई खेल। एक समुदाय।')}</p></div>
           <div className="hm-sp">
             {sportList.map((s) => {
-              const m = SPORT[s.slug] || ['🏆', '#37D6FF', '/about/p01_i01.jpg'];
+              const m = SPORT[s.slug] || ['🏆', '#A855F7', '/about/p01_i01.jpg'];
               return (
                 <Tilt key={s.slug} max={12}>
                   <Link href={`/sports/${s.slug}`} className="hm-sc" style={{ '--c': m[1], '--img': `url(${m[2]})` }}>
@@ -167,7 +167,7 @@ export default async function Home({ searchParams }) {
               <h2>{hi ? <>खेलने की जगह से <em>कहीं बढ़कर।</em></> : <>More than a <em>place to play.</em></>}</h2>
               <p>{t('Ground Zero Muri is the modern identity of the long-running Kasigoda Ground sporting community in Muri, Jharkhand. It began around 2005-06, when local senior players needed a large, flat ground, and it grew into a meeting point for generations: cricket, football, volleyball, badminton and the people who keep coming back.', 'ग्राउंड ज़ीरो मुरी, झारखंड के मुरी में सालों से चल रहे कसीगोडा ग्राउंड खेल समुदाय की आधुनिक पहचान है। इसकी शुरुआत लगभग 2005-06 में हुई, जब स्थानीय वरिष्ठ खिलाड़ियों को एक बड़े, समतल मैदान की ज़रूरत थी। फिर यह पीढ़ियों के मिलने की जगह बन गया: क्रिकेट, फुटबॉल, वॉलीबॉल, बैडमिंटन और वे लोग जो बार-बार लौटकर आते हैं।')}</p>
               <div className="hm-years">
-                {[[t('2005-06 Cricket', '2005-06 क्रिकेट'), '#B6F23A'], [t('2018 Football', '2018 फुटबॉल'), '#FF7A1A'], ['2022 KPL', '#FFC84A'], [t('2023 Volleyball', '2023 वॉलीबॉल'), '#37D6FF']].map(([t, c]) => <span key={t} style={{ '--c': c }}>{t}</span>)}
+                {[[t('2005-06 Cricket', '2005-06 क्रिकेट'), '#22D3EE'], [t('2018 Football', '2018 फुटबॉल'), '#FB923C'], ['2022 KPL', '#F472B6'], [t('2023 Volleyball', '2023 वॉलीबॉल'), '#A855F7']].map(([t, c]) => <span key={t} style={{ '--c': c }}>{t}</span>)}
               </div>
               <div className="hm-cta">
                 <Link className="hm-btn p" href={aboutHref}>{t('Read our story', 'हमारी कहानी पढ़ें')}</Link>
@@ -188,7 +188,7 @@ export default async function Home({ searchParams }) {
                 {kpl && kpl.champion && <div className="hm-champ"><span style={{ fontSize: '2rem' }}>🏆</span><div><b>KPL {kpl.season} {t('Champions', 'चैंपियन')}</b><small>{kpl.champion}</small></div></div>}
                 <p>{t('Every year three teams, an auction at the ground and cold-morning matches decide the KPL champions. Scorecards, points tables and leaders of every season are on the KPL page.', 'हर साल तीन टीमें, मैदान पर नीलामी और सर्दी की सुबह के मैच KPL के चैंपियन तय करते हैं। हर सीज़न के स्कोरकार्ड, पॉइंट्स टेबल और लीडर KPL पेज पर हैं।')}</p>
                 <div className="hm-cta">
-                  <Link className="hm-btn p" href="/kpl" style={{ background: 'linear-gradient(180deg,#ffe08a,#FFC84A 50%,#FF7A1A)', color: '#1a0f00', boxShadow: '0 5px 0 #8a5a07,0 12px 30px rgba(255,200,74,.4)' }}>{t('Open KPL stats', 'KPL आँकड़े खोलें')}</Link>
+                  <Link className="hm-btn p" href="/kpl" style={{ background: 'linear-gradient(180deg,#F9A8D4,#F472B6 50%,#FB923C)', color: '#04121C', boxShadow: '0 5px 0 #9D174D,0 12px 30px rgba(255,200,74,.4)' }}>{t('Open KPL stats', 'KPL आँकड़े खोलें')}</Link>
                   <Link className="hm-btn g" href={hi ? '/about?tab=kpl&lang=hi' : '/about?tab=kpl'}>{t('KPL story', 'KPL की कहानी')}</Link>
                 </div>
               </div>
