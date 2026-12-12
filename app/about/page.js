@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import AboutStyles from '@/components/AboutStyles';
+import AboutNeon from '@/components/AboutNeon';
 import Chapter from '@/components/AboutBlocks';
 import AboutPeopleDirectory from '@/components/AboutPeopleDirectory';
 
@@ -37,6 +38,7 @@ export default async function About({ searchParams }) {
   return (
     <main className={`wrap ab${lang === 'hi' ? ' ab-hi' : ''}`}>
       <AboutStyles />
+      <AboutNeon />
       <div className="ab-bar">
         <nav className="ab-tabs" aria-label="About sections">
           {TABS.map(([key, en, hi]) => (
