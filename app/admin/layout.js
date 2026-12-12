@@ -1,5 +1,6 @@
 import { supabaseServer } from '@/lib/supabase/server';
 import { signOut } from './actions';
+import AdminTheme from '@/components/AdminTheme';
 
 export default async function AdminLayout({ children }) {
   const { data: ok } = await supabaseServer().rpc('is_admin');
@@ -12,5 +13,10 @@ export default async function AdminLayout({ children }) {
       </main>
     );
   }
-  return children;
+  return (
+    <div className="adm">
+      <AdminTheme />
+      {children}
+    </div>
+  );
 }
