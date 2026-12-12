@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import AboutStyles from '@/components/AboutStyles';
 import Chapter from '@/components/AboutBlocks';
+import AboutPeopleDirectory from '@/components/AboutPeopleDirectory';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'About | Ground Zero Muri' };
@@ -26,6 +27,9 @@ export default async function About({ searchParams }) {
   const list = pages || [];
   const ids = list.map((p) => p.id);
   const { data: blocks } = ids.length ? await sb.from('about_blocks').select('*').in('page_id', ids).order('sort_order') : { data: [] };
+  const { data: directory } = cur[0] === 'people'
+    ? await sb.from('about_people').select('id,name,role,photo_url,since_year,play_style,bio_en,bio_hi,about_people_photos(id)').eq('published', true).order('sort_order').order('created_at')
+    : { data: [] };
   const href = (tab, l) => `/about?tab=${tab}&lang=${l}`;
   const label = lang === 'hi' ? cur[2] : cur[1];
   const chapters = list.filter((p) => p.slug !== 'overview');
@@ -65,6 +69,8 @@ export default async function About({ searchParams }) {
           tabLabel={label}
         />
       ))}
+
+      {cur[0] === 'people' && <AboutPeopleDirectory people={directory || []} lang={lang} />}
     </main>
   );
   }
