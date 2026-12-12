@@ -17,6 +17,12 @@ export default async function AdminAbout({ searchParams }) {
       {searchParams.error && <div className="err">{ERRORS[searchParams.error] || 'Something went wrong.'}</div>}
       {searchParams.imported !== undefined && <div className="warn">{Number(searchParams.imported) > 0 ? `${searchParams.imported} pages imported.` : 'Nothing new to import. Every page is already in the database.'}</div>}
 
+      <section className="panel">
+        <h3>People directory</h3>
+        <p className="muted">Add people with their photo, year, style, bio and more photos. They show as cards in the People tab.</p>
+        <Link className="btn" href="/admin/about-people">Open People directory →</Link>
+      </section>
+
       <form action={importAboutContent} className="panel">
         <h3>Import the default content</h3>
         <p className="muted">Adds the About pages (English and Hindi) that are not in the database yet. It never overwrites a page you have already edited, so it is safe to press again.</p>
