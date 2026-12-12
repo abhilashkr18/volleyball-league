@@ -8,6 +8,8 @@ import OwnerTag from '@/components/OwnerTag';
 import KhabarNav from '@/components/KhabarNav';
 import TvNav from '@/components/TvNav';
 import BackButton from '@/components/BackButton';
+import FooterNeon from '@/components/FooterNeon';
+import AdminLink from '@/components/AdminLink';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -50,6 +52,7 @@ export default function RootLayout({ children }) {
         <BackButton />
         {children}
         <footer className="foot">
+          <FooterNeon />
           <div className="wrap">
             <div className="cols">
               <div>
@@ -62,7 +65,7 @@ export default function RootLayout({ children }) {
               </div>
               <div>
                 <h4>More Links</h4>
-                                <Link href="/videos">Videos</Link><Link href="/events">Events</Link><Link href="/players">Players</Link><Link href="/admin">Admin</Link>
+                                <Link href="/videos">Videos</Link><Link href="/events">Events</Link><Link href="/players">Players</Link><AdminLink />
               </div>
               <div>
                 <h4>Follow Us</h4>
