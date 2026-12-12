@@ -8,6 +8,7 @@ import OwnerTag from '@/components/OwnerTag';
 import KhabarNav from '@/components/KhabarNav';
 import TvNav from '@/components/TvNav';
 import BackButton from '@/components/BackButton';
+import NavGlow from '@/components/NavGlow';
 import FooterNeon from '@/components/FooterNeon';
 import AdminLink from '@/components/AdminLink';
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }) {
                 <Link href="/arena">🎮 Arena</Link>
                 <TvNav />
                 <NavCompare />
+                <NavGlow />
             </nav>
                         <JoinMenu />
           </div>
