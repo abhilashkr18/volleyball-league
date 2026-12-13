@@ -150,6 +150,19 @@ const CSS = `
 .hm-evc .hm-btn{padding:.6rem 1.2rem}
 @media(max-width:800px){.hm-evc{grid-template-columns:auto 1fr;gap:.8rem}.hm-evc .cd{grid-column:1/-1;justify-content:center}.hm-evc .hm-btn{grid-column:1/-1;text-align:center}}
 @media(prefers-reduced-motion:reduce){.hm-evc,.hm-evc::after{animation:none}}
+
+/* ---------- layout fixes: no overlap, straight band, bold sharp buttons ---------- */
+@media(min-width:900px) and (max-width:1279px){.hm-orbit{display:none}}
+.hm-hero h1{font-size:clamp(3rem,13vw,7rem);line-height:.92}
+.hm-hero .in{padding-bottom:3.2rem}
+.hm-hero p.tg{position:relative;z-index:2}
+.hm-mq{transform:none;margin:1.5rem 0 1.8rem;padding:.55rem 0;font-size:1.3rem;letter-spacing:.05em;border-top:3px solid #04121C;border-bottom:3px solid #04121C;box-shadow:0 0 22px rgba(168,85,247,.35),0 8px 0 rgba(0,0,0,.4)}
+.hm .hm-btn{border-radius:3px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;font-size:.88rem;padding:.85rem 1.5rem}
+.hm .hm-btn.g{border:3px solid #22D3EE;color:#CFFAFE;background:linear-gradient(180deg,rgba(34,211,238,.2),rgba(34,211,238,.06));box-shadow:5px 5px 0 #0E7490,0 0 16px rgba(34,211,238,.35)}
+.hm .hm-btn.g:hover{background:#22D3EE;color:#04121C}
+.hm .hm-btn.p{border-radius:3px;border-width:3px;box-shadow:5px 5px 0 #4C1D95,0 0 22px rgba(168,85,247,.55)}
+.hm-cta{gap:.9rem}
+@media(max-width:600px){.hm .hm-btn{padding:.75rem 1.1rem;font-size:.8rem}}
 `;
 
 export default function HomeStyles() {
