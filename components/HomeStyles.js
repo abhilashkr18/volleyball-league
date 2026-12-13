@@ -125,6 +125,31 @@ const CSS = `
 @keyframes hmNeonGlow{0%,100%{box-shadow:0 0 14px rgba(168,85,247,.45),0 4px 0 #4C1D95}50%{box-shadow:0 0 0 4px rgba(244,114,182,.22),0 0 34px rgba(236,72,153,.95),0 4px 0 #4C1D95}}
 @keyframes hmNeonShine{0%{background-position:-120% 0,0 0}60%,100%{background-position:230% 0,0 0}}
 @media (prefers-reduced-motion:reduce){.hm .hm-btn.p{animation:none}}
+
+/* ---------- upcoming events: denim + soft neon ---------- */
+.hm-evs{margin-top:1.1rem}
+.hm-evs-h{display:flex;align-items:flex-end;justify-content:space-between;gap:.6rem;margin:0 .2rem .7rem}
+.hm-evs-h b{font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:clamp(1.7rem,7vw,2.4rem);line-height:1;text-transform:uppercase;color:#E0F2FE;text-shadow:0 3px 0 #000,0 0 18px rgba(34,211,238,.45)}
+.hm-evs-h b em{font-style:normal;color:var(--gold)}
+.hm-evs-h a{color:var(--lime);font-weight:800;font-size:.85rem;text-decoration:none;white-space:nowrap}
+@property --hmd{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes hmdspin{to{--hmd:360deg}}
+@keyframes hmdglow{0%,100%{box-shadow:0 14px 28px -14px #000,0 0 10px rgba(34,211,238,.28)}50%{box-shadow:0 14px 28px -14px #000,0 0 22px rgba(244,114,182,.38)}}
+.hm-evc{position:relative;display:grid;grid-template-columns:auto 1fr auto auto;gap:1rem;align-items:center;margin:0 0 .8rem;padding:1rem 1.1rem;border-radius:18px;color:#E0F2FE;
+ background:linear-gradient(135deg,rgba(37,80,150,.55),rgba(8,18,40,.92) 70%),repeating-linear-gradient(45deg,rgba(160,200,255,.075) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 1px,transparent 1px 4px),#0b1a36;
+ border:2px solid #1e3f7a;animation:hmdglow 5s ease-in-out infinite}
+.hm-evc::before{content:"";position:absolute;inset:5px;border-radius:13px;border:1.5px dashed rgba(253,224,71,.55);pointer-events:none}
+.hm-evc::after{content:"";position:absolute;inset:-2px;border-radius:19px;padding:2px;pointer-events:none;background:conic-gradient(from var(--hmd),transparent 0 70%,rgba(34,211,238,.9) 82%,rgba(244,114,182,.9) 92%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:hmdspin 6s linear infinite;opacity:.8}
+.hm-evc>*{position:relative;z-index:1}
+.hm-evc .nx{position:absolute;top:-.55rem;left:1.1rem;z-index:2;font-style:normal;font-size:.62rem;font-weight:900;letter-spacing:.16em;padding:.18rem .6rem;border-radius:99px;color:#04121C;background:linear-gradient(90deg,#F472B6,#FB923C);box-shadow:0 0 12px rgba(244,114,182,.6)}
+.hm-evc .dt{min-width:64px;text-align:center;padding:.45rem .5rem;border-radius:12px;background:rgba(2,8,22,.65);border:1px solid rgba(34,211,238,.45)}
+.hm-evc .dt b{display:block;font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:2rem;line-height:1;color:#67E8F9;text-shadow:0 0 12px rgba(34,211,238,.6)}
+.hm-evc .dt span{font-size:.68rem;font-weight:800;letter-spacing:.14em;color:#F9A8D4}
+.hm-evc .nm b{display:block;font-size:1.08rem;line-height:1.25}
+.hm-evc .nm .muted{font-size:.84rem}
+.hm-evc .hm-btn{padding:.6rem 1.2rem}
+@media(max-width:800px){.hm-evc{grid-template-columns:auto 1fr;gap:.8rem}.hm-evc .cd{grid-column:1/-1;justify-content:center}.hm-evc .hm-btn{grid-column:1/-1;text-align:center}}
+@media(prefers-reduced-motion:reduce){.hm-evc,.hm-evc::after{animation:none}}
 `;
 
 export default function HomeStyles() {
