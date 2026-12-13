@@ -3,10 +3,11 @@ import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { AX_CSS } from '@/lib/gzTheme';
 import { T_ERR, TCSS } from '@/lib/tournament';
-import { startTournament, syncTournamentGuests, saveTournament, saveTournamentTeams } from '../../tournament-actions';
+import { startTournament, syncTournamentGuests, saveTournament, saveTournamentTeams, setMatchKind, deleteTournamentMatch } from '../../tournament-actions';
 
 export const dynamic = 'force-dynamic';
 const S = (x) => (x == null ? '' : String(x));
+const TITLES = ['Match', 'Series Match', 'Knockout', 'Qualifier', 'Eliminator', 'Quarter Final', 'Semi Final', 'Final'];
 const fmt = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : 'Time set nahi');
 
 export default async function AdminTournament({ params, searchParams }) {
@@ -122,6 +123,18 @@ export default async function AdminTournament({ params, searchParams }) {
             {m.status === 'scheduled' && <Link className="btn" href={`/admin/tournament/${id}/toss/${m.id}`} style={{ padding: '.4rem 1rem' }}>Start</Link>}
             {m.status === 'live' && <Link className="btn" href={`/admin/matches/${m.id}/cricket-score`} style={{ padding: '.4rem 1rem' }}>Score</Link>}
             {m.status === 'completed' && <Link className="btn ghost" href={`/admin/matches/${m.id}/cricket-score`} style={{ padding: '.4rem 1rem' }}>Open</Link>}
+            {m.status !== 'completed' && <Link className="btn ghost" href={`/admin/tournament/${id}/impact/${m.id}`} style={{ padding: '.4rem 1rem' }}>Impact</Link>}
+            <details style={{ flexBasis: '100%' }}><summary>Group / title badlo</summary>
+              <form action={setMatchKind} style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                <input type="hidden" name="competition_id" value={id} /><input type="hidden" name="match_id" value={m.id} />
+                <select name="kind" defaultValue={m.group_name ? `g:${m.group_name}` : `t:${m.round_label || 'Match'}`} style={{ flex: 1, minWidth: 160 }}>
+                  <optgroup label="Points Table">{(t.groups || []).map((g) => <option key={g} value={`g:${g}`}>{g}</option>)}</optgroup>
+                  <optgroup label="Other Matches">{TITLES.map((x) => <option key={x} value={`t:${x}`}>{x}</option>)}</optgroup>
+                </select>
+                <button type="submit" className="btn-line">Save</button>
+              </form>
+              {m.status === 'scheduled' && <form action={deleteTournamentMatch} style={{ marginTop: '.4rem' }}><input type="hidden" name="competition_id" value={id} /><input type="hidden" name="match_id" value={m.id} /><button type="submit" className="btn-line">Match delete karo</button></form>}
+            </details>
           </div>
         ))}
       </div>
