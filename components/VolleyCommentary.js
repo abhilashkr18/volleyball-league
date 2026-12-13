@@ -37,6 +37,8 @@ const ls = {
 export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, teamB, players = [], rallies = [], events = [], sets = [], setsWon, defaultLang = 'bho', compact = false, variant = 'card' }) {
   const [lang, setLang] = useState(defaultLang);
   const [voice, setVoice] = useState(false);
+  const [noVoice, setNoVoice] = useState(false);
+  const queued = useRef(0);
   const [feed, setFeed] = useState([]);
   const lastKey = useRef(-1);
   const ready = useRef(false);
@@ -49,19 +51,37 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
     return { a: setsWon.a || setsWon[teamA.id] || 0, b: setsWon.b || setsWon[teamB.id] || 0 };
   }, [setsWon, teamA.id, teamB.id]);
 
-  useEffect(() => { setLang(ls.get('vbLang', defaultLang)); setVoice(ls.get('vbVoice', '0') === '1'); }, [defaultLang]);
+  // The sound always starts OFF: a browser only speaks after a tap on this page.
+  useEffect(() => {
+    setLang(ls.get('vbLang', defaultLang));
+    if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
+    const check = () => setNoVoice(!window.speechSynthesis.getVoices().some((v) => /^(hi|en)/i.test(v.lang)));
+    check();
+    window.speechSynthesis.addEventListener && window.speechSynthesis.addEventListener('voiceschanged', check);
+    return () => { window.speechSynthesis.removeEventListener && window.speechSynthesis.removeEventListener('voiceschanged', check); };
+  }, [defaultLang]);
 
-  const speak = (text) => {
+  const pickVoice = (want) => {
+    const vs = window.speechSynthesis.getVoices();
+    const base = want.split('-')[0];
+    const list = vs.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
+    return list.find((v) => v.lang.replace('_', '-') === want) || list[0] || null;
+  };
+  const speak = (text, langId = lang) => {
     try {
       const synth = window.speechSynthesis;
-      if (!synth) return;
-      const L = LANGS.find((x) => x.id === lang) || LANGS[3];
+      if (!synth || !text) return;
+      const L = LANGS.find((x) => x.id === langId) || LANGS[3];
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = L.voice;
-      u.rate = 1.05;
-      const v = synth.getVoices().find((x) => x.lang === L.voice) || synth.getVoices().find((x) => x.lang.startsWith(L.voice.slice(0, 2)));
+      const v = pickVoice(L.voice);
+      u.lang = v ? v.lang : L.voice;
       if (v) u.voice = v;
-      if (synth.pending) synth.cancel();
+      u.rate = 1.02;
+      u.onend = () => { queued.current = Math.max(0, queued.current - 1); };
+      u.onerror = u.onend;
+      if (queued.current >= 3) { synth.cancel(); queued.current = 0; }
+      queued.current += 1;
+      synth.resume();
       synth.speak(u);
     } catch {}
   };
@@ -92,10 +112,9 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
 
   const pickLang = (id) => { setLang(id); ls.set('vbLang', id); };
   const toggleVoice = () => {
-    const nv = !voice;
-    setVoice(nv);
-    ls.set('vbVoice', nv ? '1' : '0');
-    if (nv) { try { window.speechSynthesis.cancel(); } catch {} speak(lang === 'en' ? 'Commentary on' : 'कमेंट्री चालू'); } else { try { window.speechSynthesis.cancel(); } catch {} }
+    if (voice) { try { window.speechSynthesis.cancel(); } catch {} queued.current = 0; setVoice(false); return; }
+    setVoice(true);
+    speak(lang === 'en' ? 'Commentary is on' : 'कमेंट्री चालू है');
   };
 
   if (variant === 'bar') {
@@ -107,7 +126,7 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
         <select value={lang} onChange={(e) => pickLang(e.target.value)} aria-label="Commentary language">
           {LANGS.map((l) => (<option key={l.id} value={l.id}>{l.label}</option>))}
         </select>
-        <button type="button" className={`vc-snd${voice ? ' on' : ''}`} onClick={toggleVoice} aria-pressed={voice}>{voice ? '🔊' : '🔇'}</button>
+        <button type="button" className={`vc-snd${voice ? ' on' : ''}`} onClick={toggleVoice} aria-pressed={voice} title={noVoice ? 'No Hindi or English voice found on this phone' : 'Sound'}>{voice ? '🔊' : '🔇'}{noVoice ? '⚠' : ''}</button>
       </div>
     );
   }
@@ -122,6 +141,7 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
           {LANGS.map((l) => (<button key={l.id} type="button" className={l.id === lang ? 'on' : ''} onClick={() => pickLang(l.id)}>{l.label}</button>))}
         </div>
       </div>
+      {noVoice && <p className="vc-empty">⚠ No Hindi or English voice was found on this phone, so it may stay silent. Install Hindi voice in the phone's text-to-speech settings.</p>}
       {feed.length === 0 ? <p className="vc-empty">...</p> : <p className="vc-now">{feed[0].text}</p>}
       {!compact && feed.length > 1 && <ul className="vc-list">{feed.slice(1).map((l, i) => (<li key={`${l.key}-${i}`}>{l.text}</li>))}</ul>}
     </section>
