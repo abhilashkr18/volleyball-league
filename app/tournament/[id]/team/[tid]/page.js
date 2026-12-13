@@ -2,12 +2,26 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { AX_CSS } from '@/lib/gzTheme';
-import { TCSS, loadTournament, playerStats, MatchCard, PName, ROLE_ORDER, initials } from '@/lib/tournament';
+import { TCSS, loadTournament, playerStats, leaderboards, pointsTable, Board, MatchCard, PName, ROLE_ORDER, initials } from '@/lib/tournament';
 
 export const dynamic = 'force-dynamic';
 const S = (x) => (x == null ? '' : String(x));
 const TABS = [['overview', 'Team Overview'], ['players', 'Players'], ['matches', 'Matches'], ['tournaments', 'Tournaments'], ['stats', 'Statistics'], ['compare', 'Compare']];
-const SOON = ['tournaments', 'stats', 'compare'];
+
+function teamSummary(T, tid) {
+  const done = T.matches.filter((m) => m.status === 'completed' && T.sums[S(m.id)].i1 && T.sums[S(m.id)].i2 && (S(m.team_a_id) === tid || S(m.team_b_id) === tid));
+  let w = 0, l = 0, t = 0, rf = 0, ra = 0, hi = 0;
+  for (const m of done) {
+    const s = T.sums[S(m.id)]; const me = s.i1.team === tid ? s.i1 : s.i2; const op = me === s.i1 ? s.i2 : s.i1;
+    rf += me.runs; ra += op.runs; hi = Math.max(hi, me.runs);
+    const r = s.result; if (!r || r.by === 'tie') t += 1; else if (S(r.winner) === tid) w += 1; else l += 1;
+  }
+  const ps = playerStats(T, tid).list;
+  const sum = (k) => ps.reduce((n, p) => n + p[k], 0);
+  const row = pointsTable(T).flatMap((g) => g.rows).find((r) => r.id === tid);
+  const n = done.length;
+  return { P: n, W: w, L: l, T: t, pct: n ? Math.round((w * 100) / n) : 0, avgFor: n ? (rf / n).toFixed(1) : '—', avgAg: n ? (ra / n).toFixed(1) : '—', hi, sixes: sum('sixes'), fours: sum('fours'), wkts: sum('w'), catches: sum('ct'), nrr: row ? `${row.nrr >= 0 ? '+' : ''}${row.nrr.toFixed(3)}` : '—' };
+}
 
 export default async function TeamPage({ params, searchParams }) {
   const sb = supabaseServer();
@@ -70,8 +84,46 @@ export default async function TeamPage({ params, searchParams }) {
     if (!sq.length) body = <p className="muted">Is team me abhi koi player nahi.</p>;
   } else if (tab === 'matches') {
     body = mine.length ? [...mine].reverse().map((m) => <MatchCard key={m.id} m={m} T={T} />) : <p className="muted">Abhi koi match nahi.</p>;
+  } else if (tab === 'stats') {
+    const bs = leaderboards(playerStats(T, tid)).filter((c) => ['runs', 'wkts', 'hs', 'bb', 'six', 'four', 'ct', 'st', 'ro', 'sr', 'eco', 'mvp'].includes(c.k));
+    body = <div className="tn-two">{bs.map((c) => <Board key={c.k} c={c} T={T} n={5} />)}</div>;
+  } else if (tab === 'tournaments') {
+    const { data: same } = await sb.from('teams').select('id,competition_id').eq('name', team.name);
+    const cids = [...new Set((same || []).map((x) => S(x.competition_id)))];
+    const { data: tours } = cids.length ? await sb.from('gz_tournaments').select('competition_id,season,winner_team_id,runner_team_id').in('competition_id', cids) : { data: [] };
+    const { data: comps } = cids.length ? await sb.from('competitions').select('id,name').in('id', cids) : { data: [] };
+    const mineT = (same || []).filter((x) => (tours || []).some((t) => S(t.competition_id) === S(x.competition_id)));
+    body = mineT.length ? mineT.map((x) => {
+      const t = tours.find((y) => S(y.competition_id) === S(x.competition_id));
+      const c = (comps || []).find((y) => S(y.id) === S(x.competition_id));
+      const badge = S(t.winner_team_id) === S(x.id) ? '🏆 Champion' : S(t.runner_team_id) === S(x.id) ? '🥈 Runner up' : 'Participated';
+      return <Link key={x.id} href={`/tournament/${x.competition_id}/team/${x.id}`} className="tn-m"><div className="t">{t.season || ''}</div><div className="l"><span>{c?.name}</span><span>{badge}</span></div></Link>;
+    }) : <p className="muted">Abhi koi tournament nahi.</p>;
   } else {
-    body = <div className="ax-card"><h3>Jald aa raha hai</h3><p className="muted">Ye tab agle update me aayega.</p></div>;
+    const other = T.teams.filter((x) => S(x.id) !== tid);
+    const vs = other.find((x) => S(x.id) === S(searchParams.vs));
+    const rowsDef = [['Played', 'P'], ['Won', 'W'], ['Lost', 'L'], ['Tied', 'T'], ['Win %', 'pct'], ['Avg runs scored', 'avgFor'], ['Avg runs conceded', 'avgAg'], ['Highest total', 'hi'], ['NRR', 'nrr'], ['Sixes', 'sixes'], ['Fours', 'fours'], ['Wickets', 'wkts'], ['Catches', 'catches']];
+    const h2h = vs ? T.matches.filter((m) => [S(m.team_a_id), S(m.team_b_id)].sort().join() === [tid, S(vs.id)].sort().join()) : [];
+    body = (
+      <>
+        <div className="ax-card"><h3>Kiske saath compare karna hai?</h3>
+          <div className="ax-steps">{other.map((x) => <Link key={x.id} href={`${base}?tab=compare&vs=${x.id}`} className={S(x.id) === S(searchParams.vs) ? 'on' : ''}>{x.name}</Link>)}</div>
+        </div>
+        {vs && (() => {
+          const a = teamSummary(T, tid), b = teamSummary(T, S(vs.id));
+          return (
+            <>
+              <div className="ax-card" style={{ overflowX: 'auto' }}>
+                <table className="tn-tbl"><thead><tr><th></th><th style={{ textAlign: 'center' }}>{team.name}</th><th style={{ textAlign: 'center' }}>{vs.name}</th></tr></thead>
+                  <tbody>{rowsDef.map(([l, k]) => <tr key={k}><td>{l}</td><td style={{ textAlign: 'center' }} className="pts">{a[k]}</td><td style={{ textAlign: 'center' }} className="pts">{b[k]}</td></tr>)}</tbody></table>
+              </div>
+              <h2 className="tn-h">Head to head</h2>
+              {h2h.length ? h2h.map((m) => <MatchCard key={m.id} m={m} T={T} />) : <p className="muted">In dono ka abhi aamna-saamna nahi hua.</p>}
+            </>
+          );
+        })()}
+      </>
+    );
   }
 
   return (
@@ -84,7 +136,7 @@ export default async function TeamPage({ params, searchParams }) {
           <h1 className="ax-h1" style={{ margin: 0 }}>{team.name}</h1>
         </div>
         <nav className="tn-tabs">
-          {TABS.map(([k, l]) => <Link key={k} href={`${base}?tab=${k}`} className={k === tab ? 'on' : SOON.includes(k) ? 'off' : ''}>{l}</Link>)}
+          {TABS.map(([k, l]) => <Link key={k} href={`${base}?tab=${k}`} className={k === tab ? 'on' : ''}>{l}</Link>)}
         </nav>
         {body}
       </div>
