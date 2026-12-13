@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
-import { createCompetition, deleteCompetition } from '../actions';
+import { createCompetition } from '../actions';
+import { cDeleteCompetition } from '../competition-delete';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,8 @@ export default async function AdminCompetitions({ searchParams }) {
       <h1>Competitions</h1>
       {searchParams.error && <div className="err">{ERRORS[searchParams.error] || 'Something went wrong.'}</div>}
       {searchParams.created && <div className="warn">Competition created.</div>}
+      {searchParams.deleted && <div className="warn">Deleted: {searchParams.deleted}</div>}
+      {searchParams.delerr && <div className="err"><b>Could not delete{searchParams.delname ? ` “${searchParams.delname}”` : ''}.</b><br />{searchParams.delerr}</div>}
       <form action={createCompetition} className="panel">
         <h3>Create competition</h3>
         <label htmlFor="name">Name</label><input id="name" name="name" placeholder="e.g. Summer Cup 2026" required />
@@ -44,11 +47,19 @@ export default async function AdminCompetitions({ searchParams }) {
       <h3>All competitions</h3>
       {(list || []).length === 0 && <p className="muted">No competitions yet.</p>}
       {(list || []).map((c) => (
-        <form action={deleteCompetition} className="panel" key={c.id} style={{ display: 'flex', gap: '.8rem', alignItems: 'center' }}>
-                <span style={{ flex: 1 }}><Link href={`/admin/competitions/${c.id}`}><b>{c.name}</b></Link><br /><span className="muted">{c.sports?.name} · {c.categories?.name} · {c.format.replace('_', ' ')} · {c.status}{c.start_date ? ` · ${c.start_date}` : ''}</span></span>
-          <input type="hidden" name="id" value={c.id} />
-          <button className="btn-line">Delete</button>
-        </form>
+        <div className="panel" key={c.id} style={{ display: 'flex', gap: '.8rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ flex: 1, minWidth: 200 }}><Link href={`/admin/competitions/${c.id}`}><b>{c.name}</b></Link><br /><span className="muted">{c.sports?.name} · {c.categories?.name} · {c.format.replace('_', ' ')} · {c.status}{c.start_date ? ` · ${c.start_date}` : ''}</span></span>
+          <details>
+            <summary className="muted">Delete</summary>
+            <form action={cDeleteCompetition} style={{ marginTop: '.5rem' }}>
+              <input type="hidden" name="id" value={c.id} />
+              <input type="hidden" name="name" value={c.name} />
+              <p className="muted" style={{ margin: '0 0 .5rem', maxWidth: 260 }}>This deletes all its teams, matches, scores and auction data. It cannot be undone.</p>
+              <label style={{ fontWeight: 400 }}><input type="checkbox" name="sure" style={{ width: 'auto' }} /> Yes, delete {c.name}</label>
+              <p style={{ margin: '.5rem 0 0' }}><button className="btn-line">Delete</button></p>
+            </form>
+          </details>
+        </div>
       ))}
     </main>
   );
