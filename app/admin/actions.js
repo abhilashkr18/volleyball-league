@@ -458,6 +458,9 @@ export async function saveMatchSetup(formData) {
 async function scoringState(sb, matchId, setNo) {
   const { data: m } = await sb.from('matches').select('id,status,best_of,team_a_id,team_b_id,competition_id').eq('id', matchId).maybeSingle();
   if (!m) return null;
+  // Rotation can be switched off for local matches (column added by a small SQL). Missing column means rotation stays on.
+  const rt = await sb.from('matches').select('rotation_enabled').eq('id', matchId).maybeSingle();
+  const rotation = rt.error || !rt.data ? true : rt.data.rotation_enabled !== false;
   const { data: sets } = await sb.from('match_sets').select('*').eq('match_id', matchId).order('set_number');
   const set = (sets || []).find((s) => s.set_number === setNo) || null;
   const { data: roster } = await sb.from('match_rosters').select('team_id,player_id,jersey_number,is_libero').eq('match_id', matchId);
@@ -475,10 +478,10 @@ async function scoringState(sb, matchId, setNo) {
     const lineA = (l.data || []).filter((x) => x.team_id === m.team_a_id).map((x) => x.player_id);
     const lineB = (l.data || []).filter((x) => x.team_id === m.team_b_id).map((x) => x.player_id);
     if (lineA.length === 6 && lineB.length === 6) {
-      state = replaySet({ teamA: m.team_a_id, teamB: m.team_b_id, lineupA: lineA, lineupB: lineB, firstServe: set.first_serve_team_id, rallies, events });
+      state = replaySet({ teamA: m.team_a_id, teamB: m.team_b_id, lineupA: lineA, lineupB: lineB, firstServe: set.first_serve_team_id, rallies, events, rotation });
     }
   }
-  return { m, sets: sets || [], set, roster: roster || [], rallies, events, state };
+  return { m, sets: sets || [], set, roster: roster || [], rallies, events, state, rotation };
 }
 
 function refreshMatch(m) {
@@ -554,7 +557,7 @@ export async function scorePoint(input) {
   const sb = supabaseServer();
   const ctx = await scoringState(sb, input.matchId, input.setNo);
   if (!ctx || !playing(ctx)) return { error: 'This set is not in play.' };
-  const { m, state, roster } = ctx;
+  const { m, state, roster, rotation } = ctx;
   const pt = input.pointTeam;
   if (![m.team_a_id, m.team_b_id].includes(pt)) return { error: 'Choose the team that won the point.' };
   const other = pt === m.team_a_id ? m.team_b_id : m.team_a_id;
@@ -567,7 +570,7 @@ export async function scorePoint(input) {
     const i = state.court[pt].indexOf(scorer);
     if (i < 0) return { error: 'That player is not on the court.' };
     if (isLibero(scorer) && action !== 'ace') return { error: 'The libero cannot score an attack or block point.' };
-    if (action === 'ace' && (pt !== state.serving || scorer !== state.server)) return { error: 'An ace must be scored by the player who is serving.' };
+    if (action === 'ace' && (pt !== state.serving || (rotation && scorer !== state.server))) return { error: 'An ace must be scored by the player who is serving.' };
     if (action === 'block' && (i < 1 || i > 3)) return { error: 'Only a front-row player can score a block.' };
   } else if (action === 'opp_error') {
     errP = input.errorPlayer || null;
