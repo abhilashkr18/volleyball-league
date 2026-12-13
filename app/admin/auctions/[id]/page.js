@@ -65,8 +65,8 @@ export default async function AdminAuction({ params, searchParams }) {
           <Link href={`/admin/auctions/${id}/players`}>👥 Players</Link>
           <Link href={`/admin/auctions/${id}/commentary`}>🎙 Commentary intro</Link>
           {a.status === 'paused' && <Link href={`/admin/auctions/${id}/rules`}>⚙️ Rules</Link>}
+          {a.status === 'completed' && <Link href={`/admin/tournament/${id}`}>🏆 Start Tournament</Link>}
         </div>
-            {a.status === 'completed' && <Link href={/admin/tournament/${id}}>🏆 Start Tournament</Link>}
         <AuctionRoom auctionId={a.id} initial={initial} compName={comp.name} sportName={comp.sports?.name} isAdmin />
       </main>
     );
