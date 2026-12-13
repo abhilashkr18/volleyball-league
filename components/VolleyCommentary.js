@@ -21,11 +21,14 @@ const CSS = `
 .vc-list{list-style:none;margin:6px 0 0;padding:0;max-height:210px;overflow:auto}
 .vc-list li{padding:5px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.9rem;opacity:.85;font-weight:600}
 .vc-empty{opacity:.6;font-size:.9rem;margin:4px 0}
-.vcb{display:flex;align-items:center;gap:8px;padding:4px 8px;background:#0b0f1d;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,#ff2d95,#00e5ff,#7CFF4F,#ff9a1f) 1}
+.vcb{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;padding:4px 8px;background:#0b0f1d;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,#ff2d95,#00e5ff,#7CFF4F,#ff9a1f) 1}
 .vcb .vc-live{font-size:.62rem;flex:none}
-.vcb-t{flex:1;min-width:0;font-weight:800;font-size:.82rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vcb select{flex:none;background:#0b0f1d;color:#fff;border:2px solid #00e5ff;border-radius:8px;font-weight:800;font-size:.75rem;padding:2px 4px}
-.vcb .vc-snd{flex:none;padding:2px 8px;font-size:.72rem}
+.vcb .vcb-t{flex:1 1 0;min-width:0;font-weight:800;font-size:.8rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vcb select{flex:0 0 auto !important;width:auto !important;min-width:0 !important;max-width:92px !important;margin:0 !important;background:#0b0f1d !important;color:#fff !important;border:2px solid #00e5ff !important;border-radius:8px !important;font-weight:800 !important;font-size:.72rem !important;padding:3px 4px !important;height:auto !important;box-shadow:none !important}
+.vcb button.vc-snd,.vc button.vc-snd,.vc .vc-langs button{width:auto !important;min-width:0 !important;margin:0 !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important;color:#fff !important;border:2px solid #00e5ff !important;border-radius:999px !important;font-weight:800 !important;font-size:.74rem !important;padding:3px 9px !important;line-height:1.2 !important}
+.vcb button.vc-snd{flex:0 0 auto !important;font-size:.9rem !important;padding:2px 8px !important}
+.vc button.vc-snd.on,.vcb button.vc-snd.on{background:#7CFF4F !important;border-color:#7CFF4F !important;color:#06210b !important}
+.vc .vc-langs button.on{background:#00e5ff !important;color:#04121a !important}
 @media (prefers-reduced-motion:reduce){.vc::before,.vc-live i{animation:none}}
 `;
 
