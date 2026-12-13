@@ -1,9 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { replaySet, targetFor, setsToWin, pendingBreak } from '@/lib/engine';
 import { scorePoint, undoLast, recordEvent, givePenalty } from '@/app/admin/actions';
+import { getRotation, setRotation } from '@/app/admin/rotation-actions';
+import VolleyCommentary from '@/components/VolleyCommentary';
 
 // Landscape court. Team A plays on the left, Team B on the right, the net is in the middle.
 // Each cell is a court position index: 0=I (serves), 1=II, 2=III, 3=IV, 4=V, 5=VI.
@@ -57,10 +59,13 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
   const [flow, setFlow] = useState(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [rotation, setRot] = useState(true);
+  const [rotReady, setRotReady] = useState(false);
+  useEffect(() => { getRotation(matchId).then((r) => { if (r && r.ok) { setRot(r.on); setRotReady(true); } }).catch(() => {}); }, [matchId]);
   const byId = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
   const st = useMemo(
-    () => replaySet({ teamA: teamA.id, teamB: teamB.id, lineupA, lineupB, firstServe, rallies, events }),
-    [teamA.id, teamB.id, lineupA, lineupB, firstServe, rallies, events],
+    () => replaySet({ teamA: teamA.id, teamB: teamB.id, lineupA, lineupB, firstServe, rallies, events, rotation }),
+    [teamA.id, teamB.id, lineupA, lineupB, firstServe, rallies, events, rotation],
   );
   const team = (id) => (id === teamA.id ? teamA : teamB);
   const other = (id) => (id === teamA.id ? teamB : teamA);
@@ -79,7 +84,7 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
     setMsg('');
     setBusy(true);
     const seq = rallies.length + 1;
-    setRallies((r) => [...r, { seq, point_team_id: args.pointTeam, serving_team_id: st.serving, server_player_id: st.server, action: args.action }]);
+    setRallies((r) => [...r, { seq, point_team_id: args.pointTeam, serving_team_id: st.serving, server_player_id: st.server, action: args.action, scorer_player_id: args.scorer || null, error_player_id: args.errorPlayer || null, error_kind: args.errorKind || null }]);
     const res = await scorePoint({ matchId, setNo, ...args });
     if (res && res.error) {
       setRallies((r) => r.filter((x) => x.seq !== seq));
@@ -97,7 +102,7 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
     setMsg('');
     setBusy(true);
     const seq = rallies.length + 1;
-    setRallies((r) => [...r, { seq, point_team_id: other(teamId).id, serving_team_id: st.serving, server_player_id: st.server, action: 'penalty' }]);
+    setRallies((r) => [...r, { seq, point_team_id: other(teamId).id, serving_team_id: st.serving, server_player_id: st.server, action: 'penalty', error_player_id: playerId || null, error_kind: kind }]);
     const res = await givePenalty({ matchId, setNo, teamId, kind, playerId });
     if (res && res.error) {
       setRallies((r) => r.filter((x) => x.seq !== seq));
@@ -129,6 +134,16 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
       setEvents((e) => e.filter((x) => x.id !== local.id));
       setMsg(res.error);
     }
+    setBusy(false);
+  }
+
+  async function toggleRotation() {
+    if (busy) return;
+    setBusy(true);
+    setMsg('');
+    const next = !rotation;
+    const res = await setRotation(matchId, next);
+    if (res && res.ok) setRot(next); else setMsg((res && res.error) || 'Could not change rotation.');
     setBusy(false);
   }
 
@@ -251,6 +266,7 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
           <button type="button" disabled={busy} onClick={() => logEvent({ kind: brk.kind })}>Record</button>
         </div>
       )}
+      <VolleyCommentary variant="bar" matchId={matchId} bestOf={bestOf} setNo={setNo} teamA={teamA} teamB={teamB} players={players} rallies={rallies} events={events} setsWon={setsWon} />
       <div className="cs-top">
         <Link className="cs-small" href={backHref}>Exit</Link>
         <div className="cs-team">
@@ -281,6 +297,7 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
           <button type="button" className="cs-small" onClick={() => setFlow({ kind: 'libero' })}>Libero</button>
           <button type="button" className="cs-small" onClick={() => setFlow({ kind: 'timeout' })}>Time-out</button>
           <button type="button" className="cs-small" onClick={() => setFlow({ kind: 'card' })}>Cards</button>
+          {rotReady && <button type="button" className="cs-small" disabled={busy} onClick={toggleRotation}>Rotation: {rotation ? 'ON' : 'OFF'}</button>}
         </div>
         <button type="button" className="cs-small" disabled={busy} onClick={() => award({ pointTeam: teamB.id, action: 'opp_error', errorKind: 'Unknown' })}>+1 {teamB.name}</button>
       </div>
@@ -293,7 +310,7 @@ export default function ScoreConsole({ matchId, backHref, bestOf, setNo, teamA, 
             <div className="cs-row">
               {!sp.isLibero && <button type="button" className="cs-btn" onClick={() => award({ pointTeam: sheet.teamId, action: 'kill', scorer: sheet.playerId })}>Attack kill</button>}
               {!sp.isLibero && front && <button type="button" className="cs-btn" onClick={() => award({ pointTeam: sheet.teamId, action: 'block', scorer: sheet.playerId })}>Block</button>}
-              {st.serving === sheet.teamId && sheet.idx === 0 && <button type="button" className="cs-btn" onClick={() => award({ pointTeam: sheet.teamId, action: 'ace', scorer: sheet.playerId })}>Service ace</button>}
+              {st.serving === sheet.teamId && (!rotation || sheet.idx === 0) && <button type="button" className="cs-btn" onClick={() => award({ pointTeam: sheet.teamId, action: 'ace', scorer: sheet.playerId })}>Service ace</button>}
             </div>
             <p className="muted" style={{ margin: '.5rem 0 0' }}>Fault by this player (point to {other(sheet.teamId).name})</p>
             <div className="cs-row">
