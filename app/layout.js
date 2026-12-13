@@ -42,6 +42,7 @@ export default function RootLayout({ children }) {
   <Link href="/search">🔍 Search</Link>
 <Link href="/today">🎉 Today</Link>
                 <Link href="/leaderboard">Leaderboard</Link>
+  <Link href="/tournaments">🏆 Tournaments</Link>
                 <Link href="/fund">💰 Fund</Link>
                 <Link href="/arena">🎮 Arena</Link>
                 <TvNav />
