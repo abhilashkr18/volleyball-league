@@ -63,7 +63,7 @@ export default async function Home({ searchParams }) {
     sb.from('competitions').select('id,name,category_id').order('created_at', { ascending: false }),
     sb.from('categories').select('id,name').eq('is_active', true).order('sort_order'),
     sb.from('sports').select('id,slug,name,player_sports(count)').eq('is_active', true).order('id'),
-    sb.from('matches').select('id,team_a:teams!matches_team_a_id_fkey(name),team_b:teams!matches_team_b_id_fkey(name)').eq('status', 'live').limit(1),
+    sb.from('matches').select('id,started_at,competitions(sports(name)),team_a:teams!matches_team_a_id_fkey(name),team_b:teams!matches_team_b_id_fkey(name)').eq('status', 'live').order('started_at', { ascending: false }).limit(6),
     sb.from('players').select('player_code,full_name,photo_url').eq('status', 'active').order('created_at', { ascending: false }).limit(10),
     sb.from('players').select('*', { count: 'exact', head: true }),
     sb.from('home_highlights').select('id,title,description,image_url').order('sort_order').order('id', { ascending: false }).limit(12),
@@ -71,7 +71,8 @@ export default async function Home({ searchParams }) {
     sb.from('kpl_seasons').select('season,champion').order('season', { ascending: false }).limit(1),
   ]);
   const event = ev.data && ev.data[0];
-  const liveMatch = live.data && live.data[0];
+  const liveMatches = live.data || [];
+  const sportIcon = (n) => (/cricket/i.test(n || '') ? '🏏' : /volley/i.test(n || '') ? '🏐' : /foot/i.test(n || '') ? '⚽' : /bad/i.test(n || '') ? '🏸' : /kabad/i.test(n || '') ? '🤼' : '🏆');
   const gallery = photos.data && photos.data.length ? photos.data : FALLBACK_GALLERY;
   const video = vids.data && vids.data[0];
   const sportList = sports.data || [];
@@ -84,9 +85,9 @@ export default async function Home({ searchParams }) {
     <div className={`hm${hi ? ' hm-hi' : ''}`}>
       <HomeStyles />
       <style dangerouslySetInnerHTML={{ __html: LANG_CSS }} />
-      {liveMatch && (
-        <Link className="hm-live" href={`/matches/${liveMatch.id}`}><i />{t('LIVE NOW', 'लाइव')}: {liveMatch.team_a ? liveMatch.team_a.name : ''} vs {liveMatch.team_b ? liveMatch.team_b.name : ''} · {t('Watch the score →', 'स्कोर देखें →')}</Link>
-      )}
+      {liveMatches.map((lm) => (
+        <Link key={lm.id} className="hm-live" href={`/matches/${lm.id}`}><i />{sportIcon(lm.competitions?.sports?.name)} {t('LIVE NOW', 'लाइव')}: {lm.team_a ? lm.team_a.name : ''} vs {lm.team_b ? lm.team_b.name : ''} · {t('Watch the score →', 'स्कोर देखें →')}</Link>
+      ))}
 
       <Tilt as="section" mode="vars" className="hm-hero">
         <Link className="hm-lang" href={hi ? '/' : '/?lang=hi'}>{hi ? 'English' : 'हिंदी'}</Link>
