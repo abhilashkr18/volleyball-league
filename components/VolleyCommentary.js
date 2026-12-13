@@ -2,7 +2,7 @@
 // Live volleyball commentary strip: language picker, optional voice, scrolling feed.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS } from '@/lib/volleyPhrases';
-import { newLines, startLine, setStartLine } from '@/lib/volleyVoice';
+import { newLines } from '@/lib/volleyVoice';
 
 const CSS = `
 .vc{--g1:#ff2d95;--g2:#00e5ff;--g3:#7CFF4F;position:relative;border-radius:16px;padding:12px;margin:10px 0;background:#0b0f1d;color:#fff;isolation:isolate}
@@ -21,6 +21,11 @@ const CSS = `
 .vc-list{list-style:none;margin:6px 0 0;padding:0;max-height:210px;overflow:auto}
 .vc-list li{padding:5px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.9rem;opacity:.85;font-weight:600}
 .vc-empty{opacity:.6;font-size:.9rem;margin:4px 0}
+.vcb{display:flex;align-items:center;gap:8px;padding:4px 8px;background:#0b0f1d;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,#ff2d95,#00e5ff,#7CFF4F,#ff9a1f) 1}
+.vcb .vc-live{font-size:.62rem;flex:none}
+.vcb-t{flex:1;min-width:0;font-weight:800;font-size:.82rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vcb select{flex:none;background:#0b0f1d;color:#fff;border:2px solid #00e5ff;border-radius:8px;font-weight:800;font-size:.75rem;padding:2px 4px}
+.vcb .vc-snd{flex:none;padding:2px 8px;font-size:.72rem}
 @media (prefers-reduced-motion:reduce){.vc::before,.vc-live i{animation:none}}
 `;
 
@@ -29,7 +34,7 @@ const ls = {
   set(k, v) { try { window.localStorage.setItem(k, v); } catch {} },
 };
 
-export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, teamB, players = [], rallies = [], events = [], sets = [], setsWon, defaultLang = 'bho', compact = false }) {
+export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, teamB, players = [], rallies = [], events = [], sets = [], setsWon, defaultLang = 'bho', compact = false, variant = 'card' }) {
   const [lang, setLang] = useState(defaultLang);
   const [voice, setVoice] = useState(false);
   const [feed, setFeed] = useState([]);
@@ -66,13 +71,12 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
     ready.current = false;
     lastKey.current = -1;
     setFeed([]);
-  }, [lang, setNo, matchId]);
+  }, [lang, matchId]);
 
   useEffect(() => {
     const all = newLines({ match: { id: matchId }, bestOf, setNo, teams, rallies, events, sets, setsBefore: before, lang, name, afterKey: -1 });
     if (!ready.current) {
-      const head = rallies.length === 0 ? [{ key: -1, text: setNo > 1 ? setStartLine({ match: { id: matchId }, lang, teams, setNo }) : startLine({ match: { id: matchId }, lang, teams }) }] : [];
-      const hist = [...head, ...all].slice(-6);
+      const hist = all.slice(-6);
       lastKey.current = all.length ? all[all.length - 1].key : -1;
       ready.current = true;
       setFeed(hist.reverse());
@@ -93,6 +97,20 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
     ls.set('vbVoice', nv ? '1' : '0');
     if (nv) { try { window.speechSynthesis.cancel(); } catch {} speak(lang === 'en' ? 'Commentary on' : 'कमेंट्री चालू'); } else { try { window.speechSynthesis.cancel(); } catch {} }
   };
+
+  if (variant === 'bar') {
+    return (
+      <div className="vcb" aria-live="polite">
+        <style>{CSS}</style>
+        <span className="vc-live"><i />LIVE</span>
+        <span className="vcb-t">{feed.length ? feed[0].text : '...'}</span>
+        <select value={lang} onChange={(e) => pickLang(e.target.value)} aria-label="Commentary language">
+          {LANGS.map((l) => (<option key={l.id} value={l.id}>{l.label}</option>))}
+        </select>
+        <button type="button" className={`vc-snd${voice ? ' on' : ''}`} onClick={toggleVoice} aria-pressed={voice}>{voice ? '🔊' : '🔇'}</button>
+      </div>
+    );
+  }
 
   return (
     <section className="vc" aria-live="polite">
