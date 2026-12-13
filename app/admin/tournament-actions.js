@@ -179,3 +179,73 @@ export async function startScoring(formData) {
   bump(cid);
   redirect(`/admin/matches/${mid}/cricket-score`);
 }
+
+// Put an older match (made before the tournament) into a group / title.
+export async function setMatchKind(formData) {
+  const sb = await adminClient();
+  const cid = String(formData.get('competition_id'));
+  if (!sb) go(cid, 'error=1');
+  const kind = String(formData.get('kind') || '');
+  const isGroup = kind.startsWith('g:');
+  const label = kind.slice(2).trim();
+  if (!label) go(cid, 'error=13');
+  const { error } = await sb.from('matches').update({ group_name: isGroup ? label : null, round_label: isGroup ? 'Match' : label }).eq('id', String(formData.get('match_id'))).eq('competition_id', cid);
+  if (error) go(cid, 'error=13');
+  bump(cid);
+  go(cid, 'ok=saved');
+}
+
+export async function deleteTournamentMatch(formData) {
+  const sb = await adminClient();
+  const cid = String(formData.get('competition_id'));
+  if (!sb) go(cid, 'error=1');
+  const { data: m } = await sb.from('matches').select('id,status').eq('id', String(formData.get('match_id'))).eq('competition_id', cid).maybeSingle();
+  if (!m) go(cid, 'error=2');
+  if (m.status !== 'scheduled') go(cid, 'error=15');
+  const { error } = await sb.from('matches').delete().eq('id', m.id);
+  if (error) go(cid, 'error=13');
+  bump(cid);
+  go(cid, 'ok=saved');
+}
+
+// Impact player: plays as a Guest, so nothing reaches the real player's profile.
+export async function addImpactPlayer(formData) {
+  const sb = await adminClient();
+  const cid = String(formData.get('competition_id'));
+  const mid = String(formData.get('match_id'));
+  const back = (q) => redirect(`/admin/tournament/${cid}/impact/${mid}?${q}`);
+  if (!sb) back('error=1');
+  const { data: m } = await sb.from('matches').select('id,status,team_a_id,team_b_id,competition_id,cr_xi_a,cr_xi_b').eq('id', mid).maybeSingle();
+  if (!m || S(m.competition_id) !== cid) back('error=2');
+  if (m.status === 'completed') back('error=10');
+  const team = String(formData.get('team_id') || '');
+  const isA = S(m.team_a_id) === team;
+  if (!isA && S(m.team_b_id) !== team) back('error=14');
+  let name = String(formData.get('name') || '').trim().replace(/\s+/g, ' ').slice(0, 50);
+  const pick = String(formData.get('pick') || '');
+  if (!name && pick) {
+    const { data: p } = await sb.from('players').select('full_name').eq('id', pick).maybeSingle();
+    name = p?.full_name || '';
+  }
+  if (!name) back('error=16');
+  const gname = `${name.replace(/\s*\(Impact\)$/i, '')} (Impact)`;
+  const { data: have } = await sb.from('competition_players').select('player_id,players(full_name,is_guest)').eq('competition_id', cid).eq('team_id', team);
+  let gid = (have || []).find((r) => r.players?.is_guest && String(r.players.full_name).toLowerCase() === gname.toLowerCase())?.player_id;
+  if (!gid) {
+    const code = `GUEST-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+    const { data: p, error } = await sb.from('players').insert({ full_name: gname, player_code: code, status: 'archived', is_guest: true }).select('id').single();
+    if (error || !p) back('error=4');
+    const { error: e2 } = await sb.from('competition_players').insert({ competition_id: cid, player_id: p.id, team_id: team, jersey_number: null });
+    if (e2) { await sb.from('players').delete().eq('id', p.id); back('error=4'); }
+    gid = p.id;
+  }
+  const key = isA ? 'cr_xi_a' : 'cr_xi_b';
+  const xi = ((isA ? m.cr_xi_a : m.cr_xi_b) || []).map(String);
+  if (!xi.includes(S(gid))) {
+    const { error } = await sb.from('matches').update({ [key]: [...xi, S(gid)] }).eq('id', mid);
+    if (error) back('error=4');
+  }
+  bump(cid);
+  revalidatePath(`/admin/matches/${mid}/cricket-score`);
+  back('ok=1');
+}
