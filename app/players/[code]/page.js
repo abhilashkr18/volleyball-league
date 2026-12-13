@@ -6,6 +6,8 @@ import ProfileMilestones from '@/components/ProfileMilestones';
 import ProfileKpl from '@/components/ProfileKpl';
 import ProfileRating from '@/components/ProfileRating';
 import { getPlayerKpl } from '@/lib/kplPlayer';
+import PlayerIntroVoice from '@/components/PlayerIntroVoice';
+import { makeIntroFacts } from '@/lib/playerIntro';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,6 +49,7 @@ export default async function Profile({ params }) {
   return (
     <main className="wrap pf">
       <ProfileStyles count={sports.length} />
+      <PlayerIntroVoice facts={makeIntroFacts({ p, career, auc, kpl })} />
       <section className="pf-hero">
         {p.photo_url ? <img className="pf-photo" src={p.photo_url} alt={p.full_name} /> : <div className="pf-photo pf-initial">{p.full_name[0]}</div>}
         <div className="pf-id">
