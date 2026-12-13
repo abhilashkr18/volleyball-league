@@ -56,7 +56,7 @@ export default async function Home({ searchParams }) {
   const aboutHref = hi ? '/about?lang=hi' : '/about';
   const sb = supabaseServer();
   const [ev, news, photos, vids, comps, cats, sports, live, latest, pc, hl, ranked, kplS] = await Promise.all([
-    sb.from('events').select('id,title,venue,starts_at,image_url').gte('starts_at', new Date().toISOString()).order('starts_at').limit(1),
+    sb.from('events').select('id,title,venue,starts_at,image_url').gte('starts_at', new Date().toISOString()).order('starts_at').limit(6),
     sb.from('news').select('id,title').order('created_at', { ascending: false }).limit(6),
     sb.from('photos').select('id,image_url,caption').order('created_at', { ascending: false }).limit(8),
     sb.from('videos').select('id,title,video_url').order('created_at', { ascending: false }).limit(1),
@@ -70,7 +70,9 @@ export default async function Home({ searchParams }) {
     sb.rpc('players_by_age', { lim: 30 }),
     sb.from('kpl_seasons').select('season,champion').order('season', { ascending: false }).limit(1),
   ]);
-  const event = ev.data && ev.data[0];
+  const eventList = ev.data || [];
+  const event = eventList[0];
+  const dPart = (d, o) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...o });
   const liveMatches = live.data || [];
   const sportIcon = (n) => (/cricket/i.test(n || '') ? '🏏' : /volley/i.test(n || '') ? '🏐' : /foot/i.test(n || '') ? '⚽' : /bad/i.test(n || '') ? '🏸' : /kabad/i.test(n || '') ? '🤼' : '🏆');
   const gallery = photos.data && photos.data.length ? photos.data : FALLBACK_GALLERY;
@@ -123,12 +125,29 @@ export default async function Home({ searchParams }) {
           ))}
         </div>
 
-        <Tilt max={3} className="hm-evbar glass">
-          <div className="lab">{t('Upcoming', 'आने वाला')}<b>{t('Event', 'इवेंट')}</b></div>
-          <div className="nm"><b>{event ? event.title : t('Next event coming soon', 'अगला इवेंट जल्द आ रहा है')}</b><span className="muted">{event ? [fmt(event.starts_at), event.venue].filter(Boolean).join(' · ') : t('Muri, Jharkhand', 'मुरी, झारखंड')}</span></div>
-          {event ? <Countdown target={event.starts_at} /> : <div />}
-          <Link className="hm-btn p" href="/events" style={{ padding: '.6rem 1.2rem' }}>{t('Know more', 'और जानें')}</Link>
-        </Tilt>
+        <section className="hm-evs">
+          <div className="hm-evs-h">
+            <b>{t('Upcoming', 'आने वाले')} <em>{t('Events', 'इवेंट')}</em></b>
+            <Link href="/events">{t('All events →', 'सभी इवेंट →')}</Link>
+          </div>
+          {eventList.length === 0 && (
+            <div className="hm-evc">
+              <div className="dt"><b>—</b><span>{t('SOON', 'जल्द')}</span></div>
+              <div className="nm"><b>{t('Next event coming soon', 'अगला इवेंट जल्द आ रहा है')}</b><span className="muted">{t('Muri, Jharkhand', 'मुरी, झारखंड')}</span></div>
+              <div />
+              <Link className="hm-btn p" href="/events">{t('Know more', 'और जानें')}</Link>
+            </div>
+          )}
+          {eventList.map((e, i) => (
+            <Tilt key={e.id} max={3} className="hm-evc">
+              {i === 0 && <i className="nx">{t('NEXT UP', 'अगला')}</i>}
+              <div className="dt"><b>{dPart(e.starts_at, { day: 'numeric' })}</b><span>{dPart(e.starts_at, { month: 'short' }).toUpperCase()}</span></div>
+              <div className="nm"><b>{e.title}</b><span className="muted">{[dPart(e.starts_at, { dateStyle: 'medium', timeStyle: 'short' }), e.venue].filter(Boolean).join(' · ')}</span></div>
+              <Countdown target={e.starts_at} />
+              <Link className="hm-btn p" href="/events">{t('Know more', 'और जानें')}</Link>
+            </Tilt>
+          ))}
+        </section>
 
         <Reveal>
           <div className="hm-h"><span className="k">{t('01 · Play', '01 · खेलो')}</span><h2>{hi ? <>हमारे <em>खेल</em></> : <>Our <em>Sports</em></>}</h2><p>{t('Multiple games. One community.', 'कई खेल। एक समुदाय।')}</p></div>
@@ -277,3 +296,4 @@ export default async function Home({ searchParams }) {
     </div>
   );
 }
+
