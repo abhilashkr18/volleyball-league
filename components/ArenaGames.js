@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { buildLines, seededShuffle } from '@/lib/roastLines';
 
 const short = (n) => n.replace(/\s*\(.*?\)\s*/g, ' ').trim();
 const first = (n) => short(n).split(' ')[0];
@@ -10,38 +11,11 @@ const getStat = (p, k) => { const x = p.stats.find((s) => s[0] === k); return x 
 
 /* ---------- ROAST & TOAST ---------- */
 function lines(p, mode) {
-  const n = first(p.name), m = getStat(p, 'MAT'), runs = getStat(p, 'RUNS'), w = getStat(p, 'WKTS'), g = getStat(p, 'GOALS'), a = getStat(p, 'ASSISTS'), vb = getStat(p, 'VB WINS'), mom = getStat(p, 'MOM'), kpl = getStat(p, 'KPL');
-  const out = [];
-  const add = (c, ...t) => { if (c) out.push(...t); };
-  if (mode === 'roast') {
-    add(true, `${n} ka card dekh ke lagta hai stats nahi, attendance register hai.`, `${n} ki entry ke baad ground ka paani bhi bolta hai: "ab to chai le aao."`, `${n} bolta bahut hai, scoreboard bas muskura ke dekhta rehta hai.`);
-    add(p.rar === 'bronze', `Bronze card? ${n}, tumhara card dekh ke printer bhi sharma gaya.`, `${n} ko pack me dekh ke log bolte hain: "arre ye bhi hai kya?"`);
-    add(p.rar === 'icon', `${n} Icon hai, par ego us se bhi bada Icon hai.`, `${n} khud ko legend bolta hai, aur ye card bhi uski baat se sehmat hai. Dukh ki baat.`);
-    add(m >= 100, `${m} matches khel liye ${n} ne, par form ab bhi guest appearance deti hai.`, `${m} matches ke baad bhi ${n} ko pitch ka rasta Google Maps se dhundna padta hai.`);
-    add(m > 0 && m < 25, `Sirf ${m} matches me ${n} ne itna attitude le liya, jaise Virat ka bhai ho.`, `${n} ke ${m} matches: kam khela, zyada bola. Perfect commentator material.`);
-    add(runs >= 500, `${runs} runs banaye ${n} ne, aur har run ke baad 10 minute ka celebration.`);
-    add(runs > 0 && runs < 500, `${runs} runs me ${n} ne team ko itna impress kiya ki selector ne bola "next time dekhte hain".`);
-    add(w >= 30, `${w} wickets, aur appeal itni zor se ki umpire ka kaan retire ho gaya.`);
-    add(g > 0, `${g} goals, aur baaki sab ye soch ke nikle: "ye to ${n} ka din hai, hum bas audience hain."`);
-    add(a >= 10, `${a} assists dene wala ${n}: khud goal marne ka dum nahi, to doosron ko hero bana deta hai.`);
-    add(vb > 0, `${n} volleyball me ${vb} jeet ka dawa karta hai, net bhi gawah nahi dene aaya.`);
-    add(p.sports.length >= 3, `${n} ${p.sports.length} sports khelta hai: kisi me pro nahi, par teeno me bahane pakke.`);
-    add(kpl >= 3, `${n} ${kpl} KPL season khel gaya, aur auction me abhi bhi "main to sasta bik gaya" ka rona jaari hai.`);
-  } else {
-    add(true, `${n} jab ground me aata hai to team ka mood automatically upgrade ho jata hai.`, `${n} ko sirf stats se mat napo, ye dost aisa hai jo bina bole sabka match jeet leta hai.`, `${n}: jis team me hota hai, wahan WhatsApp group bhi active rehta hai.`);
-    add(p.rar === 'icon', `${n} ICON hai, kyunki Ground Zero ke itihas me kuch log nahi, kuch naam likhe jaate hain.`, `Icon card ka asli maalik: ${n}. Baaki sab sirf pack me hain.`);
-    add(p.rar === 'gold', `Gold card yun hi nahi mila ${n} ko, har match me mehnat chamakti hai.`);
-    add(m >= 100, `${m} matches! ${n} ne Ground Zero ko apna ghar bana liya hai.`);
-    add(runs >= 500, `${runs} runs ka ye ambaar ${n} ki mehnat ka saboot hai. Salute!`);
-    add(w >= 30, `${w} wickets: ${n} ki gend aati hai to batsman ke chehre pe tension chhap jata hai.`);
-    add(g > 0, `${g} goals ke saath ${n} ne saabit kiya ki ground sirf dekhne ke liye nahi, jeetne ke liye hota hai.`);
-    add(a >= 10, `${a} assists: ${n} sirf khilaadi nahi, asli team man hai.`);
-    add(vb > 0, `${n} ne volleyball me ${vb} baar jeet ka jhanda gaada. Net bhi salaam karta hai.`);
-    add(mom > 0, `${mom} baar Man of the Match! ${n} pe sabki nazar hamesha tikti hai.`);
-    add(kpl >= 3, `${kpl} KPL seasons, ${n} league ka asli yodha hai.`);
-    add(p.sports.length >= 3, `${p.sports.length} sports me haath aazmane wala ${n}: sachcha all-rounder.`);
-  }
-  return out;
+  const s = {
+    n: first(p.name), m: getStat(p, 'MAT'), runs: getStat(p, 'RUNS'), w: getStat(p, 'WKTS'), g: getStat(p, 'GOALS'), a: getStat(p, 'ASSISTS'),
+    vb: getStat(p, 'VB WINS'), mom: getStat(p, 'MOM'), kpl: getStat(p, 'KPL'), sp: p.sports.length, rar: p.rar, rating: p.rating || 0,
+  };
+  return buildLines(s, mode);
 }
 const RC = { bronze: ['#e0a36b', '#6b3a15'], silver: ['#e8edf5', '#6f7889'], gold: ['#FFE27A', '#a86b00'], icon: ['#c77dff', '#38BDF8'] };
 
@@ -73,8 +47,18 @@ async function drawCard(canvas, p, mode, text) {
   ctx.beginPath(); ctx.arc(W / 2, 430, 226, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.font = '400 92px Anton, Impact, sans-serif'; ctx.fillText(short(p.name).toUpperCase().slice(0, 22), W / 2, 760);
   ctx.fillStyle = c[0]; ctx.font = '800 36px Barlow, Arial, sans-serif'; ctx.fillText(`${p.rar.toUpperCase()} · ${p.rating} OVR`, W / 2, 815);
-  ctx.fillStyle = '#fff'; ctx.font = '700 54px Barlow, Arial, sans-serif'; ctx.textAlign = 'center';
-  wrap(ctx, `"${text}"`, W / 2, 920, 900, 70);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  const quote = `"${text}"`;
+  let fs = 54;
+  for (const size of [54, 48, 42, 37]) {
+    ctx.font = `700 ${size}px Barlow, Arial, sans-serif`; fs = size;
+    const probe = []; let ln = '';
+    quote.split(' ').forEach((wd) => { const t = ln ? ln + ' ' + wd : wd; if (ctx.measureText(t).width > 900 && ln) { probe.push(ln); ln = wd; } else ln = t; });
+    probe.push(ln);
+    if (probe.length * Math.round(size * 1.3) <= 350) break;
+  }
+  ctx.font = `700 ${fs}px Barlow, Arial, sans-serif`;
+  wrap(ctx, quote, W / 2, 920, 900, Math.round(fs * 1.3));
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '700 34px Barlow, Arial, sans-serif'; ctx.fillText('GROUND ZERO MURI · GZ ARENA', W / 2, 1290);
 }
 
@@ -82,11 +66,16 @@ export function Roast({ players }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(null);
   const [mode, setMode] = useState('roast');
+  const [lvl, setLvl] = useState(0);
   const [i, setI] = useState(0);
   const cv = useRef(null);
   const list = useMemo(() => players.filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase())).slice(0, 12), [players, q]);
-  const opts = useMemo(() => (sel ? lines(sel, mode) : []), [sel, mode]);
-  const text = opts.length ? pick(opts, i) : '';
+  const opts = useMemo(() => {
+    if (!sel) return [];
+    const all = lines(sel, mode).filter((x) => mode !== 'roast' || !lvl || x.l === lvl);
+    return seededShuffle(all, `${sel.code}|${mode}|${lvl}`);
+  }, [sel, mode, lvl]);
+  const text = opts.length ? pick(opts, i).t : '';
   useEffect(() => { if (sel && cv.current && text) drawCard(cv.current, sel, mode, text); }, [sel, mode, text]);
   const out = async () => {
     cv.current.toBlob(async (b) => {
@@ -102,10 +91,15 @@ export function Roast({ players }) {
       <h1 className="gr-h">ROAST <i>&amp;</i> TOAST</h1>
       <p className="gr-s">Player chuno, roast ya toast dabao, card share karo. Sab mazaak ke liye hai. 😄</p>
       <input className="gr-in" placeholder="Naam search karo..." value={q} onChange={(e) => setQ(e.target.value)} />
-      <div className="gr-chips">{list.map((p) => <button key={p.code} className={sel?.code === p.code ? 'on' : ''} onClick={() => { setSel(p); setI(Math.floor(Math.random() * 50)); }}>{first(p.name)}</button>)}</div>
+      <div className="gr-chips">{list.map((p) => <button key={p.code} className={sel?.code === p.code ? 'on' : ''} onClick={() => { setSel(p); setI(Math.floor(Math.random() * 400)); }}>{first(p.name)}</button>)}</div>
       {sel && (
         <>
-          <div className="gr-tog"><button className={mode === 'roast' ? 'on' : ''} onClick={() => { setMode('roast'); setI(0); }}>🔥 Roast</button><button className={mode === 'toast' ? 'on' : ''} onClick={() => { setMode('toast'); setI(0); }}>🏆 Toast</button></div>
+          <div className="gr-tog"><button className={mode === 'roast' ? 'on' : ''} onClick={() => { setMode('roast'); setI(Math.floor(Math.random() * 400)); }}>🔥 Roast</button><button className={mode === 'toast' ? 'on' : ''} onClick={() => { setMode('toast'); setI(Math.floor(Math.random() * 200)); }}>🏆 Toast</button></div>
+          {mode === 'roast' && (
+            <div className="gr-tog">
+              {[[0, '🎲 Sab'], [1, '😏 Halka'], [2, '🌶️ Teekha'], [3, '☠️ Khatarnaak']].map(([v, label]) => <button key={v} className={lvl === v ? 'on' : ''} onClick={() => { setLvl(v); setI(Math.floor(Math.random() * 400)); }}>{label}</button>)}
+            </div>
+          )}
           <canvas ref={cv} className="gr-cv" />
           <div className="gr-row"><button className="gr-b" onClick={() => setI(i + 1)}>🔁 Doosri line</button><button className="gr-b gr-b2" onClick={out}>📤 Share / Save</button></div>
         </>
