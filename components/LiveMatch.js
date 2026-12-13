@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { replaySet, targetFor } from '@/lib/engine';
+import VolleyCommentary from '@/components/VolleyCommentary';
 
 const CELLS_A = [[4, 3], [5, 2], [0, 1]];
 const CELLS_B = [[1, 0], [2, 5], [3, 4]];
@@ -44,9 +45,10 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
   const byId = useMemo(() => Object.fromEntries(players.map((p) => [p.id, p])), [players]);
 
   const load = useCallback(async () => {
-    const [mt, ss] = await Promise.all([
+    const [mt, ss, rt] = await Promise.all([
       sb.from('matches').select('status,winner_team_id').eq('id', matchId).maybeSingle(),
       sb.from('match_sets').select('*').eq('match_id', matchId).order('set_number'),
+      sb.from('matches').select('rotation_enabled').eq('id', matchId).maybeSingle(),
     ]);
     if (mt.error || ss.error) return;
     const sets = ss.data || [];
@@ -66,7 +68,8 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
       rallies = rl.data || [];
       events = ev.data || [];
     }
-    setData({ status: mt.data ? mt.data.status : 'live', sets, active, lineA, lineB, rallies, events });
+    const rotation = rt.error || !rt.data ? true : rt.data.rotation_enabled !== false;
+    setData({ status: mt.data ? mt.data.status : 'live', sets, active, lineA, lineB, rallies, events, rotation });
   }, [sb, matchId, teamA.id, teamB.id]);
 
   useEffect(() => {
@@ -85,7 +88,7 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
 
   const st = useMemo(() => {
     if (!data || !data.active || data.lineA.length !== 6 || data.lineB.length !== 6) return null;
-    return replaySet({ teamA: teamA.id, teamB: teamB.id, lineupA: data.lineA, lineupB: data.lineB, firstServe: data.active.first_serve_team_id, rallies: data.rallies, events: data.events });
+    return replaySet({ teamA: teamA.id, teamB: teamB.id, lineupA: data.lineA, lineupB: data.lineB, firstServe: data.active.first_serve_team_id, rallies: data.rallies, events: data.events, rotation: data.rotation });
   }, [data, teamA.id, teamB.id]);
 
   const feed = useMemo(() => {
@@ -160,6 +163,8 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
         {st && <div className="lv-court">{half(teamA, CELLS_A, COLOR_A)}<div className="lv-net" aria-hidden="true" />{half(teamB, CELLS_B, COLOR_B)}</div>}
         {st && <p className="muted" style={{ margin: '.5rem 0 0' }}>Sub {st.subs[teamA.id]}/6 · TO {st.timeouts[teamA.id]}/2 ({teamA.name}) | Sub {st.subs[teamB.id]}/6 · TO {st.timeouts[teamB.id]}/2 ({teamB.name})</p>}
       </section>
+
+      <VolleyCommentary matchId={matchId} bestOf={bestOf} setNo={data.active ? data.active.set_number : done.length + 1} teamA={teamA} teamB={teamB} players={players} rallies={data.rallies} events={data.events} sets={data.sets} setsWon={{ a: winsA, b: winsB }} />
 
       {data.sets.length > 0 && (
         <section className="box" style={{ marginTop: '1rem' }}>
