@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
 import HeadToHead from '@/components/HeadToHead';
@@ -104,7 +105,7 @@ export default async function Compare({ searchParams }) {
   }).filter((g) => g.rows.length) : [];
   const Av = ({ p, c }) => (
     <Link href={`/players/${p.player_code}`} className="cm-p" style={{ '--c': c }}>
-      {p.photo_url ? <img className="cm-av" src={p.photo_url} alt="" /> : <span className="cm-av">{p.full_name[0]}</span>}
+      {p.photo_url ? <Avatar className="cm-av" src={p.photo_url} alt="" /> : <span className="cm-av">{p.full_name[0]}</span>}
       <b>{p.full_name}</b>
     </Link>
   );
