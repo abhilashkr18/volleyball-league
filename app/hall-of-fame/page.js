@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
 
@@ -115,7 +116,7 @@ export default async function HallOfFame() {
             {b.rows.map((r, i) => (
               <Link key={r.player_code} href={`/players/${r.player_code}`} className={`hf-row${i === 0 ? ' first' : ''}`}>
                 <span className="hf-rk">{i + 1}</span>
-                {r.photo_url ? <img className="hf-av" src={r.photo_url} alt="" /> : <span className="hf-av">{r.full_name[0]}</span>}
+                {r.photo_url ? <Avatar className="hf-av" src={r.photo_url} alt="" /> : <span className="hf-av">{r.full_name[0]}</span>}
                 <span className="hf-n">{r.full_name}</span>
                 <span className="hf-v">{r.v.toLocaleString('en-IN')}</span>
               </Link>
