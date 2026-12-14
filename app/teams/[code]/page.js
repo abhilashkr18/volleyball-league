@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 
@@ -21,7 +22,7 @@ const avgHeight = (list) => { const h = list.map((p) => p.height).filter(Boolean
 
 function Logo({ t, size = 96 }) {
   const s = { width: size, height: size, borderRadius: 18, flex: 'none', border: '2px solid var(--or)', boxShadow: '0 0 24px rgba(255,106,0,.3)' };
-  return t.logo_url ? <img src={t.logo_url} alt={t.name} style={{ ...s, objectFit: 'cover' }} /> : <span className="av" style={{ ...s, fontSize: size / 2.5 }}>{t.name[0]}</span>;
+  return t.logo_url ? <Avatar src={t.logo_url} alt={t.name} style={{ ...s, objectFit: 'cover' }} /> : <span className="av" style={{ ...s, fontSize: size / 2.5 }}>{t.name[0]}</span>;
 }
 
 function PlayerList({ list }) {
@@ -31,7 +32,7 @@ function PlayerList({ list }) {
       {list.map((p) => (
         <li key={p.code}>
           <Link href={`/players/${p.code}`}>
-            {p.photo ? <img className="av" src={p.photo} alt="" /> : <span className="av">{p.name[0]}</span>}
+            {p.photo ? <Avatar className="av" src={p.photo} alt="" /> : <span className="av">{p.name[0]}</span>}
             <span><b>{p.name}</b><br /><span className="muted">{p.position || 'Position not set'} · {p.code}</span></span>
             {p.jersey !== null && <span className="code" style={{ marginLeft: 'auto', fontSize: '1.6rem' }}>#{p.jersey}</span>}
           </Link>
