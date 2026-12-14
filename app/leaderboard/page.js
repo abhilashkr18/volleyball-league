@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
 
@@ -71,7 +72,7 @@ export default async function Leaderboard({ searchParams }) {
     .slice(0, 20);
   const top = rows[0]?.value || 1;
   const podium = [1, 0, 2].filter((i) => rows[i]);
-  const avatar = (r) => (r.photo_url ? <img className="lbx-av" src={r.photo_url} alt="" /> : <span className="lbx-av">{r.full_name[0]}</span>);
+  const avatar = (r) => (r.photo_url ? <Avatar className="lbx-av" src={r.photo_url} alt="" /> : <span className="lbx-av">{r.full_name[0]}</span>);
   return (
     <main className="wrap lbx" style={{ maxWidth: 720 }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
