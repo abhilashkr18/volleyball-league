@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
 
@@ -48,7 +49,7 @@ function Big({ a, p, color, title, icon }) {
     <Link href={`/players/${p.player_code}`} className="aw-big" style={{ '--a': color }}>
       <span className="aw-crown">{icon}</span>
       <span className="aw-tag">{title}</span>
-      {p.photo_url ? <img className="aw-av" src={p.photo_url} alt="" /> : <span className="aw-av">{p.full_name[0]}</span>}
+      {p.photo_url ? <Avatar className="aw-av" src={p.photo_url} alt="" /> : <span className="aw-av">{p.full_name[0]}</span>}
       <h2>{p.full_name}</h2>
       <div className="aw-per">{label(a)}</div>
       {a.highlight && <div className="aw-hl">{a.highlight}</div>}
@@ -72,7 +73,7 @@ export default async function Awards() {
     const p = by.get(a.player_code);
     return (
       <Link key={a.id} href={`/players/${a.player_code}`} className="aw-row" style={{ '--a': color }}>
-        {p?.photo_url ? <img src={p.photo_url} alt="" /> : <span className="ph">{(p?.full_name || '?')[0]}</span>}
+        {p?.photo_url ? <Avatar src={p.photo_url} alt="" /> : <span className="ph">{(p?.full_name || '?')[0]}</span>}
         <span className="n"><b>{p?.full_name || a.player_code}</b><br /><span className="muted">{label(a)}{a.highlight ? ` · ${a.highlight}` : ''}</span></span>
       </Link>
     );
