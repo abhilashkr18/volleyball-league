@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -78,7 +79,7 @@ export default async function Search({ searchParams }) {
       {raw && total === 0 && <p className="muted" style={{ textAlign: 'center' }}>Nothing found for &quot;{raw}&quot;. Try a player name, a match number or a year.</p>}
       <Section title="⚡ Quick results" color="#38BDF8">{quick}</Section>
       <Section title="👤 Players" color="#F5B820">
-        {players.map((p) => <Row key={p.player_code} href={`/players/${p.player_code}`} color="#F5B820" left={p.photo_url ? <img className="av" src={p.photo_url} alt="" /> : <span className="av">{p.full_name[0]}</span>} title={p.full_name} sub={`${p.player_code}${p.village ? ` · ${p.village}` : ''}`} />)}
+        {players.map((p) => <Row key={p.player_code} href={`/players/${p.player_code}`} color="#F5B820" left={p.photo_url ? <Avatar className="av" src={p.photo_url} alt="" /> : <span className="av">{p.full_name[0]}</span>} title={p.full_name} sub={`${p.player_code}${p.village ? ` · ${p.village}` : ''}`} />)}
       </Section>
       <Section title="🏆 Competitions" color="#A855F7">
         {comps.map((c) => <Row key={c.id} href={`/competitions/${c.id}`} color="#A855F7" left={<span>🏆</span>} title={c.name} sub={`${c.sports?.name || ''} · ${c.status}`} />)}
