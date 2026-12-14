@@ -27,27 +27,27 @@ export default function RootLayout({ children }) {
           <div className="wrap">
             <Link href="/" aria-label="Ground Zero Muri home"><img className="logo-img" src="/logo.jpg" alt="Ground Zero Muri" /></Link>
             <nav className="menu" aria-label="Main">
-                  <Link href="/">Home</Link>
+              <Link href="/">Home</Link>
               <Link href="/auction">Auction <AuctionNavBadge /></Link>
+              <Link href="/kpl">KPL</Link>
+              <Link href="/tournaments">Tournaments</Link>
+              <Link href="/leaderboard">Leaderboard</Link>
               <KhabarNav />
+              <TvNav />
               <Link href="/about">About</Link>
               <Link href="/sports">Sports</Link>
+              <Link href="/competitions">Competitions</Link>
+              <Link href="/events">Events</Link>
+              <Link href="/players">Players</Link>
               <Link href="/gallery">Gallery</Link>
               <Link href="/videos">Videos</Link>
-              <Link href="/events">Events</Link>
-  <Link href="/kpl">KPL</Link>
-                <Link href="/competitions">Competitions</Link>
-              <Link href="/players">Players</Link> 
               <Link href="/archive">Archive</Link>
-  <Link href="/search">🔍 Search</Link>
-<Link href="/today">🎉 Today</Link>
-                <Link href="/leaderboard">Leaderboard</Link>
-  <Link href="/tournaments">🏆 Tournaments</Link>
-                <Link href="/fund">💰 Fund</Link>
-                <Link href="/arena">🎮 Arena</Link>
-                <TvNav />
-                <NavCompare />
-                <NavGlow />
+              <Link href="/today">🎉 Today</Link>
+              <Link href="/search">🔍 Search</Link>
+              <Link href="/fund">💰 Fund</Link>
+              <Link href="/arena">🎮 Arena</Link>
+              <NavCompare />
+              <NavGlow />
             </nav>
                         <JoinMenu />
           </div>
