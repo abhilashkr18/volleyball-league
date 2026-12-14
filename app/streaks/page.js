@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import StatsTabs from '@/components/StatsTabs';
 
@@ -53,7 +54,7 @@ export default async function Streaks({ searchParams }) {
   const topBest = Math.max(1, ...best.map((x) => x.e.best_win_streak || 0));
   const topHot = Math.max(1, ...hot.map((x) => x.e.current_win_streak || 0));
   const href = (no) => (sport === 'cricket' ? `/archive/${no}` : `/volleyball-archive/${no}`);
-  const Av = ({ p }) => (p.photo_url ? <img className="av" src={p.photo_url} alt="" /> : <span className="av">{p.full_name[0]}</span>);
+  const Av = ({ p }) => (p.photo_url ? <Avatar className="av" src={p.photo_url} alt="" /> : <span className="av">{p.full_name[0]}</span>);
   return (
     <main className="wrap skx" style={{ maxWidth: 760 }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
