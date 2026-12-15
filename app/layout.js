@@ -11,6 +11,7 @@ import BackButton from '@/components/BackButton';
 import NavGlow from '@/components/NavGlow';
 import FooterNeon from '@/components/FooterNeon';
 import AdminLink from '@/components/AdminLink';
+import PushBell from '@/components/PushBell';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
               <NavCompare />
               <NavGlow />
             </nav>
+                        <PushBell />
                         <JoinMenu />
           </div>
         </header>
