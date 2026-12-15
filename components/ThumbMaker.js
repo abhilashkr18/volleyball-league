@@ -18,7 +18,7 @@ async function resize(bmp, side, quality) {
   return out;
 }
 
-// Makes a small (240 px) and a medium (720 px) copy of every photo in the media bucket.
+// Makes a small (240 px) and a medium (720 px) copy of every photo in the media bucket and every player photo.
 // Safe to run again: it skips the ones that are already done.
 export default function ThumbMaker({ base }) {
   const [phase, setPhase] = useState('idle');
@@ -42,7 +42,7 @@ export default function ThumbMaker({ base }) {
       while (i < todo.length) {
         const f = todo[i]; i += 1;
         try {
-          const res = await fetch(`${base}/storage/v1/object/public/media/${enc(f.key)}`);
+          const res = await fetch(`${base}/storage/v1/object/public/${f.bucket || 'media'}/${enc(f.path || f.key)}`);
           if (!res.ok) throw new Error(`download ${res.status}`);
           const blob = await res.blob();
           const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
