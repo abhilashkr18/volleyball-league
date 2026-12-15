@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 import { teamStats, minBidFor, maxAllowedBid, pickNextTurn, orderOf, rupee } from '@/lib/auction';
+import { notifyFast } from '@/lib/push';
 
 // ---------- helpers ----------
 async function adminClient() {
@@ -30,6 +31,15 @@ function bump(a) {
   revalidatePath(`/competitions/${a.competition_id}`);
   revalidatePath(`/admin/auctions/${a.competition_id}`);
 }
+// Who is on the block / who bought: names for the phone notifications.
+async function pushNames(sb, lot, teamId) {
+  let who = lot.foreign_name || 'Player';
+  if (lot.player_id) { const { data } = await sb.from('players').select('full_name').eq('id', lot.player_id).maybeSingle(); if (data) who = data.full_name; }
+  let team = '';
+  if (teamId) { const { data } = await sb.from('teams').select('name').eq('id', teamId).maybeSingle(); team = data?.name || ''; }
+  return { who, team };
+}
+const aucPush = (sb, a, title, body) => notifyFast(sb, { title, body, url: `/auction/${a.competition_id}`, tag: 'auction-live', renotify: true, ttl: 600 });
 const currentLot = (s) => s.lots.find((l) => l.id === s.a.current_lot_id && l.status === 'live') || null;
 
 // ---------- SETUP (forms, redirect back with ?error=N or ?ok=1) ----------
@@ -222,6 +232,7 @@ export async function startAuction(formData) {
   if (s.teams.some((t) => !(Number(t.purse) > 0))) back(cid, 'error=5');
   if (s.lots.length === 0) back(cid, 'error=15');
   await sb.from('gz_auctions').update({ status: 'live', round: 1, current_lot_id: null }).eq('id', s.a.id);
+  await aucPush(sb, s.a, '🔨 AUCTION SHURU!', 'Live bidding chalu ho gayi. Abhi dekho!');
   bump(s.a);
   back(cid, 'ok=1');
 }
@@ -253,6 +264,7 @@ export async function nextLot(auctionId) {
   }
   if (pool.length === 0) {
     await sb.from('gz_auctions').update({ status: 'completed', current_lot_id: null }).eq('id', a.id);
+    await aucPush(sb, a, '🏁 AUCTION COMPLETE!', 'Saari teams ban gayi. Squads dekho!');
     bump(a);
     return { ok: true, done: true, msg: 'Auction complete. All players are done.' };
   }
@@ -265,6 +277,7 @@ export async function nextLot(auctionId) {
   const { error } = await sb.from('gz_auction_lots').update({ status: 'live', order_no: orderNo, current_bid: null, leader_team_id: null, passed: [], turn_team_id: turn, sold_team_id: null, sold_price: null, resolved_at: null }).eq('id', lot.id);
   if (error) return fail('Could not start this player. Try again.');
   await sb.from('gz_auctions').update({ current_lot_id: lot.id }).eq('id', a.id);
+  { const n = await pushNames(sb, lot, null); await aucPush(sb, a, `🔨 Ab boli me: ${n.who}`, `Base ${rupee(lot.base_price)}${lot.skill ? ' · ' + lot.skill : ''}`); }
   bump(a);
   return { ok: true, msg };
 }
@@ -340,6 +353,7 @@ export async function markSold(auctionId) {
   if (error) return fail('Could not mark sold. Try again.');
   await sb.from('gz_auctions').update({ current_lot_id: null }).eq('id', a.id);
   await syncRegistration(sb, a, lot, lot.leader_team_id);
+  { const n = await pushNames(sb, lot, lot.leader_team_id); await aucPush(sb, a, `📣 SOLD! ${n.who} → ${n.team}`, `${rupee(lot.current_bid)} me bika`); }
   bump(a);
   revalidatePath('/players');
   return { ok: true };
@@ -358,6 +372,7 @@ export async function markUnsold(auctionId) {
   const { error } = await sb.from('gz_auction_lots').update({ status: 'unsold', turn_team_id: null, resolved_at: new Date().toISOString() }).eq('id', lot.id).eq('status', 'live');
   if (error) return fail('Could not mark unsold. Try again.');
   await sb.from('gz_auctions').update({ current_lot_id: null }).eq('id', a.id);
+  { const n = await pushNames(sb, lot, null); await aucPush(sb, a, `❌ UNSOLD: ${n.who}`, 'Kisi ne nahi liya. Dobara aayega.'); }
   bump(a);
   return { ok: true };
 }
