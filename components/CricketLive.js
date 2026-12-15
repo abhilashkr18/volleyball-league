@@ -11,6 +11,8 @@ import BallsTab from './cricket/BallsTab';
 import InfoTab from './cricket/InfoTab';
 import WagonTab from './cricket/WagonTab';
 import VoiceCommentary from './cricket/VoiceCommentary';
+import WinBar, { ProjectedScore } from './WinBar';
+import { cricketWin } from '@/lib/winProb';
 
 const TABS = [
   ['summary', 'Summary', SummaryTab], ['scorecard', 'Scorecard', ScorecardTab], ['wagon', 'Wagon', WagonTab], ['stats', 'Stats', StatsTab],
@@ -70,6 +72,8 @@ export default function CricketLive({ match, initialBalls, names, teamA, teamB, 
     ? st.result.by === 'tie' ? 'Match tied' : `${teams[S(st.result.winner)]?.name} won by ${st.result.margin} ${st.result.by === 'runs' ? 'run' : 'wicket'}${st.result.margin === 1 ? '' : 's'}`
     : null;
   const Active = (TABS.find((t) => t[0] === tab) || TABS[0])[2];
+  const win = live && started ? cricketWin(match, st) : null;
+  const chaseA = win && win.kind === 'chase' ? (second === S(teamA.id) ? win.chasePct : 100 - win.chasePct) : null;
 
   return (
     <div>
@@ -96,6 +100,8 @@ export default function CricketLive({ match, initialBalls, names, teamA, teamB, 
             : st.current === 2 ? <b>{teams[second]?.name} need {st.need} run{st.need === 1 ? '' : 's'} from {st.ballsLeft} ball{st.ballsLeft === 1 ? '' : 's'}{st.requiredRate != null ? ` · RRR ${st.requiredRate}` : ''}</b>
             : <span>CRR <b>{cur.runRate}</b>{hasToss ? ` · ${teams[tw]?.name} won the toss` : ''}</span>}
         </div>
+        {chaseA != null && <WinBar aName={teamA.name} bName={teamB.name} aPct={chaseA} aColor={TEAM_COLORS[S(teamA.id) === first ? 0 : 1]} bColor={TEAM_COLORS[S(teamB.id) === first ? 0 : 1]} note={`${teams[second]?.name} chasing ${st.target}`} />}
+        {win && win.kind === 'proj' && <ProjectedScore team={teams[first]?.name} projected={win.projected} runs={win.runs} />}
         <VoiceCommentary ctx={ctx} />
       </div>
 
