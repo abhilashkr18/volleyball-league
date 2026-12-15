@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 
 // "today" in Indian time
@@ -36,7 +37,7 @@ export async function Birthdays({ limit = 8 }) {
   }).sort((a, b) => a.days - b.days || a.full_name.localeCompare(b.full_name));
   const today = list.filter((p) => p.days === 0);
   const soon = list.filter((p) => p.days > 0).slice(0, limit);
-  const Av = ({ p, cls }) => (p.photo_url ? <img className={cls} src={p.photo_url} alt="" /> : <span className={cls}>{p.full_name[0]}</span>);
+  const Av = ({ p, cls }) => (p.photo_url ? <Avatar className={cls} src={p.photo_url} alt="" /> : <span className={cls}>{p.full_name[0]}</span>);
   return (
     <>
       {today.length > 0 && (
