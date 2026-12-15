@@ -20,7 +20,7 @@ export default async function Dashboard() {
           <div className="cat"><h3>Home content</h3><Link className="btn" href="/admin/home">Manage home</Link></div>
         <div className="cat"><h3>Competitions</h3><Link className="btn" href="/admin/competitions">Manage competitions</Link></div>
         <div className="cat"><h3>Auctions</h3><Link className="btn" href="/admin/auctions">Manage auctions</Link></div>
-  1<div className="cat"><h3>Registrations</h3><Link className="btn" href="/admin/registrations">Manage Registrations</Link></div>
+        <div className="cat"><h3>Registrations</h3><Link className="btn" href="/admin/registrations">Manage Registrations</Link></div>
           <div className="cat"><h3>About section</h3><Link className="btn" href="/admin/about">Manage About</Link></div>
         <div className="cat"><h3>KPL</h3><Link className="btn" href="/admin/kpl">Manage KPL</Link></div>
         <div className="cat"><h3>Awards</h3><Link className="btn" href="/admin/awards">Manage awards</Link></div>
@@ -29,6 +29,7 @@ export default async function Dashboard() {
         <div className="cat"><h3>Kasigoda Khabar</h3><Link className="btn" href="/admin/khabar">Manage stories</Link></div>
   <div className="cat"><h3>GZ Arena</h3><Link className="btn" href="/admin/arena">Manage Arena</Link></div>
   <div className="cat"><h3>Club Fund</h3><Link className="btn" href="/admin/fund">Manage fund</Link></div>
+        <div className="cat"><h3>Certificates</h3><Link className="btn" href="/admin/certificates">Make certificates</Link></div>
         <div className="cat"><h3>Highlights</h3><Link className="btn" href="/admin/highlights">Manage highlights</Link></div>
   <div className="cat"><h3>Time Machine</h3><Link className="btn" href="/admin/timeline">Milestones</Link></div>
         <div className="cat"><h3>Photo Contest</h3><Link className="btn" href="/admin/photo-contest">Manage contest</Link></div>
