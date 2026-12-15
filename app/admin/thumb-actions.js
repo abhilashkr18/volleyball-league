@@ -1,6 +1,6 @@
 'use server';
 import { supabaseServer } from '@/lib/supabase/server';
-import { THUMB_PREFIX } from '@/lib/thumb';
+import { SIZES, isThumbKey } from '@/lib/thumb';
 
 const IMG = /\.(jpe?g|png|webp)$/i;
 
@@ -22,7 +22,7 @@ async function allowed(sb) {
   return error ? true : data !== false; // storage rules still protect the bucket
 }
 
-// All photo files in the bucket, split into originals and existing small copies.
+// All photo files in the bucket: the originals, and which small / medium copies already exist.
 export async function listMedia() {
   const sb = supabaseServer();
   if (!(await allowed(sb))) return { error: 'Admin login needed.' };
@@ -30,9 +30,9 @@ export async function listMedia() {
     const all = [];
     await walk(sb, '', all, 0);
     const imgs = all.filter((f) => IMG.test(f.key));
-    const thumbs = new Set(imgs.filter((f) => f.key.startsWith(THUMB_PREFIX)).map((f) => f.key.slice(THUMB_PREFIX.length)));
-    const originals = imgs.filter((f) => !f.key.startsWith(THUMB_PREFIX));
-    return { originals, have: [...thumbs] };
+    const have = {};
+    for (const [name, s] of Object.entries(SIZES)) have[name] = imgs.filter((f) => f.key.startsWith(s.prefix)).map((f) => f.key.slice(s.prefix.length));
+    return { originals: imgs.filter((f) => !isThumbKey(f.key)), have };
   } catch (e) {
     return { error: `Could not list the photos: ${e.message}` };
   }
@@ -42,9 +42,11 @@ export async function saveThumb(formData) {
   const sb = supabaseServer();
   if (!(await allowed(sb))) return { error: 'Admin login needed.' };
   const key = String(formData.get('key') || '');
+  const size = String(formData.get('size') || 'sm');
   const file = formData.get('file');
-  if (!key || key.startsWith(THUMB_PREFIX) || !IMG.test(key) || key.includes('..')) return { error: 'Bad file name.' };
-  if (!file || !file.size || file.size > 300 * 1024) return { error: 'Thumbnail is empty or too big.' };
-  const { error } = await sb.storage.from('media').upload(`${THUMB_PREFIX}${key}`, file, { contentType: file.type || 'image/jpeg', upsert: true, cacheControl: '31536000' });
+  if (!SIZES[size]) return { error: 'Bad size.' };
+  if (!key || isThumbKey(key) || !IMG.test(key) || key.includes('..')) return { error: 'Bad file name.' };
+  if (!file || !file.size || file.size > 400 * 1024) return { error: 'Thumbnail is empty or too big.' };
+  const { error } = await sb.storage.from('media').upload(`${SIZES[size].prefix}${key}`, file, { contentType: file.type || 'image/jpeg', upsert: true, cacheControl: '31536000' });
   return error ? { error: error.message } : { ok: true };
 }
