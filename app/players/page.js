@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import Tilt from '@/components/Tilt';
 
@@ -53,7 +54,7 @@ export default async function Players({ searchParams }) {
           <Tilt key={p.player_code} max={11}>
             <Link href={`/players/${p.player_code}`} className="pl-card">
               <div className="ph">
-                {p.photo_url ? <img src={p.photo_url} alt={p.full_name} loading="lazy" /> : p.full_name[0]}
+                {p.photo_url ? <Avatar thumb="md" src={p.photo_url} alt={p.full_name} /> : p.full_name[0]}
                 <span className="cd">{p.player_code}</span>
               </div>
               <div className="bd">
