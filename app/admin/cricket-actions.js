@@ -2,7 +2,8 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
-import { matchState, nextSeq, WICKET_KINDS } from '@/lib/cricket';
+import { matchState, nextSeq, isLegal, WICKET_KINDS } from '@/lib/cricket';
+import { notifyFast } from '@/lib/push';
 
 export async function createCricketMatch(formData) {
   const sb = supabaseServer();
@@ -147,6 +148,37 @@ export async function addCricketBall(input) {
   } else if (m.status === 'scheduled') {
     await sb.from('matches').update({ status: 'live', started_at: new Date().toISOString() }).eq('id', m.id);
   }
+  // ---- phone notifications: first ball, wicket, end of over, innings break, result ----
+  try {
+    const sum = inn === 1 ? after.innings1 : after.innings2;
+    const first = balls.length === 0;
+    const overEnd = isLegal(row) && sum && sum.legal > 0 && sum.legal % 6 === 0;
+    const inningsEnd = inn === 1 && sum && sum.done;
+    if (sum && (first || row.is_wicket || overEnd || inningsEnd || after.result)) {
+      const { data: tn } = await sb.from('teams').select('id,name').in('id', [m.team_a_id, m.team_b_id]);
+      const nameOf = (id) => (tn || []).find((t) => S(t.id) === S(id))?.name || 'Team';
+      const ovs = `${Math.floor(sum.legal / 6)}.${sum.legal % 6}`;
+      const rr = sum.legal ? (sum.runs * 6 / sum.legal).toFixed(2) : '0.00';
+      const score = `${nameOf(batTeam)} ${sum.runs}/${sum.wickets} (${ovs} ov)`;
+      const chase = inn === 2 && after.need != null && !after.result ? ` · ${after.need} chahiye ${after.ballsLeft} gend me` : '';
+      let title, body, renotify = true;
+      if (after.result) {
+        const r = after.result;
+        title = r.by === 'tie' ? '🤝 Match TIE!' : `🏆 ${nameOf(r.winner)} jeet gaye!`;
+        body = r.by === 'tie' ? score : `${r.margin} ${r.by === 'runs' ? 'run' : 'wicket'} se jeete`;
+      } else if (inningsEnd) {
+        title = '🏏 Innings break'; body = `${score} · Target ${after.target}`;
+      } else if (row.is_wicket) {
+        const { data: pl } = await sb.from('players').select('full_name').eq('id', row.out_player_id).maybeSingle();
+        title = `☝️ WICKET! ${pl?.full_name || 'Batsman'} out`; body = score + chase;
+      } else if (first) {
+        title = `🔴 LIVE: ${nameOf(m.team_a_id)} vs ${nameOf(m.team_b_id)}`; body = `${m.cr_overs} over ka match shuru ho gaya!`;
+      } else {
+        title = `🏏 ${score}`; body = `Over khatam · RR ${rr}${chase}`; renotify = false;
+      }
+      await notifyFast(sb, { title, body, url: `/matches/${m.id}`, tag: `match-${m.id}`, renotify, ttl: 900 });
+    }
+  } catch {}
   refreshCricket(m);
   return { ok: true };
 }
