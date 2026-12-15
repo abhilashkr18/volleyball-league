@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 import { textToFacts } from '@/lib/events';
+import { notifyFast } from '@/lib/push';
 
 // Errors: 1 headline missing, 2 image too big, 3 upload failed, 4 save failed, 5 not an admin
 const MAX = 3 * 1024 * 1024;
@@ -65,6 +66,7 @@ export async function saveStory(fd) {
   if (added.length || kept.length !== old.length || manual) row.gallery = [...kept, ...added];
   const { error } = await sb.from('gz_times_posts').upsert(row, { onConflict: 'source_key' });
   if (error) redirect(`${back}?error=4`);
+  if (isNew && fd.get('hidden') !== 'on') await notifyFast(sb, { title: '📰 Kasigoda Khabar', body: s(fd, 'headline_hi') || s(fd, 'headline_en'), url: `/khabar/${sourceKey}`, tag: `khabar-${sourceKey}`, renotify: true, ttl: 86400 });
   refresh(sourceKey);
   redirect(`/admin/khabar/${sourceKey}?saved=1`);
 }
