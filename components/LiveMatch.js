@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { replaySet, targetFor } from '@/lib/engine';
 import VolleyCommentary from '@/components/VolleyCommentary';
+import WinBar from '@/components/WinBar';
+import { volleyWin } from '@/lib/winProb';
 
 const CELLS_A = [[4, 3], [5, 2], [0, 1]];
 const CELLS_B = [[1, 0], [2, 5], [3, 4]];
@@ -91,6 +93,17 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
     return replaySet({ teamA: teamA.id, teamB: teamB.id, lineupA: data.lineA, lineupB: data.lineB, firstServe: data.active.first_serve_team_id, rallies: data.rallies, events: data.events, rotation: data.rotation });
   }, [data, teamA.id, teamB.id]);
 
+  const win = useMemo(() => {
+    if (!data || data.status === 'completed') return null;
+    const doneS = data.sets.filter((x) => x.completed);
+    const wA = doneS.filter((x) => x.points_a > x.points_b).length;
+    const wB = doneS.filter((x) => x.points_b > x.points_a).length;
+    if (data.active && !st) return null;
+    const totA = doneS.reduce((n, x) => n + (x.points_a || 0), 0) + (st ? st.scoreA : 0);
+    const totB = doneS.reduce((n, x) => n + (x.points_b || 0), 0) + (st ? st.scoreB : 0);
+    return volleyWin({ bestOf, targetFor, setNo: data.active ? data.active.set_number : doneS.length + 1, winsA: wA, winsB: wB, pointsA: st ? st.scoreA : null, pointsB: st ? st.scoreB : null, totalA: totA, totalB: totB });
+  }, [data, st, bestOf]);
+
   const feed = useMemo(() => {
     if (!data) return [];
     const nm = (id) => { const p = byId[id]; return p ? `#${p.jersey} ${p.name}` : 'a player'; };
@@ -163,6 +176,8 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
         {st && <div className="lv-court">{half(teamA, CELLS_A, COLOR_A)}<div className="lv-net" aria-hidden="true" />{half(teamB, CELLS_B, COLOR_B)}</div>}
         {st && <p className="muted" style={{ margin: '.5rem 0 0' }}>Sub {st.subs[teamA.id]}/6 · TO {st.timeouts[teamA.id]}/2 ({teamA.name}) | Sub {st.subs[teamB.id]}/6 · TO {st.timeouts[teamB.id]}/2 ({teamB.name})</p>}
       </section>
+
+      {win && win.kind === 'live' && <WinBar aName={teamA.name} bName={teamB.name} aPct={win.pctA} aColor={COLOR_A} bColor={COLOR_B} />}
 
       <VolleyCommentary matchId={matchId} bestOf={bestOf} setNo={data.active ? data.active.set_number : done.length + 1} teamA={teamA} teamB={teamB} players={players} rallies={data.rallies} events={data.events} sets={data.sets} setsWon={{ a: winsA, b: winsB }} />
 
