@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import { toggleLike, addComment, deleteComment, loadMore } from '@/app/gallery/actions';
 
 function ago(d) {
@@ -83,7 +84,7 @@ function Card({ p, isAdmin, color }) {
         <span className="gx-tag">{p.sport}</span>
       </header>
       <div className={'gx-img' + (loaded ? ' ok' : '')} onClick={tap}>
-        <img src={p.image_url} alt={p.caption || `${p.sport} photo`} loading="lazy" onLoad={() => setLoaded(true)} draggable={false} />
+        <Avatar thumb="md" src={p.image_url} alt={p.caption || `${p.sport} photo`} onLoad={() => setLoaded(true)} draggable={false} />
         {pop && <span className="gx-heart">❤</span>}
       </div>
       <div className="gx-act">
