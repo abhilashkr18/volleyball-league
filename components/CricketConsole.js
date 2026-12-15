@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { matchState, oversText, WICKET_KINDS } from '@/lib/cricket';
 import { addCricketBall, undoCricketBall } from '@/app/admin/cricket-actions';
+import WagonField from '@/components/cricket/WagonField';
 
 const S = (x) => (x == null ? '' : String(x));
 const EXTRAS = [['wide', 'Wd'], ['noball', 'NB'], ['bye', 'Bye'], ['legbye', 'LB']];
@@ -20,6 +21,8 @@ export default function CricketConsole({ match: m, balls, names, teams, compact 
   const [sel, setSel] = useState({ striker: '', non: '', bowler: '' });
   const [swap, setSwap] = useState(false);
   const [wk, setWk] = useState(null);
+  const [shot, setShot] = useState(null);
+  const [showField, setShowField] = useState(false);
 
   const name = (id) => names[S(id)] || 'Player';
   const ready = m.toss_winner_team_id && m.cr_toss_choice && (m.cr_xi_a || []).length && (m.cr_xi_b || []).length;
@@ -49,7 +52,7 @@ export default function CricketConsole({ match: m, balls, names, teams, compact 
   const freeBat = xi(batTeam).filter((id) => !outSet.has(id) && id !== striker && id !== non);
   const bowlers = xi(bowlTeam).filter((id) => id !== lastBowler);
 
-  const reset = () => { setExtra(null); setWk(null); setSwap(false); setSel({ striker: '', non: '', bowler: '' }); };
+  const reset = () => { setExtra(null); setWk(null); setSwap(false); setShot(null); setSel({ striker: '', non: '', bowler: '' }); };
   const run = (fn) => {
     setErr('');
     start(async () => {
@@ -65,6 +68,7 @@ export default function CricketConsole({ match: m, balls, names, teams, compact 
       matchId: m.id, striker, nonStriker: non, bowler, extra_type: extra,
       runs_bat: onBat ? runs : 0, extra_runs: onBat ? 0 : runs,
       ...(w ? { is_wicket: true, wicket_kind: w.kind, out_player_id: w.out, fielder_id: w.fielder || null } : {}),
+      ...(shot && onBat ? { wagon_x: shot.x, wagon_y: shot.y } : {}),
     }));
   };
   const undo = () => { if (window.confirm('Undo the last ball?')) run(() => undoCricketBall({ matchId: m.id })); };
@@ -160,6 +164,12 @@ export default function CricketConsole({ match: m, balls, names, teams, compact 
           ) : (
             <section className="panel">
               {extra && <p className="warn" style={{ margin: '0 0 .6rem' }}>{EXTRAS.find((e) => e[0] === extra)[1]} selected. Now tap the runs taken (0 if none).</p>}
+              <p style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap', margin: '0 0 .6rem' }}>
+                <button className="btn-line" type="button" onClick={() => setShowField(!showField)}>📍 {showField ? 'Hide field' : 'Mark shot'}</button>
+                {shot && <span className="muted">Shot marked <button className="btn-line" type="button" onClick={() => setShot(null)}>Clear</button></span>}
+                {!shot && showField && <span className="muted">Tap where the ball went (optional), then tap the runs.</span>}
+              </p>
+              {showField && <div style={{ margin: '0 0 .7rem' }}><WagonField shots={[]} size={200} pick={shot} onPick={setShot} label="Tap where the shot went" /></div>}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '.5rem' }}>
                 {[0, 1, 2, 3, 4, 6].map((r) => (
                   <button key={r} style={btn} disabled={pending} onClick={() => send(r)}>{r}</button>
