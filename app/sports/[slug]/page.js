@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import VolleyballSportBlock from '@/components/VolleyballSportBlock';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -135,7 +136,7 @@ export default async function SportPage({ params }) {
         <div className="hd"><h3>Photos</h3><Link className="btn" href={`/gallery?sport=${sport.slug}`}>View all</Link></div>
         {(photos || []).length === 0 && <p className="muted">No {sport.name} photos yet.</p>}
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>
-          {(photos || []).map((p) => <img key={p.id} src={p.image_url} alt={p.caption || ''} loading="lazy" style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />)}
+          {(photos || []).map((p) => <Avatar key={p.id} src={p.image_url} alt={p.caption || ''} loading="lazy" style={{ width: '100%', height: 120, objectFit: 'cover', borderRadius: 8 }} />)}
         </div>
       </section>
 
@@ -147,7 +148,7 @@ export default async function SportPage({ params }) {
           {players.map((r) => (
             <li key={r.players.player_code}>
               <Link href={`/players/${r.players.player_code}`}>
-                {r.players.photo_url ? <img className="av" src={r.players.photo_url} alt="" /> : <span className="av">{r.players.full_name[0]}</span>}
+                {r.players.photo_url ? <Avatar className="av" src={r.players.photo_url} alt="" /> : <span className="av">{r.players.full_name[0]}</span>}
                 <span><b>{r.players.full_name}</b><br /><span className="muted">{r.position || 'Position not set'}{r.preferred_jersey ? ` · #${r.preferred_jersey}` : ''}</span></span>
                 <span className="code" style={{ marginLeft: 'auto' }}>{r.players.player_code}</span>
               </Link>
