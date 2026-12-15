@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import Countdown from '@/components/Countdown';
 import HomeStyles from '@/components/HomeStyles';
@@ -171,7 +172,7 @@ export default async function Home({ searchParams }) {
             <Coverflow>
               {highlights.map((h) => (
                 <Tilt key={h.id} max={8} className="hm-fr glass">
-                  <div className="ph"><img src={h.image_url} alt={h.title} loading="lazy" /></div>
+                  <div className="ph"><Avatar thumb="md" src={h.image_url} alt={h.title} /></div>
                   <div className="cap"><b>{h.title}</b>{h.description && <p>{h.description}</p>}</div>
                 </Tilt>
               ))}
@@ -225,7 +226,7 @@ export default async function Home({ searchParams }) {
                   <Link href={`/players/${p.player_code}`} style={{ color: 'inherit', textDecoration: 'none', display: 'block' }}>
                     <div className="im">
                       {p.has_dob && <i className="rk" style={{ fontStyle: 'normal' }}>{i < 3 ? '👑 ' : '#'}{i + 1}</i>}
-                      {p.photo_url ? <img src={p.photo_url} alt={p.full_name} loading="lazy" /> : p.full_name[0]}
+                      {p.photo_url ? <Avatar thumb="md" src={p.photo_url} alt={p.full_name} /> : p.full_name[0]}
                     </div>
                     <div className="bd">{p.has_dob && i < 10 && <em className="og" style={{ fontStyle: 'normal' }}>OG</em>}<b>{p.full_name}</b><span>{p.player_code}</span></div>
                   </Link>
@@ -256,7 +257,7 @@ export default async function Home({ searchParams }) {
         <Reveal>
           <div className="hm-h"><span className="k">{t('07 · Gallery', '07 · गैलरी')}</span><h2>{hi ? <>प्रेरित करने वाले <em>पल</em></> : <>Moments that <em>inspire</em></>}</h2></div>
           <div className="hm-gl">
-            {gallery.map((p) => (<Tilt key={p.id} max={12} className="tile glass"><Link href="/gallery"><img src={p.image_url} alt={p.caption || 'Ground Zero Muri photo'} loading="lazy" /></Link></Tilt>))}
+            {gallery.map((p) => (<Tilt key={p.id} max={12} className="tile glass"><Link href="/gallery"><Avatar thumb="md" src={p.image_url} alt={p.caption || 'Ground Zero Muri photo'} /></Link></Tilt>))}
           </div>
           <p style={{ textAlign: 'center', marginTop: '1rem' }}><Link className="hm-btn g" href="/gallery">{t('Open the gallery', 'गैलरी खोलें')}</Link></p>
         </Reveal>
@@ -275,7 +276,7 @@ export default async function Home({ searchParams }) {
             <div className="hm-h"><span className="k">{t('09 · Updates', '09 · अपडेट')}</span><h2>{hi ? <>इवेंट और <em>ख़बरें</em></> : <>Events &amp; <em>News</em></>}</h2></div>
             <div className="box">
               <div className="news">
-                {event && event.image_url && <Link href="/events"><img src={event.image_url} alt={event.title} /></Link>}
+                {event && event.image_url && <Link href="/events"><Avatar thumb="md" src={event.image_url} alt={event.title} /></Link>}
                 <div>
                   {event && <h3>{event.title}</h3>}
                   {event && <p className="muted">{[fmt(event.starts_at), event.venue].filter(Boolean).join(' · ')}</p>}
