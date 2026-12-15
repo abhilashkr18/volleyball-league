@@ -33,7 +33,7 @@ export default function ThumbMaker({ base }) {
     const r = await listMedia();
     if (r.error) { setPhase('idle'); setMsg(r.error); return; }
     const have = Object.fromEntries(Object.keys(SIZES).map((s) => [s, new Set(r.have[s] || [])]));
-    const todo = r.originals.map((f) => ({ key: f.key, sizes: Object.keys(SIZES).filter((s) => !have[s].has(f.key)) })).filter((f) => f.sizes.length);
+    const todo = r.originals.map((f) => ({ bucket: f.bucket, path: f.path, key: f.key, sizes: Object.keys(SIZES).filter((s) => !have[s].has(f.key)) })).filter((f) => f.sizes.length);
     setTotal(todo.length);
     if (!todo.length) { setPhase('done'); setMsg(`Sab ${r.originals.length} photos ke thumbnail pehle se bane hue hain.`); return; }
     setMsg(`${todo.length} photos ke thumbnail ban rahe hain (${r.originals.length - todo.length} pehle se poore the). Screen on rakho.`);
