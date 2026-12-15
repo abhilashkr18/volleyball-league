@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import LiveMatch from '@/components/LiveMatch';
@@ -12,7 +13,7 @@ const TEAM = 'id,name,team_code,logo_url';
 
 function Logo({ t, size = 72 }) {
   const s = { width: size, height: size, borderRadius: 16, border: '2px solid var(--or)', flex: 'none' };
-  return t.logo_url ? <img src={t.logo_url} alt={t.name} style={{ ...s, objectFit: 'cover' }} /> : <span className="av" style={{ ...s, fontSize: size / 2.5 }}>{t.name[0]}</span>;
+  return t.logo_url ? <Avatar src={t.logo_url} alt={t.name} style={{ ...s, objectFit: 'cover' }} /> : <span className="av" style={{ ...s, fontSize: size / 2.5 }}>{t.name[0]}</span>;
 }
 
 const AV = { width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', flex: 'none' };
@@ -24,7 +25,7 @@ function Squad({ list }) {
       {list.map((r) => (
         <li key={r.players.player_code}>
           <Link href={r.players.is_guest ? '#' : `/players/${r.players.player_code}`}>
-            {r.players.photo_url ? <img className="av" src={r.players.photo_url} alt="" style={AV} /> : <span className="av" style={AV}>{r.players.full_name[0]}</span>}
+            {r.players.photo_url ? <Avatar className="av" src={r.players.photo_url} alt="" style={AV} /> : <span className="av" style={AV}>{r.players.full_name[0]}</span>}
             <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}><b>{r.players.full_name}</b><br /><span className="muted">{r.players.is_guest ? 'Guest' : r.players.player_code}</span></span>
             {r.jersey_number !== null && <span className="code" style={{ marginLeft: 'auto', fontSize: '1.4rem' }}>#{r.jersey_number}</span>}
           </Link>
