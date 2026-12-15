@@ -1,6 +1,6 @@
 'use server';
 import { supabaseServer } from '@/lib/supabase/server';
-import { SIZES, isThumbKey } from '@/lib/thumb';
+import { SIZES, SOURCES, isThumbKey } from '@/lib/thumb';
 
 const IMG = /\.(jpe?g|png|webp)$/i;
 
@@ -32,7 +32,22 @@ export async function listMedia() {
     const imgs = all.filter((f) => IMG.test(f.key));
     const have = {};
     for (const [name, s] of Object.entries(SIZES)) have[name] = imgs.filter((f) => f.key.startsWith(s.prefix)).map((f) => f.key.slice(s.prefix.length));
-    return { originals: imgs.filter((f) => !isThumbKey(f.key)), have };
+    const originals = imgs.filter((f) => !isThumbKey(f.key)).map((f) => ({ bucket: 'media', path: f.key, key: f.key, size: f.size }));
+    // Player photos live in the "player-photos" bucket. They are found from the players table, so no bucket listing rights are needed.
+    const marker = '/storage/v1/object/public/player-photos/';
+    const { data: people } = await sb.from('players').select('photo_url');
+    const seen = new Set();
+    for (const p of people || []) {
+      const u = p.photo_url;
+      const at = typeof u === 'string' ? u.indexOf(marker) : -1;
+      if (at < 0) continue;
+      let path = u.slice(at + marker.length).split('?')[0];
+      try { path = decodeURIComponent(path); } catch { continue; }
+      if (!IMG.test(path) || seen.has(path)) continue;
+      seen.add(path);
+      originals.push({ bucket: 'player-photos', path, key: `${SOURCES['player-photos']}${path}`, size: 0 });
+    }
+    return { originals, have };
   } catch (e) {
     return { error: `Could not list the photos: ${e.message}` };
   }
