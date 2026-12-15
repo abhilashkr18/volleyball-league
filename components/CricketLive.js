@@ -9,10 +9,11 @@ import StatsTab from './cricket/StatsTab';
 import SuperstarTab from './cricket/SuperstarTab';
 import BallsTab from './cricket/BallsTab';
 import InfoTab from './cricket/InfoTab';
+import WagonTab from './cricket/WagonTab';
 import VoiceCommentary from './cricket/VoiceCommentary';
 
 const TABS = [
-  ['summary', 'Summary', SummaryTab], ['scorecard', 'Scorecard', ScorecardTab], ['stats', 'Stats', StatsTab],
+  ['summary', 'Summary', SummaryTab], ['scorecard', 'Scorecard', ScorecardTab], ['wagon', 'Wagon', WagonTab], ['stats', 'Stats', StatsTab],
   ['superstar', 'Superstar', SuperstarTab], ['balls', 'Balls', BallsTab], ['info', 'Info', InfoTab],
 ];
 
