@@ -140,8 +140,16 @@ export async function addCricketBall(input) {
     if (fielder && !bowlXI.includes(fielder)) return { error: 'The fielder must be in the fielding team.' };
     row.wicket_kind = input.wicket_kind; row.out_player_id = outId; row.fielder_id = fielder || null;
   }
+  // Optional shot position for the wagon wheel (x and y between -1 and 1). Needs the wagon_x and wagon_y columns.
+  if (input.wagon_x != null && input.wagon_y != null && extra !== 'wide') {
+    const wx = Number(input.wagon_x), wy = Number(input.wagon_y);
+    if (Number.isFinite(wx) && Number.isFinite(wy) && Math.abs(wx) <= 1 && Math.abs(wy) <= 1) {
+      row.wagon_x = Math.round(wx * 1000) / 1000;
+      row.wagon_y = Math.round(wy * 1000) / 1000;
+    }
+  }
   const { error } = await sb.from('cricket_balls').insert(row);
-  if (error) return { error: 'Could not save the ball. Please try again.' };
+  if (error) return { error: row.wagon_x != null ? 'Could not save the ball. Run the wagon wheel SQL once, or clear the marked shot and try again.' : 'Could not save the ball. Please try again.' };
   const after = matchState(m, [...balls, row]);
   if (after.result) {
     await sb.from('matches').update({ status: 'completed', winner_team_id: after.result.winner, ended_at: new Date().toISOString() }).eq('id', m.id);
