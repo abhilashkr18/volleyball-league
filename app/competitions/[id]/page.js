@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import ArchiveByDate from '@/components/ArchiveByDate';
@@ -12,7 +13,7 @@ function PlayerRow({ r, price }) {
   return (
     <li>
       <Link href={`/players/${p.player_code}`}>
-        {p.photo_url ? <img className="av" src={p.photo_url} alt="" /> : <span className="av">{p.full_name[0]}</span>}
+        {p.photo_url ? <Avatar className="av" src={p.photo_url} alt="" /> : <span className="av">{p.full_name[0]}</span>}
         <span><b>{p.full_name}</b><br /><span className="muted">{p.player_code}</span></span>
         {r.jersey_number !== null && <span className="code" style={{ marginLeft: 'auto', fontSize: '1.6rem' }}>#{r.jersey_number}</span>}
         {price != null && <span className="code" style={{ marginLeft: r.jersey_number !== null ? '.6rem' : 'auto', fontSize: '1.1rem' }}>₹{Number(price).toLocaleString('en-IN')}</span>}
@@ -68,7 +69,7 @@ export default async function CompetitionPage({ params, searchParams }) {
           const myGuests = guests.filter((g) => String(g.sold_team_id) === String(t.id));
           return (
             <section className="box" key={t.id}>
-                            <div className="hd"><Link href={`/teams/${t.team_code}`} style={{ display: 'flex', alignItems: 'center', gap: '.6rem', textDecoration: 'none', color: 'inherit' }}>{t.logo_url ? <img className="av" src={t.logo_url} alt="" style={{ borderRadius: 12 }} /> : <span className="av" style={{ borderRadius: 12 }}>{t.name[0]}</span>}<div><h3 style={{ margin: 0 }}>{t.name}</h3><span className="code">{t.team_code}</span></div></Link><span className="muted">{mine.length} players</span></div>
+                            <div className="hd"><Link href={`/teams/${t.team_code}`} style={{ display: 'flex', alignItems: 'center', gap: '.6rem', textDecoration: 'none', color: 'inherit' }}>{t.logo_url ? <Avatar className="av" src={t.logo_url} alt="" style={{ borderRadius: 12 }} /> : <span className="av" style={{ borderRadius: 12 }}>{t.name[0]}</span>}<div><h3 style={{ margin: 0 }}>{t.name}</h3><span className="code">{t.team_code}</span></div></Link><span className="muted">{mine.length} players</span></div>
               {mine.length === 0 && myGuests.length === 0 && <p className="muted">No players yet.</p>}
               <ul className="plist">{mine.map((r) => <PlayerRow key={r.players.player_code} r={r} price={price[r.players.player_code]} />)}{myGuests.map((g, i) => <li key={`g${i}`}><span className="av">{g.foreign_name[0]}</span><span><b>{g.foreign_name}</b><br /><span className="muted">Guest{g.skill ? ` · ${g.skill}` : ''}</span></span><span className="code" style={{ marginLeft: 'auto', fontSize: '1.1rem' }}>₹{Number(g.sold_price).toLocaleString('en-IN')}</span></li>)}</ul>
             </section>
