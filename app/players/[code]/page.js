@@ -9,6 +9,8 @@ import ProfileRating from '@/components/ProfileRating';
 import { getPlayerKpl } from '@/lib/kplPlayer';
 import PlayerIntroVoice from '@/components/PlayerIntroVoice';
 import { makeIntroFacts } from '@/lib/playerIntro';
+import CharTags from '@/components/CharTags';
+import { resolveChars } from '@/lib/characters';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +35,7 @@ export default async function Profile({ params }) {
     .eq('player_code', params.code.toUpperCase()).maybeSingle();
   if (!p) notFound();
   const { data: career } = await sb.from('player_career')
-    .select('stats,other,story,is_estimate,archive').eq('player_code', p.player_code).maybeSingle();
+    .select('stats,other,story,is_estimate,archive,card').eq('player_code', p.player_code).maybeSingle();
 
   const kpl = await getPlayerKpl(sb, p.player_code).catch(() => null);
   const joined = p.player_sports || [];
@@ -66,7 +68,8 @@ export default async function Profile({ params }) {
         </div>
       </section>
       <ProfileRating code={p.player_code} />
-      {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link></p>}
+      <CharTags code={p.player_code} name={p.full_name} data={resolveChars(p.player_code, career)} />
+      {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link><Link className="btn" href={`/admin/players/${p.player_code}/characters`}>🎭 Characters</Link></p>}
       {career?.story && (
         <section className="pf-box" style={{ marginTop: '1rem' }}>
           <h3>⭐ Why {p.full_name} stands out</h3>
