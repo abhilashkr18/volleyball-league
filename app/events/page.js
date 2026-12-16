@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 import { KINDS, kindOf, fmtDate, yearOf, fetchPages } from '@/lib/events';
 import EventsStyles from '@/components/EventsStyles';
@@ -17,7 +18,7 @@ function Card({ e, p, now, upcoming }) {
   return (
     <Link href={`/events/${e.id}`} className={`ev-card k-${key}`}>
       <div className="ev-media">
-        {e.image_url ? <img src={e.image_url} alt={e.title} loading="lazy" /> : <div className="ev-big" aria-hidden="true">{k.icon}</div>}
+        {e.image_url ? <Avatar thumb="md" src={e.image_url} alt={e.title} /> : <div className="ev-big" aria-hidden="true">{k.icon}</div>}
         {p?.kind && <span className="ev-kind">{k.icon} {k.label}</span>}
         {upcoming && <span className="ev-soon">{soonLabel(e.starts_at, now)}</span>}
       </div>
