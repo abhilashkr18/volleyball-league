@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import ProfileStyles from '@/components/ProfileStyles';
@@ -51,7 +52,7 @@ export default async function Profile({ params }) {
       <ProfileStyles count={sports.length} />
       <PlayerIntroVoice facts={makeIntroFacts({ p, career, auc, kpl })} />
       <section className="pf-hero">
-        {p.photo_url ? <img className="pf-photo" src={p.photo_url} alt={p.full_name} /> : <div className="pf-photo pf-initial">{p.full_name[0]}</div>}
+        {p.photo_url ? <Avatar thumb="md" className="pf-photo" src={p.photo_url} alt={p.full_name} /> : <div className="pf-photo pf-initial">{p.full_name[0]}</div>}
         <div className="pf-id">
           <div style={{ fontSize: '2rem' }}>👑</div>
           <h1>{p.full_name}</h1>
