@@ -43,7 +43,7 @@ export const CHAR_CSS = `
 .main .cc .nm{font-size:1.9rem}
 .main .cc .u{font-size:.74rem}
 .main .cc .why{font-size:.9rem}
-.gc-link{display:inline-block;margin-top:.4rem}
+.gc-links{margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap}.gc-link{display:inline-block;margin-top:.4rem}
 `;
 
 export function Fx({ c, kind = 'sm', children, className = '' }) {
@@ -79,7 +79,11 @@ export default function CharTags({ code, data, name }) {
         <div className="main"><Fx c={m} kind="lg"><CharCard c={m} main /></Fx></div>
         <div className="s2"><Fx c={b} kind="sm"><CharCard c={b} /></Fx></div>
       </div>
-      <Link className="btn gc-link" href={`/players/${code}/character`}>📤 {name.split(' ')[0]} ka Character Card dekho & share karo</Link>
+      <div className="gc-links">
+        <Link className="btn gc-link" href={`/players/${code}/character`}>📤 Character Card & Share</Link>{' '}
+        <Link className="btn gc-link" href={`/battle?a=${code}`}>⚔️ Battle karo</Link>{' '}
+        <Link className="btn gc-link" href="/characters">🧬 Character Wall</Link>
+      </div>
     </section>
   );
 }
