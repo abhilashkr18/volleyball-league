@@ -33,6 +33,7 @@ export default function RootLayout({ children }) {
               <Link href="/kpl">KPL</Link>
               <Link href="/tournaments">Tournaments</Link>
               <Link href="/leaderboard">Leaderboard</Link>
+  <Link href="/fantasy">🎯 Fantasy</Link>
               <KhabarNav />
               <TvNav />
               <Link href="/about">About</Link>
