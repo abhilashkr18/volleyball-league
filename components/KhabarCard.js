@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { kindOf, pick } from '@/lib/khabar';
 import { FACT_HI } from '@/lib/khabarHindi';
 import { POSTER } from '@/components/KhabarStyles';
@@ -29,7 +30,7 @@ export default function Card({ p, lang }) {
         <span><b>{t.title}</b><small>{label}</small></span>
         <span className="kh-kind">{pick(k, lang)}</span>
       </div>
-      {p.image ? <Link href={`/khabar/${p.key}`}><img className="kh-img" src={p.image} alt="" loading="lazy" /></Link> : <Poster p={p} lang={lang} />}
+      {p.image ? <Link href={`/khabar/${p.key}`}><Avatar thumb="md" className="kh-img" src={p.image} alt="" /></Link> : <Poster p={p} lang={lang} />}
       <div className="kh-bd">
         {p.image && <h2 className="kh-h"><Link href={`/khabar/${p.key}`}>{pick(p.headline, lang)}</Link></h2>}
         {p.hero.name && (
