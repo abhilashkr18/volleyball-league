@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { KINDS, kindOf, fmtDate, fetchPages } from '@/lib/events';
@@ -38,7 +39,7 @@ export default async function EventPage({ params }) {
         <Link className="ev-pill" href="/events">← All events</Link>
         {isAdmin && <Link className="ev-pill edit" href={`/admin/events/${e.id}`}>✏️ Edit this event</Link>}
       </div>
-      {e.image_url && <div className="ev-frame"><img src={e.image_url} alt={e.title} /></div>}
+      {e.image_url && <div className="ev-frame"><Avatar thumb="md" src={e.image_url} alt={e.title} /></div>}
       {p?.kind && <span className="ev-kindtag">{k.icon} {k.label}</span>}
       <h1 className="ev-title">{e.title}</h1>
       <div className="ev-chips2">
