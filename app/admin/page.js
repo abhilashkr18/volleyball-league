@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import { signOut } from './actions';
+import AutoThumbs from '@/components/AutoThumbs';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ export default async function Dashboard() {
   return (
     <main className="wrap">
       <h1>Admin</h1>
+      <AutoThumbs />
       <div className="grid">
         <div className="cat"><h3>{players ?? 0} players</h3><Link className="btn" href="/admin/players/new">Add player</Link></div>
         <div className="cat"><h3>{cats ?? 0} categories</h3><Link className="btn" href="/admin/categories">Manage categories</Link></div>
