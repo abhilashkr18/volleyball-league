@@ -48,6 +48,7 @@ function cover(ctx, img, cx, cy, r) {
   const w = img.width * sc, h = img.height * sc;
   ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h); ctx.restore();
 }
+function contain(ctx, img, cx, cy, r) { ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = '#000'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); const sc = Math.min((r * 1.96) / img.width, (r * 1.96) / img.height); ctx.drawImage(img, cx - (img.width * sc) / 2, cy - (img.height * sc) / 2, img.width * sc, img.height * sc); ctx.restore(); }
 function grad(ctx, x0, y0, x1, y1, cols) { const g = ctx.createLinearGradient(x0, y0, x1, y1); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); return g; }
 
 export function drawCertificate(canvas, d, imgs, fonts) {
@@ -81,10 +82,10 @@ export function drawCertificate(canvas, d, imgs, fonts) {
   ctx.beginPath(); ctx.arc(LX, LY, LR + 18, 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
   if (hasPhoto) cover(ctx, imgs.photo, LX, LY, LR);
-  else if (imgs.logo) cover(ctx, imgs.logo, LX, LY, LR);
+  else if (imgs.logo) contain(ctx, imgs.logo, LX, LY, LR);
   else { ctx.fillStyle = T.acc; ctx.beginPath(); ctx.arc(LX, LY, LR, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#000'; ctx.font = `200px ${head}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((d.name || '?')[0].toUpperCase(), LX, LY + 8); }
   // small logo badge when a photo is shown
-  if (hasPhoto && imgs.logo) { cover(ctx, imgs.logo, LX + 160, LY + 175, 62); ctx.lineWidth = 6; ctx.strokeStyle = T.acc; ctx.beginPath(); ctx.arc(LX + 160, LY + 175, 64, 0, Math.PI * 2); ctx.stroke(); }
+  if (hasPhoto && imgs.logo) { contain(ctx, imgs.logo, LX + 160, LY + 175, 62); ctx.lineWidth = 6; ctx.strokeStyle = T.acc; ctx.beginPath(); ctx.arc(LX + 160, LY + 175, 64, 0, Math.PI * 2); ctx.stroke(); }
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
   if (d.code) {
     ctx.font = `34px ${head}`; const tw = ctx.measureText(d.code).width + 60;
