@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -113,7 +114,7 @@ export default async function PhotoVote({ searchParams }) {
           const p = ph.get(id); const v = votesOf(week, id);
           return (
             <div key={id} className={`pv-card${v > 0 && v === top ? ' lead' : ''}${myPhoto === id ? ' mine' : ''}`}>
-              <img className="pv-img" src={p.image_url} alt={p.caption || 'Ground Zero photo'} />
+              <Avatar thumb="md" className="pv-img" src={p.image_url} alt={p.caption || 'Ground Zero photo'} />
               <div className="pv-body">
                 {p.caption && <div className="muted" style={{ fontSize: '.88rem' }}>{p.caption}</div>}
                 <div className="pv-bar"><i style={{ width: `${total ? (v / total) * 100 : 0}%` }} /></div>
@@ -133,7 +134,7 @@ export default async function PhotoVote({ searchParams }) {
             {winners.map((x) => (
               <div key={x.w} className="pv-card pv-win">
                 <span>{wl(x.w)}</span>
-                <img className="pv-img" src={ph.get(x.id).image_url} alt="" />
+                <Avatar thumb="md" className="pv-img" src={ph.get(x.id).image_url} alt="" />
                 <div className="pv-body"><b>{x.v} votes</b></div>
               </div>
             ))}
