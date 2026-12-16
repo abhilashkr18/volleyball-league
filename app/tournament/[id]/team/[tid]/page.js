@@ -135,6 +135,7 @@ export default async function TeamPage({ params, searchParams }) {
           {team.logo_url ? <img className="tn-logo" style={{ width: 84, height: 84 }} src={team.logo_url} alt="" /> : <span className="tn-logo" style={{ width: 84, height: 84, fontSize: '1.6rem' }}>{initials(team.name)}</span>}
           <h1 className="ax-h1" style={{ margin: 0 }}>{team.name}</h1>
         </div>
+        <p style={{ margin: '.8rem 0 0' }}><Link className="btn" href={`${base}/universe`}>🎭 Team Universe (characters)</Link></p>
         <nav className="tn-tabs">
           {TABS.map(([k, l]) => <Link key={k} href={`${base}?tab=${k}`} className={k === tab ? 'on' : ''}>{l}</Link>)}
         </nav>
