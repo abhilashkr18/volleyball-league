@@ -37,6 +37,7 @@ export default async function Profile({ params }) {
   const { data: career } = await sb.from('player_career')
     .select('stats,other,story,is_estimate,archive,card').eq('player_code', p.player_code).maybeSingle();
 
+  const { data: charRow } = await sb.from('gz_player_chars').select('chars').eq('player_code', p.player_code).maybeSingle();
   const kpl = await getPlayerKpl(sb, p.player_code).catch(() => null);
   const joined = p.player_sports || [];
   const hasCricket = career?.stats?.Matches > 0 || career?.archive;
@@ -68,7 +69,7 @@ export default async function Profile({ params }) {
         </div>
       </section>
       <ProfileRating code={p.player_code} />
-      <CharTags code={p.player_code} name={p.full_name} data={resolveChars(p.player_code, career)} />
+      <CharTags code={p.player_code} name={p.full_name} data={resolveChars(p.player_code, career, charRow?.chars)} />
       {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link><Link className="btn" href={`/admin/players/${p.player_code}/characters`}>🎭 Characters</Link></p>}
       {career?.story && (
         <section className="pf-box" style={{ marginTop: '1rem' }}>
