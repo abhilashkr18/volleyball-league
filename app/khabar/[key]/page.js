@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -65,7 +66,7 @@ export default async function Story({ params }) {
         <div className="sec">{k.icon} {pick(k, lang)}{p.sport ? ` · ${p.sport.toUpperCase()}` : ''}</div>
         <h1>{pick(p.headline, lang)}</h1>
         <div className="line">{t.desk} · Muri{date ? ` · ${date}` : ''}</div>
-        {p.image ? <img className="pic" src={p.image} alt="" /> : <div style={{ margin: '.2rem 0 .8rem' }}><Poster p={p} lang={lang} /></div>}
+        {p.image ? <Avatar thumb="md" className="pic" src={p.image} alt="" /> : <div style={{ margin: '.2rem 0 .8rem' }}><Poster p={p} lang={lang} /></div>}
         {pick(p.summary, lang) && <p className="lead">{pick(p.summary, lang)}</p>}
         {p.hero.name && (
           <Link className="kh-hero" href={p.hero.code ? `/players/${p.hero.code}` : '#'}>
@@ -78,7 +79,7 @@ export default async function Story({ params }) {
           </section>
         )}
         <div className={'txt' + (paras.length > 2 ? ' cols' : '')}>{paras.map((s, n) => <p key={n}>{s}</p>)}</div>
-        {p.gallery.length > 0 && <div className="kh-gal">{p.gallery.map((g, n) => <a key={n} href={g} target="_blank" rel="noopener noreferrer"><img src={g} alt="" loading="lazy" /></a>)}</div>}
+        {p.gallery.length > 0 && <div className="kh-gal">{p.gallery.map((g, n) => <a key={n} href={g} target="_blank" rel="noopener noreferrer"><Avatar thumb="md" src={g} alt="" /></a>)}</div>}
         <Extra x={p.extra} lang={lang} t={t} />
         {pick(p.note, lang) && <p style={{ font: 'italic .8rem Georgia,serif', color: '#4a4030' }}>{pick(p.note, lang)}</p>}
         <div className="kh-btns">
