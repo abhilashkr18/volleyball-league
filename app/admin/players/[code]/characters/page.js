@@ -36,7 +36,8 @@ export default async function EditChars({ params, searchParams }) {
   if (!p) notFound();
   const { data: c } = await sb.from('player_career').select('stats,other,archive,card').eq('player_code', code).maybeSingle();
   const cur = Array.isArray(c?.card?.chars) ? c.card.chars : [];
-  const r = resolveChars(code, c);
+  const { data: as } = await sb.from('gz_player_chars').select('chars').eq('player_code', code).maybeSingle();
+  const r = resolveChars(code, c, as?.chars);
   return (
     <main className="wrap" style={{ maxWidth: 560 }}>
       <p><Link href={`/players/${code}`}>← Back to profile</Link> · <Link href="/admin/characters">Sab players</Link></p>
