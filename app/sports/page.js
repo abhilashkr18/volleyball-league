@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -105,7 +106,7 @@ export default async function Sports() {
               <h3>{ICON[s.slug] || '🏆'} {s.name}</h3>
               <p className="sp-tag">{LINE[s.slug] || 'Part of the Ground Zero family.'}</p>
               <div className="sp-faces">
-                {faces.map((p) => <img key={p.full_name} src={p.photo_url} alt="" loading="lazy" />)}
+                {faces.map((p) => <Avatar thumb="sm" key={p.full_name} src={p.photo_url} alt="" />)}
                 {list.length > faces.length && <span className="muted" style={{ fontSize: '.75rem' }}>+{list.length - faces.length}</span>}
               </div>
               <div className="sp-foot">
