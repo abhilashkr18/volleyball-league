@@ -32,7 +32,7 @@ export default async function CharacterCard({ params }) {
   const text = `${p.full_name} = ${main.e} ${main.name} (${data.rarity.name}) 💀 Tumhara character kaun? Ground Zero Muri`;
   return (
     <main className="wrap gcp" style={{ '--c1': main.c1 }}>
-      <style>{CHAR_CSS}{`
+      <style>{CHAR_CSS + `
 .gcp{max-width:560px;padding-top:1rem}
 .gcp .hero{padding:1.1rem 1rem 1.2rem;text-align:center;position:relative;z-index:3}
 .gcp-top{display:flex;justify-content:space-between;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;opacity:.85;font-weight:800}
