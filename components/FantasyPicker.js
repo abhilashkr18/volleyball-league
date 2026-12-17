@@ -11,6 +11,7 @@ const ERR = {
   pool: () => 'One of those players is not in this match. Reload the page and try again.',
   locked: () => 'The match has started, so teams are locked.',
   auth: () => 'Please log in again.',
+  banned: () => 'This account is blocked. Please contact the admin.',
   fail: () => 'Could not save. Please try again.',
 };
 const CSS = `
@@ -57,7 +58,7 @@ export default function FantasyPicker({ matchId, need, maxTeam, teams, players, 
   const ready = picks.length === need && cap && vice;
   const save = () => start(async () => {
     const r = await fantasySave({ matchId, picks, captain: cap, vice });
-    if (r && r.ok) { setMsg(['ok', 'Team saved! You can change it until the match starts.']); router.refresh(); }
+    if (r && r.ok) { setMsg(['ok', `Team saved!${r.bonus ? ` +${r.bonus} coins 🪙` : ''} You can change it until the match starts.`]); router.refresh(); }
     else setMsg(['bad', (ERR[r && r.error] || ERR.fail)(r || {})]);
   });
   const shown = players.filter((p) => p.teamId === tab);
