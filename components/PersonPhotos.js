@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Avatar from '@/components/Avatar';
 
 // A person's own photos with their descriptions. Tap a photo to open it large.
 export default function PersonPhotos({ images }) {
@@ -25,7 +26,7 @@ export default function PersonPhotos({ images }) {
       <div className="pp-grid">
         {images.map((im, i) => (
           <button type="button" key={im.src + i} className="pp-tile" onClick={() => setOpen(i)} aria-label={im.cap || 'Open photo'}>
-            <img src={im.src} alt={im.cap || ''} loading="lazy" />
+            <Avatar thumb="md" src={im.src} alt={im.cap || ''} loading="lazy" />
             {im.cap && <span>{im.cap}</span>}
           </button>
         ))}
