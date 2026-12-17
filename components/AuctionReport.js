@@ -1,4 +1,5 @@
 import { rupee } from '@/lib/auction';
+import Avatar from '@/components/Avatar';
 
 const CSS = `
 .rp-sheet{max-width:920px;margin:0 auto;background:#fff;color:#14141a;border-radius:14px;padding:1.4rem;font-family:var(--font-body),system-ui,sans-serif;line-height:1.4;box-shadow:0 0 40px rgba(255,106,0,.18)}
@@ -81,7 +82,7 @@ const sum = (arr, f) => arr.reduce((n, x) => n + (Number(f(x)) || 0), 0);
 
 function Ph({ l }) {
   const p = l.players?.photo_url;
-  return p ? <img className="rp-ph" src={p} alt="" /> : <span className="rp-ph">{nameOf(l)[0]}</span>;
+  return p ? <Avatar thumb="sm" className="rp-ph" src={p} alt="" /> : <span className="rp-ph">{nameOf(l)[0]}</span>;
 }
 function Who({ l }) {
   return (
@@ -157,7 +158,7 @@ export default function AuctionReport({ comp, auction: a, teams, lots, bidCounts
       {rows.map(({ t, mine, spent: s, left }) => (
         <section className="rp-team" key={t.id}>
           <div className="rp-th">
-            {t.teams?.logo_url ? <img src={t.teams.logo_url} alt="" /> : <span className="lgo">{(t.teams?.name || '?')[0]}</span>}
+            {t.teams?.logo_url ? <Avatar thumb="sm" src={t.teams.logo_url} alt="" /> : <span className="lgo">{(t.teams?.name || '?')[0]}</span>}
             <div><div className="nm">{t.teams?.name}</div><div className="ow">{t.owner_name ? `Owner: ${t.owner_name}` : 'Owner not set'}</div></div>
             <div className="fin">
               <div><b>{rupee(t.purse)}</b>Purse</div>
