@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 
 const THEMES = [['#7C3AED', '#DB2777'], ['#F5B820', '#FF6A00'], ['#06B6D4', '#2563EB'], ['#10B981', '#065F46'], ['#EF4444', '#7C2D12'], ['#A855F7', '#F5B820']];
@@ -55,7 +56,7 @@ export default function Wrapped({ p, slides }) {
         {s.kind === 'intro' && (
           <>
             <small className="wr-k">GROUND ZERO MURI</small>
-            {p.photo ? <div className="wr-ph"><img src={p.photo} alt={p.name} /></div> : <div className="wr-ph"><div className="wr-ini">{p.name[0]}</div></div>}
+            {p.photo ? <div className="wr-ph"><Avatar thumb="md" src={p.photo} alt={p.name} /></div> : <div className="wr-ph"><div className="wr-ini">{p.name[0]}</div></div>}
             <h1 className="wr-t">GZ<br />Wrapped</h1>
             <p className="wr-l"><b>{p.name}</b>, ye hai teri Ground Zero kahani.</p>
             <span className="wr-hint">Tap to continue →</span>
@@ -86,7 +87,7 @@ export default function Wrapped({ p, slides }) {
           <>
             <small className="wr-k">YOUR GROUND ZERO STORY</small>
             <div className="wr-sum">
-              {p.photo ? <img src={p.photo} alt="" /> : <div className="wr-ini2">{p.name[0]}</div>}
+              {p.photo ? <Avatar thumb="md" src={p.photo} alt="" /> : <div className="wr-ini2">{p.name[0]}</div>}
               <h2>{p.name}</h2>
               <em>{p.code}</em>
               <div className="wr-sg">{p.summary.map(([l, v]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}</div>
