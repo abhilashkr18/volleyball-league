@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 import { createBrowserClient } from '@supabase/ssr';
 import { matchState, ballLabel, ballTotal, isLegal, oversText } from '@/lib/cricket';
@@ -11,7 +12,7 @@ const when = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/K
 const chipCls = (x) => (/W/.test(x) ? 'w' : x === '4' || x === '6' ? 'b' : /Wd|NB/.test(x) ? 'x' : '');
 
 function Crest({ t }) {
-  return t?.logo_url ? <img className="tm-crest" src={t.logo_url} alt="" /> : <span className="tm-crest">{t?.name?.[0] || '?'}</span>;
+  return t?.logo_url ? <Avatar thumb="sm" className="tm-crest" src={t.logo_url} alt="" /> : <span className="tm-crest">{t?.name?.[0] || '?'}</span>;
 }
 
 export default function TvMatch({ match, initialBalls, names, initialSets }) {
