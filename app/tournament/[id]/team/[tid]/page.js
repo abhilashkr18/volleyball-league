@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { AX_CSS } from '@/lib/gzTheme';
@@ -132,7 +133,7 @@ export default async function TeamPage({ params, searchParams }) {
       <div className="tn">
         <div className="ax-top"><Link href={`/tournament/${T.comp.id}?tab=teams`}>← {T.comp.name}</Link></div>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          {team.logo_url ? <img className="tn-logo" style={{ width: 84, height: 84 }} src={team.logo_url} alt="" /> : <span className="tn-logo" style={{ width: 84, height: 84, fontSize: '1.6rem' }}>{initials(team.name)}</span>}
+          {team.logo_url ? <Avatar thumb="sm" className="tn-logo" style={{ width: 84, height: 84 }} src={team.logo_url} alt="" /> : <span className="tn-logo" style={{ width: 84, height: 84, fontSize: '1.6rem' }}>{initials(team.name)}</span>}
           <h1 className="ax-h1" style={{ margin: 0 }}>{team.name}</h1>
         </div>
         <p style={{ margin: '.8rem 0 0' }}><Link className="btn" href={`${base}/universe`}>🎭 Team Universe (characters)</Link></p>
