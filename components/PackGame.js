@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 import GzCard, { CARD_CSS, RAR_LABEL } from '@/components/GzCard';
 import { openPack, exchangeDupes, claimGift } from '@/app/arena/actions';
@@ -221,7 +222,7 @@ function GiftBox({ gifts, counts, claims, onClaimed }) {
   return (
     <section className="gb">
       <div className="gb-h">
-        {g.image_url ? <img src={g.image_url} alt="" /> : <span className="gb-e">🎁</span>}
+        {g.image_url ? <Avatar thumb="md" src={g.image_url} alt="" /> : <span className="gb-e">🎁</span>}
         <div>
           <small>GROUND ZERO GIFT</small>
           <h3>{g.title}</h3>
