@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 
 function Cup() {
@@ -61,7 +62,7 @@ export default function TrophyRoom({ items, isAdmin }) {
         <div className="tr-modal" onClick={() => setOpen(null)}>
           <div className="tr-card" onClick={(e) => e.stopPropagation()}>
             <button className="tr-x" onClick={() => setOpen(null)} aria-label="Close">✕</button>
-            {t.img ? <img src={t.img} alt={t.title} /> : <div className="tr-mcup"><Cup /></div>}
+            {t.img ? <Avatar thumb="md" src={t.img} alt={t.title} /> : <div className="tr-mcup"><Cup /></div>}
             <small>{t.year || 'CHAMPIONS'}</small>
             <h2>{t.title}</h2>
             {t.winner && <div className="tr-row"><span>Winner</span><b>🏆 {t.winner}</b></div>}
