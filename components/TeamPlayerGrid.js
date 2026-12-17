@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Avatar from '@/components/Avatar';
 import { cAddPlayersToTeam } from '@/app/admin/competition-actions';
 
 // Photo grid of all players with an ID. Tap to tick, then Save adds them all to the team.
@@ -27,7 +28,7 @@ export default function TeamPlayerGrid({ competitionId, teamId, players }) {
               opacity: p.takenBy ? 0.4 : 1, minWidth: 0,
             }}>
               {p.photo_url
-                ? <img src={p.photo_url} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover' }} />
+                ? <Avatar thumb="sm" src={p.photo_url} alt="" style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover' }} />
                 : <span style={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'var(--panel)', fontWeight: 700, fontSize: '1.4rem' }}>{p.full_name[0]}</span>}
               <span style={{ fontSize: '.85rem', fontWeight: 700, lineHeight: 1.2, textAlign: 'center', overflowWrap: 'anywhere' }}>{p.full_name}</span>
               <span style={{ fontSize: '.7rem', color: 'var(--or)' }}>{p.takenBy ? `In ${p.takenBy}` : p.player_code}</span>
