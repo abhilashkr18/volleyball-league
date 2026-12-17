@@ -17,6 +17,13 @@ export async function fantasySetStatus(fd) {
   revalidatePath('/admin/fantasy');
 }
 
+// Removes a fantasy account for good (frees its GZM ID, mobile and email).
+export async function fantasyRemove(fd) {
+  const sb = await guard();
+  await sb.rpc('gz_fantasy_admin_remove', { p_id: S(fd, 'id') });
+  revalidatePath('/admin/fantasy');
+}
+
 export async function fantasyGrantCoins(fd) {
   const sb = await guard();
   const n = parseInt(S(fd, 'amount'), 10);
