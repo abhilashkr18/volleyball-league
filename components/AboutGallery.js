@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Avatar from '@/components/Avatar';
 
 // Photo mosaic. Tap a photo to open it large, with arrows, a caption and a close button.
 export default function AboutGallery({ images }) {
@@ -25,7 +26,7 @@ export default function AboutGallery({ images }) {
       <div className={`ab-gal g${Math.min(n, 4)}`}>
         {images.map((im, i) => (
           <button type="button" key={im.src + i} className="ab-ph" onClick={() => setOpen(i)} aria-label={im.cap || 'Open photo'}>
-            <img src={im.src} alt={im.cap || ''} loading="lazy" />
+            <Avatar thumb="md" src={im.src} alt={im.cap || ''} loading="lazy" />
             {im.cap && <span>{im.cap}</span>}
           </button>
         ))}
