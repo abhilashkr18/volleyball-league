@@ -1,4 +1,5 @@
 // Shared look for the cricket Match Center (cyan / teal glass style).
+import Avatar from '@/components/Avatar';
 export const C = {
   line: '#1b6b82', cyan: '#22d3ee', blue: '#3b82f6', pink: '#f472b6', green: '#34d399', violet: '#a78bfa', red: '#ef4444',
   text: '#e6faff', muted: '#86b7c7', deep: '#06202c',
@@ -36,7 +37,7 @@ export function Stat({ value, label, color = C.cyan }) {
 
 export function Logo({ t, size = 52 }) {
   const s = { width: size, height: size, borderRadius: 14, border: `2px solid ${C.cyan}`, flex: 'none', objectFit: 'cover', display: 'grid', placeItems: 'center', background: C.deep, fontWeight: 800, fontSize: size / 2.5, color: C.cyan };
-  return t?.logo_url ? <img src={t.logo_url} alt="" style={s} /> : <span style={s}>{t?.name?.[0] || '?'}</span>;
+  return t?.logo_url ? <Avatar thumb="sm" src={t.logo_url} alt="" style={s} /> : <span style={s}>{t?.name?.[0] || '?'}</span>;
 }
 
 export const th = { padding: '.4rem .3rem', textAlign: 'right', color: C.muted, fontWeight: 600, fontSize: '.8rem' };
