@@ -1,4 +1,5 @@
 // A single GZ player card. Pure markup (works in server and client components).
+import Avatar from '@/components/Avatar';
 export const RAR_LABEL = { bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', icon: 'ICON' };
 
 export default function GzCard({ p, s = 1, back = false, locked = false, extra = '', onClick }) {
@@ -20,7 +21,7 @@ export default function GzCard({ p, s = 1, back = false, locked = false, extra =
     <div className={`gc r-${p.rar} ${extra}`} style={{ '--s': s }} onClick={onClick}>
       <div className="gc-in">
         <div className="gc-top"><b className="gc-rt">{p.rating}</b><span className="gc-rr">{RAR_LABEL[p.rar]}</span><span className="gc-ic">{p.icons}</span></div>
-        <div className="gc-ph">{p.photo ? <img src={p.photo} alt="" loading="lazy" /> : <i>{p.name[0]}</i>}</div>
+        <div className="gc-ph">{p.photo ? <Avatar thumb="md" src={p.photo} alt="" loading="lazy" /> : <i>{p.name[0]}</i>}</div>
         <div className="gc-nm">{p.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}</div>
         <div className="gc-st">{p.stats.map(([k, v]) => <span key={k}><b>{v}</b><small>{k}</small></span>)}</div>
       </div>
