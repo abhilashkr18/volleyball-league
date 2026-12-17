@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import { useAuctionLive } from '@/lib/useAuctionLive';
 import { teamStats, rupee } from '@/lib/auction';
 import AuctionStyles from './AuctionStyles';
@@ -12,11 +13,11 @@ const photoOf = (l) => l.players?.photo_url || null;
 
 function Logo({ t, sm }) {
   const cls = `au-logo${sm ? ' sm' : ''}`;
-  return t?.teams?.logo_url ? <img className={cls} src={t.teams.logo_url} alt="" /> : <span className={cls}>{(t?.teams?.name || '?')[0]}</span>;
+  return t?.teams?.logo_url ? <Avatar thumb="sm" className={cls} src={t.teams.logo_url} alt="" /> : <span className={cls}>{(t?.teams?.name || '?')[0]}</span>;
 }
 function Face({ l, cls = 'av' }) {
   const p = photoOf(l);
-  return p ? <img className={cls} src={p} alt="" /> : <span className={cls}>{nameOf(l)[0]}</span>;
+  return p ? <Avatar thumb="md" className={cls} src={p} alt="" /> : <span className={cls}>{nameOf(l)[0]}</span>;
 }
 
 export default function AuctionRoom({ auctionId, initial, compName, sportName, isAdmin = false }) {
