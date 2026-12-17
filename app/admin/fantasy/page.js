@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { counts } from '@/lib/fantasyData';
 import FantasyStyles from '@/components/FantasyStyles';
-import { fantasySetStatus, fantasyGrantCoins, fantasySettle } from '../fantasy-actions';
+import { fantasySetStatus, fantasyGrantCoins, fantasySettle, fantasyRemove } from '../fantasy-actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fantasy admin' };
@@ -82,7 +82,17 @@ export default async function FantasyAdmin() {
               <td><b>{u.name}</b><div className="muted" style={{ fontSize: '.75rem' }}>{u.player_code || u.phone || '-'}</div></td>
               <td>{u.kind}<div className="muted" style={{ fontSize: '.75rem' }}>{u.status}</div></td>
               <td className="n fx-pts">{u.coins}</td>
-              <td className="n">{u.status === 'banned' ? <Status id={u.id} status="approved" label="Unblock" /> : <Status id={u.id} status="banned" label="Block" cls="line" />}</td>
+              <td className="n">
+                {u.status === 'banned' ? <Status id={u.id} status="approved" label="Unblock" /> : <Status id={u.id} status="banned" label="Block" cls="line" />}
+                <details style={{ marginTop: '.4rem' }}>
+                  <summary className="muted" style={{ cursor: 'pointer', fontSize: '.75rem' }}>Remove…</summary>
+                  <form action={fantasyRemove} style={{ marginTop: '.3rem' }}>
+                    <input type="hidden" name="id" value={u.id} />
+                    <p className="muted" style={{ fontSize: '.72rem', margin: '0 0 .3rem' }}>Deletes this account, its teams and coins for good. The GZM ID, mobile and email become free again.</p>
+                    <button className="fx-btn fx-sm" style={{ width: 'auto', background: '#F43F5E', color: '#fff', boxShadow: 'none' }}>Yes, remove</button>
+                  </form>
+                </details>
+              </td>
             </tr>))}</tbody>
         </table>
       </section>
