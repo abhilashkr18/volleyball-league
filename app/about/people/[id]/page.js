@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import AboutStyles from '@/components/AboutStyles';
@@ -32,7 +33,7 @@ export default async function PersonProfile({ params, searchParams }) {
       <div className="pp">
         <Link className="pp-back" href={`/about?tab=people&lang=${lang}#all-people`}>← {hi ? 'सभी लोग' : 'All people'}</Link>
         <section className="pp-hero">
-          <div className="pic">{p.photo_url ? <img src={p.photo_url} alt={p.name} /> : p.name[0]}</div>
+          <div className="pic">{p.photo_url ? <Avatar thumb="md" src={p.photo_url} alt={p.name} /> : p.name[0]}</div>
           <div>
             <div className="eb">{hi ? 'लोग' : 'People'}</div>
             <h1>{p.name}</h1>
