@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import { createBrowserClient } from '@supabase/ssr';
 
 const rowStyle = { display: 'flex', alignItems: 'center', gap: '.7rem', width: '100%', textAlign: 'left', background: 'var(--panel2)', color: 'var(--text)', boxShadow: 'none', borderRadius: 12, padding: '.5rem .7rem', border: '1px solid var(--line)' };
@@ -26,7 +27,7 @@ export default function PlayerPicker({ sportId, registered = [] }) {
     return () => clearTimeout(t);
   }, [q, picked, sportId]);
 
-  const face = (p) => (p.photo_url ? <img className="av" src={p.photo_url} alt="" style={{ width: 40, height: 40 }} /> : <span className="av" style={{ width: 40, height: 40 }}>{p.full_name[0]}</span>);
+  const face = (p) => (p.photo_url ? <Avatar thumb="sm" className="av" src={p.photo_url} alt="" style={{ width: 40, height: 40 }} /> : <span className="av" style={{ width: 40, height: 40 }}>{p.full_name[0]}</span>);
 
   return (
     <div>
