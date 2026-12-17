@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { AX_CSS } from '@/lib/gzTheme';
@@ -65,7 +66,7 @@ export default async function Tournament({ params, searchParams }) {
         {teams.length === 0 && <p className="muted">Abhi koi team nahi.</p>}
         {teams.map((t) => (
           <Link key={t.id} href={`${base}/team/${t.id}`} className="tn-team">
-            {t.logo_url ? <img className="tn-logo" src={t.logo_url} alt="" /> : <span className="tn-logo">{initials(t.name)}</span>}
+            {t.logo_url ? <Avatar thumb="sm" className="tn-logo" src={t.logo_url} alt="" /> : <span className="tn-logo">{initials(t.name)}</span>}
             <span><b style={{ fontSize: '1.05rem' }}>{t.name}</b><br /><span className="muted">{T.squad.filter((r) => S(r.team_id) === S(t.id)).length} players</span></span>
           </Link>
         ))}
