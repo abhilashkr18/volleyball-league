@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Avatar from '@/components/Avatar';
 import PeopleDirStyles from './PeopleDirStyles';
 
 const pick = (lang, en, hi) => (lang === 'hi' && hi && String(hi).trim() ? hi : en);
@@ -18,7 +19,7 @@ export default function AboutPeopleDirectory({ people, lang }) {
           const photos = (p.about_people_photos || []).length;
           return (
             <Link key={p.id} className="pd-card" href={`/about/people/${p.id}?lang=${lang}`}>
-              <div className="ph">{p.photo_url ? <img src={p.photo_url} alt={p.name} loading="lazy" /> : p.name[0]}</div>
+              <div className="ph">{p.photo_url ? <Avatar thumb="md" src={p.photo_url} alt={p.name} loading="lazy" /> : p.name[0]}</div>
               <div className="bd">
                 <h4>{p.name}</h4>
                 {p.role && <div className="rl">{p.role}</div>}
