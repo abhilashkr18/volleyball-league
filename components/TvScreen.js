@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
@@ -14,7 +15,7 @@ const SLIDE_MS = 11000;
 const when = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Time to be announced');
 
 function Crest({ t, big }) {
-  return t?.logo_url ? <img className={'tv-crest' + (big ? ' big' : '')} src={t.logo_url} alt="" /> : <span className={'tv-crest' + (big ? ' big' : '')}>{t?.name?.[0] || '?'}</span>;
+  return t?.logo_url ? <Avatar thumb="sm" className={'tv-crest' + (big ? ' big' : '')} src={t.logo_url} alt="" /> : <span className={'tv-crest' + (big ? ' big' : '')}>{t?.name?.[0] || '?'}</span>;
 }
 
 export default function TvScreen({ match, initialBalls, names, initialSets, upcoming, recent, stories, ticker, auction }) {
