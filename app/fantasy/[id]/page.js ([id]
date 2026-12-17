@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getMe, myTeams, loadMatch, loadPool, buildBoard, sportOf, NEED, MAXTEAM } from '@/lib/fantasyData';
 import FantasyStyles, { MSG } from '@/components/FantasyStyles';
-import FantasyJoin from '@/components/FantasyJoin';
+import FantasyBar, { Avatar } from '@/components/FantasyBar';
 import FantasyPicker from '@/components/FantasyPicker';
 import FantasyRefresh from '@/components/FantasyRefresh';
 
@@ -30,6 +30,7 @@ export default async function FantasyMatch({ params, searchParams }) {
   return (
     <main className="wrap fx">
       <FantasyStyles />
+      <FantasyBar me={me} />
       {m.status === 'live' && <FantasyRefresh />}
       <p><Link href="/fantasy">← Fantasy League</Link></p>
       <section className="fx-hero">
@@ -41,7 +42,16 @@ export default async function FantasyMatch({ params, searchParams }) {
       </section>
       {msg && <div className={`fx-msg${msg[0] === 'bad' ? ' bad' : ''}`}>{msg[1]}</div>}
 
-      {!started && !me && (<><div className="fx-box y"><b>Join first</b><p className="muted" style={{ margin: '.3rem 0 0' }}>Make a free account with just a name and a 4 digit PIN, then pick your team.</p></div><FantasyJoin next={`/fantasy/${m.id}`} /></>)}
+      {!started && !me && (
+        <div className="fx-box y">
+          <b>Join first</b>
+          <p className="muted" style={{ margin: '.3rem 0 .8rem' }}>Make a free account (500 coins as a welcome gift), then pick your team.</p>
+          <div className="fx-cta" style={{ marginTop: 0 }}>
+            <Link className="fx-btn" href={`/fantasy/register?next=/fantasy/${m.id}`}>Register free</Link>
+            <Link className="fx-btn alt" href={`/fantasy/login?next=/fantasy/${m.id}`}>Log in</Link>
+          </div>
+        </div>
+      )}
       {!started && me && (pool.length < NEED[sport] ? (
         <div className="fx-box y"><b>Players not ready yet</b><p className="muted" style={{ margin: '.3rem 0 0' }}>The squads for this match are not set. Come back a little later.</p></div>
       ) : (
@@ -56,7 +66,7 @@ export default async function FantasyMatch({ params, searchParams }) {
         <>
           <section className="fx-box g">
             <h2>Your team</h2>
-            {!me ? <p className="muted">Log in on the <Link href="/fantasy">Fantasy page</Link> to see your team.</p>
+            {!me ? <p className="muted"><Link href={`/fantasy/login?next=/fantasy/${m.id}`}>Log in</Link> to see your team.</p>
               : !mine2 ? <p className="muted">You did not pick a team for this match. Teams had to be saved before the match started.</p> : (
                 <>
                   <p style={{ margin: '0 0 .6rem' }}>Total: <span className="fx-pts" style={{ fontSize: '1.7rem' }}>{mine2.score.total}</span> points · Rank <b>#{entries.findIndex((e) => e.name === me.name) + 1}</b> of {entries.length}</p>
@@ -83,7 +93,7 @@ export default async function FantasyMatch({ params, searchParams }) {
                 <tbody>{entries.slice(0, 30).map((e, i) => (
                   <tr key={e.name} className={me && me.name === e.name ? 'me' : ''}>
                     <td><span className={`fx-rank${i < 3 ? ` r${i + 1}` : ''}`}>{i + 1}</span></td>
-                    <td><b>{e.name}</b><div className="muted" style={{ fontSize: '.75rem' }}>C: {nameOf[e.captain] ? nameOf[e.captain].name : '-'}</div></td>
+                    <td><span className="fx-pl"><Avatar u={e} size={34} /><span><b>{e.name}</b><div className="muted" style={{ fontSize: '.75rem', fontWeight: 400 }}>C: {nameOf[e.captain] ? nameOf[e.captain].name : '-'}</div></span></span></td>
                     <td className="n fx-pts">{e.score.total}</td>
                   </tr>))}</tbody>
               </table>
