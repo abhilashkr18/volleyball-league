@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import { buildLines, seededShuffle } from '@/lib/roastLines';
 
 const short = (n) => n.replace(/\s*\(.*?\)\s*/g, ' ').trim();
@@ -150,7 +151,7 @@ export function Guess({ players }) {
       {cur && (
         <>
           <div className="gr-top"><span>Round {round + 1}/{qs.length}</span><span>⭐ {score}</span></div>
-          <div className="gr-ph">{p.photo ? <img src={p.photo} alt="" style={{ filter: `blur(${blur}px)` }} /> : <i>?</i>}</div>
+          <div className="gr-ph">{p.photo ? <Avatar thumb="md" src={p.photo} alt="" style={{ filter: `blur(${blur}px)` }} /> : <i>?</i>}</div>
           <div className="gr-cl">{clues.slice(0, clue).map((c, k) => <p key={k}>{k + 1}. {c}</p>)}</div>
           {!res && clue < 5 && <button className="gr-b" onClick={() => setClue(clue + 1)}>💡 Agla clue (points kam)</button>}
           <div className="gr-op">{cur.opts.map((o) => (
