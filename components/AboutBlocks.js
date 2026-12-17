@@ -1,4 +1,5 @@
 import AboutGallery from './AboutGallery';
+import Avatar from '@/components/Avatar';
 import Reveal from './Reveal';
 import { rows, paragraphs, chips } from '@/lib/aboutParse';
 
@@ -24,7 +25,7 @@ function Block({ b, lang, i }) {
     if (imgs[0]) {
       return (
         <div className={`ab-split${i % 2 ? ' flip' : ''}`}>
-          <figure className="ab-fig"><img src={imgs[0].src} alt={imgs[0].cap || heading} loading="lazy" />{imgs[0].cap && <figcaption>{imgs[0].cap}</figcaption>}</figure>
+          <figure className="ab-fig"><Avatar thumb="md" src={imgs[0].src} alt={imgs[0].cap || heading} loading="lazy" />{imgs[0].cap && <figcaption>{imgs[0].cap}</figcaption>}</figure>
           {card}
         </div>
       );
@@ -68,7 +69,7 @@ function Block({ b, lang, i }) {
         {heading && <h3>{heading}</h3>}
         <div className="ab-pg">{rows(body, 4).map(([src, name, role, text], k) => (
           <article className="ab-pc" key={k}>
-            {src ? (<div className="im"><img src={src} alt={name} loading="lazy" /><h4>{name}</h4></div>) : null}
+            {src ? (<div className="im"><Avatar thumb="md" src={src} alt={name} loading="lazy" /><h4>{name}</h4></div>) : null}
             <div className="bd">{!src && <h4>{name}</h4>}{role && <div className="rl">{role}</div>}{text && <p>{text}</p>}</div>
           </article>
         ))}</div>
