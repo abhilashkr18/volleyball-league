@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Avatar from '@/components/Avatar';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { replaySet, targetFor } from '@/lib/engine';
@@ -135,7 +136,7 @@ export default function LiveMatch({ matchId, bestOf, teamA, teamB, players, titl
     return items.sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 10);
   }, [data, byId, teamA, teamB]);
 
-  const logo = (t) => (t.logo_url ? <img className="lv-logo" src={t.logo_url} alt="" /> : <span className="av lv-logo" style={{ fontSize: '1.6rem' }}>{t.name[0]}</span>);
+  const logo = (t) => (t.logo_url ? <Avatar thumb="sm" className="lv-logo" src={t.logo_url} alt="" /> : <span className="av lv-logo" style={{ fontSize: '1.6rem' }}>{t.name[0]}</span>);
   const done = data ? data.sets.filter((s) => s.completed) : [];
   const winsA = done.filter((s) => s.points_a > s.points_b).length;
   const winsB = done.filter((s) => s.points_b > s.points_a).length;
