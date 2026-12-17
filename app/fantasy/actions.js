@@ -3,26 +3,68 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
-import { COOKIE, getToken } from '@/lib/fantasyData';
+import { COOKIE, getToken, safeNext } from '@/lib/fantasyData';
 
-const back = (next, q) => redirect(`${next}${next.includes('?') ? '&' : '?'}${q}`);
-const safeNext = (v) => { const s = String(v || ''); return /^\/fantasy(\/[A-Za-z0-9-]+)?$/.test(s) ? s : '/fantasy'; };
+const S = (fd, k) => String(fd.get(k) || '');
+const go = (next, q) => redirect(`${next}${next.includes('?') ? '&' : '?'}${q}`);
+function setSession(token) {
+  cookies().set(COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365, secure: process.env.NODE_ENV === 'production' });
+}
 
-export async function fantasyJoin(fd) {
+// Log in with gamer tag, GZM ID, email or phone, plus the PIN.
+export async function fantasyLogin(prev, fd) {
   const next = safeNext(fd.get('next'));
-  const isNew = fd.get('mode') === 'new';
   const sb = supabaseServer();
-  const { data, error } = await sb.rpc('gz_fantasy_join', { p_name: String(fd.get('name') || ''), p_pin: String(fd.get('pin') || ''), p_new: isNew });
-  if (error || !data || !data.ok) back(next, `msg=${data && data.error ? data.error : 'fail'}`);
-  cookies().set(COOKIE, data.token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 365, secure: process.env.NODE_ENV === 'production' });
+  const { data, error } = await sb.rpc('gz_fantasy_login', { p_id: S(fd, 'id'), p_pin: S(fd, 'pin') });
+  if (error || !data || !data.ok) return { error: data && data.error ? data.error : 'fail' };
+  setSession(data.token);
   revalidatePath('/fantasy');
-  back(next, isNew ? 'msg=welcome' : 'msg=back');
+  go(next, 'msg=back');
+}
+
+// A GZM player proves who they are with the GZM ID and date of birth.
+export async function fantasyRegisterGzm(prev, fd) {
+  const next = safeNext(fd.get('next'));
+  if (S(fd, 'pin') !== S(fd, 'pin2')) return { error: 'pin2' };
+  const sb = supabaseServer();
+  const { data, error } = await sb.rpc('gz_fantasy_register_gzm', { p_code: S(fd, 'code'), p_dob: S(fd, 'dob'), p_tag: S(fd, 'tag'), p_pin: S(fd, 'pin'), p_avatar: S(fd, 'avatar') });
+  if (error || !data || !data.ok) return { error: data && data.error ? data.error : 'fail' };
+  setSession(data.token);
+  revalidatePath('/fantasy');
+  go(next, 'msg=welcome');
+}
+
+// Everybody else gives real contact details. The admin approves them later.
+export async function fantasyRegisterGuest(prev, fd) {
+  const next = safeNext(fd.get('next'));
+  if (S(fd, 'pin') !== S(fd, 'pin2')) return { error: 'pin2' };
+  const sb = supabaseServer();
+  const { data, error } = await sb.rpc('gz_fantasy_register_guest', {
+    p_name: S(fd, 'name'), p_phone: S(fd, 'phone'), p_email: S(fd, 'email'), p_village: S(fd, 'village'), p_ref: S(fd, 'ref'),
+    p_tag: S(fd, 'tag'), p_pin: S(fd, 'pin'), p_avatar: S(fd, 'avatar'),
+  });
+  if (error || !data || !data.ok) return { error: data && data.error ? data.error : 'fail' };
+  setSession(data.token);
+  revalidatePath('/fantasy');
+  go(next, 'msg=welcome');
 }
 
 export async function fantasyLogout() {
   cookies().delete(COOKIE);
   revalidatePath('/fantasy');
-  redirect('/fantasy');
+  redirect('/fantasy?msg=out');
+}
+
+// Once a day, grows with the streak.
+export async function fantasyDaily() {
+  const t = getToken();
+  if (!t) redirect('/fantasy/login?next=/fantasy');
+  const sb = supabaseServer();
+  const { data } = await sb.rpc('gz_fantasy_daily', { p_token: t });
+  revalidatePath('/fantasy');
+  revalidatePath('/fantasy/me');
+  if (data && data.ok && data.claimed) redirect(`/fantasy?msg=daily&n=${data.bonus}&s=${data.streak}`);
+  redirect('/fantasy?msg=daily0');
 }
 
 export async function fantasySave(input) {
@@ -32,6 +74,6 @@ export async function fantasySave(input) {
   const picks = Array.isArray(input && input.picks) ? input.picks.map(String).slice(0, 20) : [];
   const { data, error } = await sb.rpc('gz_fantasy_save', { p_token: t, p_match: String((input && input.matchId) || ''), p_picks: picks, p_cap: String((input && input.captain) || ''), p_vice: String((input && input.vice) || '') });
   if (error || !data) return { ok: false, error: 'fail' };
-  if (data.ok) { revalidatePath('/fantasy'); revalidatePath(`/fantasy/${input.matchId}`); }
+  if (data.ok) { revalidatePath('/fantasy'); revalidatePath('/fantasy/me'); revalidatePath(`/fantasy/${input.matchId}`); }
   return data;
 }
