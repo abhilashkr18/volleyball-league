@@ -1,5 +1,6 @@
 'use client';
 import { useMemo, useState, useTransition } from 'react';
+import Avatar from '@/components/Avatar';
 import { useRouter } from 'next/navigation';
 import { fantasySave } from '@/app/fantasy/actions';
 
@@ -72,7 +73,7 @@ export default function FantasyPicker({ matchId, need, maxTeam, teams, players, 
           const on = sel.has(p.id);
           return (
             <div key={p.id} role="button" tabIndex={0} className={`fp-row${on ? ' on' : ''}`} onClick={() => toggle(p)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p); } }}>
-              {p.photo ? <img className="fp-av" src={p.photo} alt="" /> : <span className="fp-av">{p.name[0]}</span>}
+              {p.photo ? <Avatar thumb="sm" className="fp-av" src={p.photo} alt="" /> : <span className="fp-av">{p.name[0]}</span>}
               <span className="fp-nm">{p.name}<small>{p.code}{p.jersey ? ` · #${p.jersey}` : ''}</small></span>
               {on ? (
                 <span className="fp-cv"><span role="button" className={`c${cap === p.id ? ' on' : ''}`} onClick={(e) => setC(e, p.id)} title="Captain, 2x points">C</span><span role="button" className={`v${vice === p.id ? ' on' : ''}`} onClick={(e) => setV(e, p.id)} title="Vice-captain, 1.5x points">VC</span></span>
