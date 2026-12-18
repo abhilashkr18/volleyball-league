@@ -67,6 +67,7 @@ export default async function CharList({ searchParams }) {
     <main className="wrap">
       <p><Link href="/admin">← Admin</Link></p>
       <h1>🎭 Player Characters</h1>
+      <p><Link className="btn" href="/admin/char-claims">🎁 Character Pack claims</Link></p>
       {searchParams?.done && <p className="panel">✅ {searchParams.done} players ko characters mil gaye. Total {searchParams.pool} characters hain{Number(searchParams.dup) > 0 ? `, ${searchParams.dup} characters ek se zyada players ko dene pade (players ke hisaab se characters kam pad gaye)` : ', sab unique hain'}.</p>}
       {searchParams?.error && <p className="err">Nahi ho paya. Pehle `2_characters.sql` Supabase me run kiya? Fir dobara try karo.</p>}
       <div className="panel">
