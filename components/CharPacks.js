@@ -1,8 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CHAR_CSS, Fx, CharCard } from '@/components/CharTags';
+import { openCharPack, claimMilestone } from '@/app/arena/char-actions';
 
-const KEY = 'gz_char_album_v1';
 const RAR = {
   common: { name: 'COMMON', c: '#94a3b8', f: ['#64748b', '#cbd5e1'], w: 55 },
   rare: { name: 'RARE', c: '#38bdf8', f: ['#0284c7', '#7dd3fc'], w: 28 },
@@ -10,42 +10,41 @@ const RAR = {
   legendary: { name: 'LEGENDARY', c: '#facc15', f: ['#ff8a00', '#fff3a0'], w: 4 },
   mythic: { name: 'MYTHIC', c: '#f43f5e', f: ['#ff1744', '#ffd54a'], w: 1 },
 };
-const today = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
-const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); return { owned: v.owned || {}, last: v.last || '' }; } catch { return { owned: {}, last: '' }; } };
-const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+const MILESTONES = [25, 50, 100, 150, 207];
+const ERR = { done: 'Aaj ka pack khul chuka hai. Kal aana!', config: 'Setup adhura hai (admin ko batao).', db: 'Kuch gadbad hui, dobara try karo.', auth: 'Setup adhura hai (admin ko batao).' };
 
-function roll(chars) {
-  const by = {}; chars.forEach((c) => (by[c.tier] ||= []).push(c));
-  const picks = [];
-  for (let i = 0; i < 3; i++) {
-    const keys = Object.keys(RAR).filter((k) => by[k]?.length);
-    let r = Math.random() * keys.reduce((t, k) => t + RAR[k].w, 0); let k = keys[0];
-    for (const x of keys) { r -= RAR[x].w; if (r <= 0) { k = x; break; } }
-    let c; let guard = 0;
-    do { c = by[k][Math.floor(Math.random() * by[k].length)]; guard++; } while (picks.some((p) => p.id === c.id) && guard < 20);
-    picks.push(c);
-  }
-  return picks;
-}
-
-export default function CharPacks({ chars }) {
-  const [st, setSt] = useState({ owned: {}, last: '' });
-  const [ready, setReady] = useState(false);
+export default function CharPacks({ chars, init }) {
+  const [owned, setOwned] = useState(init.owned || {});
+  const [canOpen, setCanOpen] = useState(!init.last || init.last !== init.today);
+  const [claimed, setClaimed] = useState(init.claimed || []);
   const [drop, setDrop] = useState(null);
   const [msg, setMsg] = useState('');
-  useEffect(() => { setSt(load()); setReady(true); }, []);
-  const can = ready && st.last !== today();
-  const have = chars.filter((c) => st.owned[c.id]).length;
-  const open = () => {
-    if (!can) return;
-    const picks = roll(chars);
-    const owned = { ...st.owned }; picks.forEach((c) => { owned[c.id] = (owned[c.id] || 0) + 1; });
-    const ns = { owned, last: today() };
-    setSt(ns); save(ns); setDrop(picks.map((c) => ({ ...c, isNew: !st.owned[c.id] })));
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({ m: 0, name: '', phone: '' });
+  const have = chars.filter((c) => owned[c.id]).length;
+  const byId = Object.fromEntries(chars.map((c) => [c.id, c]));
+  const open = async () => {
+    if (!canOpen || busy) return;
+    setBusy(true); setMsg('');
+    try {
+      const r = await openCharPack();
+      if (r.ok) { setOwned(r.owned); setCanOpen(false); setDrop(r.drop.map((d) => ({ ...byId[d.id], isNew: d.isNew }))); }
+      else { setMsg(ERR[r.e] || ERR.db); if (r.e === 'done') setCanOpen(false); }
+    } catch { setMsg(ERR.db); }
+    setBusy(false);
   };
   const share = async (c) => {
     const text = `Maine GZ Character Pack se ${c.e} ${c.name} (${RAR[c.tier].name}) nikala! 🔥 Ground Zero Muri`;
     try { if (navigator.share) await navigator.share({ text, url: location.origin + '/arena/characters' }); else { await navigator.clipboard.writeText(text + ' ' + location.origin + '/arena/characters'); setMsg('Copy ho gaya ✓'); } } catch {}
+  };
+  const claim = async (e) => {
+    e.preventDefault(); setBusy(true);
+    try {
+      const r = await claimMilestone(form.m, form.name, form.phone);
+      if (r.ok) { setClaimed([...claimed, form.m]); setForm({ m: 0, name: '', phone: '' }); setMsg('🎁 Claim ho gaya! Admin aapse contact karega.'); }
+      else setMsg(r.e === 'phone' ? 'Phone number sahi likho (10 digit).' : r.e === 'name' ? 'Naam likho.' : r.e === 'notyet' ? 'Abhi itne characters nahi hue.' : ERR.db);
+    } catch { setMsg(ERR.db); }
+    setBusy(false);
   };
   const unis = [...new Set(chars.map((c) => c.uni))];
   return (
@@ -70,6 +69,7 @@ export default function CharPacks({ chars }) {
 .cp-t{--c1:#fff;padding:.6rem .5rem;border-radius:12px;border:2px solid var(--c1);text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 28%,#000),#07070f 80%);box-shadow:0 0 14px color-mix(in srgb,var(--c1) 40%,transparent);position:relative}
 .cp-t .e{font-size:1.7rem}.cp-t .n{font-weight:900;font-size:.76rem;text-transform:uppercase}.cp-t .r{font-size:.55rem;letter-spacing:.2em;font-weight:900;margin-top:.15rem}
 .cp-t .x{position:absolute;top:4px;right:6px;font-size:.65rem;opacity:.8;font-weight:900}
+.cp-form{display:grid;gap:.5rem;max-width:380px;margin:1rem auto;padding:1rem;border:2px solid #ffd54a;border-radius:12px;background:#0008}.cp-form input{padding:.6rem;border-radius:8px;border:1px solid #444;background:#0a0a0b;color:#fff;font:inherit}.cp-form button{padding:.7rem;font-weight:900;border:0;border-radius:8px;background:linear-gradient(135deg,#ff3d00,#ffb300);cursor:pointer}
 .cp-t.lock{filter:grayscale(1) brightness(.5);border-style:dashed;box-shadow:none}
 .cp-t.lock .e{filter:brightness(0)}
 `}</style>
@@ -77,8 +77,8 @@ export default function CharPacks({ chars }) {
       <p className="cp-sub">Roz ek free pack, 3 characters. Album: <b>{have} / {chars.length}</b></p>
       <div className="cp-bar"><i style={{ width: `${(have / chars.length) * 100}%` }} /></div>
       {!drop && (
-        <button type="button" className="cp-pack" onClick={open} disabled={!can}>
-          <span>🎁</span>{!ready ? '...' : can ? 'TAP TO OPEN' : 'KAL PHIR AANA'}
+        <button type="button" className="cp-pack" onClick={open} disabled={!canOpen || busy}>
+          <span>🎁</span>{busy ? '...' : canOpen ? 'TAP TO OPEN' : 'KAL PHIR AANA'}
         </button>
       )}
       {drop && (
@@ -99,14 +99,39 @@ export default function CharPacks({ chars }) {
           <p style={{ textAlign: 'center' }}><button type="button" className="cp-sh" style={{ display: 'inline-block' }} onClick={() => setDrop(null)}>Theek hai</button></p>
         </>
       )}
+      {msg && !drop && <p className="cp-sub" style={{ color: '#ffd54a' }}>{msg}</p>}
+      <section className="cp-ms">
+        <h2><span>🎁 Gift Milestones</span><span>{have} / {chars.length}</span></h2>
+        <div className="cp-g">
+          {MILESTONES.map((m) => {
+            const done = claimed.includes(m); const ok = have >= m;
+            return (
+              <div key={m} className={`cp-t${ok ? '' : ' lock'}`} style={{ '--c1': '#ffd54a' }}>
+                <div className="e">{m === 207 ? '👑' : '🎁'}</div><div className="n">{m === 207 ? 'POORA ALBUM' : `${m} Characters`}</div>
+                {done ? <div className="r" style={{ color: '#22c55e' }}>✅ CLAIMED</div>
+                  : ok ? <button type="button" className="cp-sh" style={{ margin: '.4rem auto 0' }} onClick={() => setForm({ m, name: '', phone: '' })}>CLAIM</button>
+                  : <div className="r">{m - have} aur chahiye</div>}
+              </div>
+            );
+          })}
+        </div>
+        {form.m > 0 && (
+          <form onSubmit={claim} className="cp-form">
+            <b>{form.m} characters ka gift claim karo</b>
+            <input required minLength={2} maxLength={60} placeholder="Aapka naam" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <input required inputMode="tel" placeholder="Phone number" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            <button type="submit" disabled={busy}>Claim bhejo</button>
+          </form>
+        )}
+      </section>
       {unis.map((u) => {
-        const list = chars.filter((c) => c.uni === u); const n = list.filter((c) => st.owned[c.id]).length;
+        const list = chars.filter((c) => c.uni === u); const n = list.filter((c) => owned[c.id]).length;
         return (
           <section key={u}>
             <h2><span>{u}</span><span>{n === list.length ? '🔥 COMPLETE' : `${n} / ${list.length}`}</span></h2>
             <div className="cp-g">
-              {list.map((c) => st.owned[c.id]
-                ? <div key={c.id} className="cp-t" style={{ '--c1': RAR[c.tier].c }}><span className="x">x{st.owned[c.id]}</span><div className="e">{c.e}</div><div className="n">{c.name}</div><div className="r" style={{ color: RAR[c.tier].c }}>{RAR[c.tier].name}</div></div>
+              {list.map((c) => owned[c.id]
+                ? <div key={c.id} className="cp-t" style={{ '--c1': RAR[c.tier].c }}><span className="x">x{owned[c.id]}</span><div className="e">{c.e}</div><div className="n">{c.name}</div><div className="r" style={{ color: RAR[c.tier].c }}>{RAR[c.tier].name}</div></div>
                 : <div key={c.id} className="cp-t lock"><div className="e">{c.e}</div><div className="n">???</div><div className="r">{RAR[c.tier].name}</div></div>)}
             </div>
           </section>
