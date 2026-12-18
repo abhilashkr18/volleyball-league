@@ -11,6 +11,7 @@ import BallsTab from './cricket/BallsTab';
 import InfoTab from './cricket/InfoTab';
 import WagonTab from './cricket/WagonTab';
 import VoiceCommentary from './cricket/VoiceCommentary';
+import MatchPdfButtons from './cricket/MatchPdfButtons';
 import WinBar, { ProjectedScore } from './WinBar';
 import { cricketWin } from '@/lib/winProb';
 
@@ -103,6 +104,7 @@ export default function CricketLive({ match, initialBalls, names, teamA, teamB, 
         {chaseA != null && <WinBar aName={teamA.name} bName={teamB.name} aPct={chaseA} aColor={TEAM_COLORS[S(teamA.id) === first ? 0 : 1]} bColor={TEAM_COLORS[S(teamB.id) === first ? 0 : 1]} note={`${teams[second]?.name} chasing ${st.target}`} />}
         {win && win.kind === 'proj' && <ProjectedScore team={teams[first]?.name} projected={win.projected} runs={win.runs} />}
         <VoiceCommentary ctx={ctx} />
+        {started && <MatchPdfButtons matchId={match.id} done={!!st.result} />}
       </div>
 
       {children}
