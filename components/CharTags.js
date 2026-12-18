@@ -46,9 +46,9 @@ export const CHAR_CSS = `
 .gc-links{margin-top:.5rem;display:flex;gap:.5rem;flex-wrap:wrap}.gc-link{display:inline-block;margin-top:.4rem}
 `;
 
-export function Fx({ c, kind = 'sm', children, className = '' }) {
+export function Fx({ c, kind = 'sm', children, className = '', f }) {
   return (
-    <div className={`fx ${kind} ${className}`} style={{ '--c1': c.c1 }}>
+    <div className={`fx ${kind} ${className}`} style={{ '--c1': c.c1, ...(f ? { '--f1': f[0], '--f2': f[1] } : {}) }}>
       <i className="fl t" /><i className="fl t o" /><i className="fl b" />
       <div className="fx-in">{children}</div>
     </div>
