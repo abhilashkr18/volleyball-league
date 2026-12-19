@@ -10,6 +10,7 @@ import { getPlayerKpl } from '@/lib/kplPlayer';
 import PlayerIntroVoice from '@/components/PlayerIntroVoice';
 import { makeIntroFacts } from '@/lib/playerIntro';
 import CharTags from '@/components/CharTags';
+import LevelCard from '@/components/LevelCard';
 import { resolveChars } from '@/lib/characters';
 
 export const dynamic = 'force-dynamic';
@@ -69,6 +70,7 @@ export default async function Profile({ params }) {
         </div>
       </section>
       <ProfileRating code={p.player_code} />
+      <LevelCard career={career} />
       <CharTags code={p.player_code} name={p.full_name} data={resolveChars(p.player_code, career, charRow?.chars)} />
       {isAdmin && <p style={{ marginTop: '1rem', display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}><Link className="btn" href={`/admin/players/${p.player_code}/edit`}>Edit player</Link><Link className="btn" href={`/admin/players/${p.player_code}/stats`}>Edit stats</Link><Link className="btn" href={`/admin/players/${p.player_code}/characters`}>🎭 Characters</Link></p>}
       {career?.story && (
