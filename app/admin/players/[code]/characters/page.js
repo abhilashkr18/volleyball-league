@@ -18,6 +18,8 @@ async function saveChars(formData) {
   const { data: old } = await sb.from('player_career').select('stats,card,is_estimate').eq('player_code', code).maybeSingle();
   const card = { ...(old?.card || {}) };
   if (reset || chars.every((c) => !c)) delete card.chars; else card.chars = chars;
+  const bonus = Math.max(0, Math.min(1000000, Math.round(Number(formData.get('xp_bonus')) || 0)));
+  if (bonus > 0) card.xp_bonus = bonus; else delete card.xp_bonus;
   const { error } = await sb.from('player_career').upsert(
     { player_code: code, stats: old?.stats || {}, is_estimate: old?.is_estimate ?? true, card },
     { onConflict: 'player_code' },
@@ -60,6 +62,9 @@ export default async function EditChars({ params, searchParams }) {
             </select>
           </label>
         ))}
+        <label style={{ display: 'block', marginBottom: '.7rem' }}>Bonus XP (khali = 0)
+          <input type="number" name="xp_bonus" min="0" step="10" defaultValue={c?.card?.xp_bonus || ''} placeholder="jaise 500" />
+        </label>
         <p style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}>
           <button type="submit">Save</button>
           <button type="submit" name="reset" value="1" className="ghost">Sab Auto karo</button>
