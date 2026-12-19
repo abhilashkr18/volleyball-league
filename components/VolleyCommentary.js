@@ -2,7 +2,10 @@
 // Live volleyball commentary strip: language picker, optional voice, scrolling feed.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LANGS } from '@/lib/volleyPhrases';
-import { newLines } from '@/lib/volleyVoice';
+import { newLines, startLine } from '@/lib/volleyVoice';
+import { speak as say, playCue, once, topCue } from '@/lib/audioEngine';
+import { volleyCues, flavor } from '@/lib/soundCues';
+import { SoundButton, VoiceOptions, useSound } from '@/components/SoundBits';
 
 const CSS = `
 .vc{--g1:#ff2d95;--g2:#00e5ff;--g3:#7CFF4F;position:relative;border-radius:16px;padding:12px;margin:10px 0;background:#0b0f1d;color:#fff;isolation:isolate}
@@ -21,13 +24,11 @@ const CSS = `
 .vc-list{list-style:none;margin:6px 0 0;padding:0;max-height:210px;overflow:auto}
 .vc-list li{padding:5px 0;border-top:1px solid rgba(255,255,255,.12);font-size:.9rem;opacity:.85;font-weight:600}
 .vc-empty{opacity:.6;font-size:.9rem;margin:4px 0}
-.vcb{display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;padding:4px 8px;background:#0b0f1d;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,#ff2d95,#00e5ff,#7CFF4F,#ff9a1f) 1}
+.vcb{flex-wrap:wrap;display:flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;padding:4px 8px;background:#0b0f1d;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,#ff2d95,#00e5ff,#7CFF4F,#ff9a1f) 1}
 .vcb .vc-live{font-size:.62rem;flex:none}
-.vcb .vcb-t{flex:1 1 0;min-width:0;font-weight:800;font-size:.8rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vcb .vcb-t{flex:1 1 120px;min-width:0;font-weight:800;font-size:.8rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vcb select{flex:0 0 auto !important;width:auto !important;min-width:0 !important;max-width:92px !important;margin:0 !important;background:#0b0f1d !important;color:#fff !important;border:2px solid #00e5ff !important;border-radius:8px !important;font-weight:800 !important;font-size:.72rem !important;padding:3px 4px !important;height:auto !important;box-shadow:none !important}
-.vcb button.vc-snd,.vc button.vc-snd,.vc .vc-langs button{width:auto !important;min-width:0 !important;margin:0 !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important;color:#fff !important;border:2px solid #00e5ff !important;border-radius:999px !important;font-weight:800 !important;font-size:.74rem !important;padding:3px 9px !important;line-height:1.2 !important}
-.vcb button.vc-snd{flex:0 0 auto !important;font-size:.9rem !important;padding:2px 8px !important}
-.vc button.vc-snd.on,.vcb button.vc-snd.on{background:#7CFF4F !important;border-color:#7CFF4F !important;color:#06210b !important}
+.vc button.vc-snd,.vc .vc-langs button{width:auto !important;min-width:0 !important;margin:0 !important;box-shadow:none !important;text-transform:none !important;letter-spacing:0 !important;background:transparent !important;color:#fff !important;border:2px solid #00e5ff !important;border-radius:999px !important;font-weight:800 !important;font-size:.74rem !important;padding:3px 9px !important;line-height:1.2 !important}
 .vc .vc-langs button.on{background:#00e5ff !important;color:#04121a !important}
 @media (prefers-reduced-motion:reduce){.vc::before,.vc-live i{animation:none}}
 `;
@@ -39,9 +40,7 @@ const ls = {
 
 export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, teamB, players = [], rallies = [], events = [], sets = [], setsWon, defaultLang = 'bho', compact = false, variant = 'card' }) {
   const [lang, setLang] = useState(defaultLang);
-  const [voice, setVoice] = useState(false);
-  const [noVoice, setNoVoice] = useState(false);
-  const queued = useRef(0);
+  const snd = useSound();
   const [feed, setFeed] = useState([]);
   const lastKey = useRef(-1);
   const ready = useRef(false);
@@ -54,40 +53,18 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
     return { a: setsWon.a || setsWon[teamA.id] || 0, b: setsWon.b || setsWon[teamB.id] || 0 };
   }, [setsWon, teamA.id, teamB.id]);
 
-  // The sound always starts OFF: a browser only speaks after a tap on this page.
-  useEffect(() => {
-    setLang(ls.get('vbLang', defaultLang));
-    if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
-    const check = () => setNoVoice(!window.speechSynthesis.getVoices().some((v) => /^(hi|en)/i.test(v.lang)));
-    check();
-    window.speechSynthesis.addEventListener && window.speechSynthesis.addEventListener('voiceschanged', check);
-    return () => { window.speechSynthesis.removeEventListener && window.speechSynthesis.removeEventListener('voiceschanged', check); };
-  }, [defaultLang]);
+  useEffect(() => { setLang(ls.get('vbLang', defaultLang)); }, [defaultLang]);
+  const voiceLang = (LANGS.find((x) => x.id === lang) || LANGS[3]).voice;
+  const live = sets.length === 0 || sets.some((x) => !x.completed);
+  const soundOk = snd.on && snd.unlocked && live;
 
-  const pickVoice = (want) => {
-    const vs = window.speechSynthesis.getVoices();
-    const base = want.split('-')[0];
-    const list = vs.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(base));
-    return list.find((v) => v.lang.replace('_', '-') === want) || list[0] || null;
-  };
-  const speak = (text, langId = lang) => {
-    try {
-      const synth = window.speechSynthesis;
-      if (!synth || !text) return;
-      const L = LANGS.find((x) => x.id === langId) || LANGS[3];
-      const u = new SpeechSynthesisUtterance(text);
-      const v = pickVoice(L.voice);
-      u.lang = v ? v.lang : L.voice;
-      if (v) u.voice = v;
-      u.rate = 1.02;
-      u.onend = () => { queued.current = Math.max(0, queued.current - 1); };
-      u.onerror = u.onend;
-      if (queued.current >= 3) { synth.cancel(); queued.current = 0; }
-      queued.current += 1;
-      synth.resume();
-      synth.speak(u);
-    } catch {}
-  };
+  // hello once per match, as soon as the sound is on
+  useEffect(() => {
+    if (!soundOk || !once(`hello-${matchId}`)) return;
+    playCue('start');
+    say(startLine({ match: { id: matchId }, lang, teams }), { lang: voiceLang, tone: 'fun', delay: 900 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soundOk]);
 
   // rebuild when language changes: show the recent history without speaking it
   useEffect(() => {
@@ -109,17 +86,16 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
     if (!fresh.length) return;
     lastKey.current = fresh[fresh.length - 1].key;
     setFeed((f) => [...fresh.slice().reverse(), ...f].slice(0, 40));
-    if (voice) fresh.forEach((l) => speak(l.text));
+    if (soundOk) {
+      const { cues, items } = volleyCues(fresh.length > 6 ? fresh.slice(-2) : fresh, rallies, setNo);
+      const top = topCue(cues);
+      if (top) playCue(top);
+      items.forEach((it, i) => say(flavor(it.text, it.kind, lang), { lang: voiceLang, tone: it.tone, delay: 350 + i * 0 }));
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rallies, events, sets, lang, matchId, setNo]);
 
   const pickLang = (id) => { setLang(id); ls.set('vbLang', id); };
-  const toggleVoice = () => {
-    if (voice) { try { window.speechSynthesis.cancel(); } catch {} queued.current = 0; setVoice(false); return; }
-    setVoice(true);
-    speak(lang === 'en' ? 'Commentary is on' : 'कमेंट्री चालू है');
-  };
-
   if (variant === 'bar') {
     return (
       <div className="vcb" aria-live="polite">
@@ -129,7 +105,7 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
         <select value={lang} onChange={(e) => pickLang(e.target.value)} aria-label="Commentary language">
           {LANGS.map((l) => (<option key={l.id} value={l.id}>{l.label}</option>))}
         </select>
-        <button type="button" className={`vc-snd${voice ? ' on' : ''}`} onClick={toggleVoice} aria-pressed={voice} title={noVoice ? 'No Hindi or English voice found on this phone' : 'Sound'}>{voice ? '🔊' : '🔇'}{noVoice ? '⚠' : ''}</button>
+        <SoundButton variant="bar" />
       </div>
     );
   }
@@ -139,12 +115,12 @@ export default function VolleyCommentary({ matchId, bestOf = 3, setNo, teamA, te
       <style>{CSS}</style>
       <div className="vc-top">
         <span className="vc-live"><i />COMMENTARY</span>
-        <button type="button" className={`vc-snd${voice ? ' on' : ''}`} onClick={toggleVoice} aria-pressed={voice}>{voice ? '🔊 ON' : '🔇 OFF'}</button>
         <div className="vc-langs">
           {LANGS.map((l) => (<button key={l.id} type="button" className={l.id === lang ? 'on' : ''} onClick={() => pickLang(l.id)}>{l.label}</button>))}
         </div>
       </div>
-      {noVoice && <p className="vc-empty">⚠ No Hindi or English voice was found on this phone, so it may stay silent. Install Hindi voice in the phone's text-to-speech settings.</p>}
+      <SoundButton variant="card" />
+      {snd.on && <VoiceOptions />}
       {feed.length === 0 ? <p className="vc-empty">...</p> : <p className="vc-now">{feed[0].text}</p>}
       {!compact && feed.length > 1 && <ul className="vc-list">{feed.slice(1).map((l, i) => (<li key={`${l.key}-${i}`}>{l.text}</li>))}</ul>}
     </section>
