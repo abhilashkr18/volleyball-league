@@ -6,6 +6,7 @@ import { createBrowserClient } from '@supabase/ssr';
 import { matchState, ballLabel, ballTotal, isLegal, oversText } from '@/lib/cricket';
 import { LANGS } from '@/lib/cricketPhrases';
 import { newLines, resultLine, ballKey } from '@/lib/cricketVoice';
+import { SoundButton, useCricketSound, useSetsSound } from '@/components/SoundBits';
 
 const S = (x) => (x == null ? '' : String(x));
 const when = (d) => (d ? new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
@@ -80,6 +81,10 @@ export default function TvMatch({ match, initialBalls, names, initialSets }) {
     return out.reverse();
   }, [cr, match, balls, lang]);
 
+  const voiceLang = LANGS.find((x) => x.id === lang)?.voice || 'hi-IN';
+  useCricketSound({ enabled: !!cr, active: status !== 'completed', match, balls, st: cr?.st, name: cr?.name, teams: cr?.teams, first: cr?.first, second: cr?.second, lang, voiceLang });
+  useSetsSound({ enabled: !cr, active: status === 'live', match, sets, status, lang, voiceLang });
+
   const fs = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
   const live = status === 'live';
   const done = status === 'completed' || !!cr?.st.result;
@@ -93,6 +98,7 @@ export default function TvMatch({ match, initialBalls, names, initialSets }) {
       </div>
       <span className={'tm-badge' + (live ? ' on' : '')}>{live ? '● LIVE' : done ? 'FULL TIME' : 'UPCOMING'}</span>
       <div className="tm-ctl">
+        <SoundButton variant="head" />
         {cr && LANGS.map((l) => <button key={l.id} type="button" className={lang === l.id ? 'on' : ''} onClick={() => chooseLang(l.id)}>{l.label}</button>)}
         <button type="button" onClick={fs}>⛶</button>
       </div>
