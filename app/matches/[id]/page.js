@@ -6,6 +6,8 @@ import LiveMatch from '@/components/LiveMatch';
 import MatchStats from '@/components/MatchStats';
 import { computeMatchStats } from '@/lib/stats';
 import CricketLive from '@/components/CricketLive';
+import SportLive from '@/components/SportLive';
+import { sportKeyOf, SPORT_ON } from '@/lib/sportEngine';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,6 +48,25 @@ export default async function MatchPage({ params }) {
     .select('team_id,jersey_number,players(id,player_code,full_name,photo_url,is_guest)')
     .in('team_id', [m.team_a.id, m.team_b.id]).order('jersey_number', { ascending: true, nullsFirst: false });
   const squad = (tid) => (regs || []).filter((r) => r.team_id === tid && r.players);
+
+  const skey = sportKeyOf(m.competitions?.sports?.name);
+  if (!m.cr_overs && SPORT_ON.includes(skey)) {
+    const { data: evs } = await sb.from('sport_events').select('*').eq('match_id', m.id).order('seq');
+    const when2 = m.scheduled_at ? new Date(m.scheduled_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : 'Time to be announced';
+    const names = Object.fromEntries((regs || []).filter((r) => r.players).map((r) => [r.players.id, r.players.full_name]));
+    return (
+      <main className="wrap" style={{ maxWidth: 820 }}>
+        <p><Link href={`/competitions/${m.competitions?.id}`}>← {m.competitions?.name}</Link></p>
+        <p className="muted" style={{ margin: 0, textAlign: 'center' }}>{m.round_label ? `${m.round_label} · ` : ''}{when2}{m.venue ? ` · ${m.venue}` : ''}</p>
+        <SportLive sport={skey} matchId={m.id} status={m.status} initialEvents={evs || []} teamA={m.team_a} teamB={m.team_b} names={names} />
+        <div className="duo">
+          {[m.team_a, m.team_b].map((t) => (
+            <section className="box" key={t.id}><div className="hd"><h3>{t.name}</h3><span className="muted">{squad(t.id).length} players</span></div><Squad list={squad(t.id)} /></section>
+          ))}
+        </div>
+      </main>
+    );
+  }
 
   if (m.cr_overs) {
     const { data: balls } = await sb.from('cricket_balls').select('*').eq('match_id', m.id).order('innings').order('seq');
