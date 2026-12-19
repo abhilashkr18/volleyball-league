@@ -7,6 +7,7 @@ import { createBrowserClient } from '@supabase/ssr';
 import { matchState } from '@/lib/cricket';
 import { LANGS } from '@/lib/cricketPhrases';
 import { newLines, resultLine, startLine } from '@/lib/cricketVoice';
+import { SoundButton, useCricketSound, useSetsSound } from '@/components/SoundBits';
 import { KINDS } from '@/lib/khabar';
 import { POSTER } from '@/components/KhabarStyles';
 
@@ -25,10 +26,8 @@ export default function TvScreen({ match, initialBalls, names, initialSets, upco
   const [sets, setSets] = useState(initialSets);
   const [status, setStatus] = useState(match?.status);
   const [lang, setLang] = useState('hi');
-  const [sound, setSound] = useState(false);
   const [slide, setSlide] = useState(0);
   const [clock, setClock] = useState('');
-  const spoken = useRef(0);
 
   useEffect(() => { setBalls(initialBalls); }, [initialBalls]);
   useEffect(() => { setSets(initialSets); }, [initialSets]);
@@ -109,16 +108,10 @@ export default function TvScreen({ match, initialBalls, names, initialSets, upco
     return l;
   }, [cr, match, balls, lang]);
 
-  // optional spoken commentary on this screen
-  useEffect(() => {
-    if (!sound || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    if (spoken.current === 0) { spoken.current = lines.length; return; }
-    const fresh = lines.slice(spoken.current).slice(-2);
-    spoken.current = lines.length;
-    const want = LANGS.find((x) => x.id === lang)?.voice || 'hi-IN';
-    fresh.forEach((t) => { const u = new SpeechSynthesisUtterance(t); u.lang = want; window.speechSynthesis.speak(u); });
-  }, [lines, sound, lang]);
-  const toggleSound = () => { if (sound) window.speechSynthesis?.cancel(); spoken.current = 0; setSound(!sound); };
+  // stadium sound + spoken commentary (switches on by itself after the first tap or click)
+  const voiceLang = LANGS.find((x) => x.id === lang)?.voice || 'hi-IN';
+  useCricketSound({ enabled: !!cr, active: status !== 'completed', match, balls, st: cr?.st, name: cr?.name, teams: cr?.teams, first: cr?.first, second: cr?.second, lang, voiceLang });
+  useSetsSound({ enabled: !!match && !match.cr_overs, active: status === 'live', match, sets, status, lang, voiceLang });
 
   const chooseLang = (id) => { setLang(id); try { window.localStorage.setItem('tvLang', id); } catch {} };
   const sl = lang === 'en' ? 'en' : 'hi';
@@ -150,7 +143,6 @@ export default function TvScreen({ match, initialBalls, names, initialSets, upco
         <div className="tv-ctl">
           <Link href="/" className="tv-back">← Site</Link>
           {LANGS.map((l) => <button key={l.id} type="button" className={lang === l.id ? 'on' : ''} onClick={() => chooseLang(l.id)}>{l.label}</button>)}
-          <button type="button" className={sound ? 'on' : ''} onClick={toggleSound}>{sound ? '🔊' : '🔇'}</button>
           <button type="button" onClick={fs}>⛶</button>
         </div>
         <time className="tv-clock">{clock}</time>
@@ -177,6 +169,7 @@ export default function TvScreen({ match, initialBalls, names, initialSets, upco
         </section>
       </main>
 
+      <SoundButton variant="tv" />
       <footer className="tv-tick"><span>{tickerItems.map((x, i) => <b key={i}><i>●</i>{x}</b>)}</span></footer>
     </div>
   );
