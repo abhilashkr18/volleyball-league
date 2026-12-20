@@ -75,14 +75,18 @@ body:has(.mk){background:radial-gradient(circle at 0 0,rgba(34,255,136,.14),tran
 
 export default async function Market({ searchParams }) {
   const sb = supabaseServer();
-  const [lots, careers, players, squad] = await Promise.all([
+  const [lots, careers, players, squad, ownerRows, isAdminR] = await Promise.all([
     allRows(() => sb.from('gz_auction_lots')
       .select('status,sold_price,resolved_at,players(player_code,full_name,photo_url),sold_team:teams!gz_auction_lots_sold_team_fkey(name,team_code),auctions:gz_auctions(competitions(name))')
       .not('player_id', 'is', null).order('resolved_at', { ascending: true, nullsFirst: false })),
     allRows(() => sb.from('player_career').select('player_code,stats,other,archive,card').order('player_code')),
     allRows(() => sb.from('players').select('player_code,full_name,photo_url').order('player_code')),
     allRows(() => sb.from('kpl_squad').select('season,team,player_code,price_k').not('player_code', 'is', null).not('price_k', 'is', null).order('season')),
+    allRows(() => sb.from('gz_market_owner').select('player_code,boost_pct,pin').order('player_code')),
+    sb.rpc('is_admin'),
   ]);
+  const isAdmin = !!isAdminR?.data;
+  const own = new Map(ownerRows.map((o) => [o.player_code, o]));
   const cm = Object.fromEntries(careers.map((c) => [c.player_code, c]));
   const pm = new Map(players.map((p) => [p.player_code, p]));
   const today = IST();
@@ -109,9 +113,13 @@ export default async function Market({ searchParams }) {
   const H = new Map();
   for (const h of histRows) { if (!H.has(h.player_code)) H.set(h.player_code, []); H.get(h.player_code).push(h); }
 
+  const f0 = (e) => Math.max(500, Math.round((e.xp * k) / 100) * 100);
+  const peak = Math.max(0, ...base.filter((e) => !own.has(e.p.player_code)).map(f0));
   const rows = base.map((e) => {
     const last = e.hist.length ? e.hist[e.hist.length - 1] : null;
-    const fair = Math.max(500, Math.round((e.xp * k) / 100) * 100);
+    const ow = own.get(e.p.player_code);
+    let fair = f0(e);
+    if (ow) fair = Math.round(Math.max(fair * (1 + (Number(ow.boost_pct) || 0) / 100), ow.pin ? peak * 1.1 : 0) / 100) * 100;
     const chg = last ? ((fair - last.price) / last.price) * 100 : 0;
     const hs = (H.get(e.p.player_code) || []).filter((h) => h.day < today);
     const prev = hs.length ? hs[hs.length - 1] : null;
@@ -121,14 +129,15 @@ export default async function Market({ searchParams }) {
     const move = weekChg ?? dayChg ?? chg;
     const moveLabel = weekChg != null ? '7 din' : dayChg != null ? '1 din' : last ? 'vs purana bid' : 'naya';
     const below = sortedXp.filter((v) => v < e.xp).length;
-    const rating = e.xp > 0 ? Math.max(1, Math.min(99, Math.round((below / Math.max(1, sortedXp.length - 1)) * 98) + 1)) : 1;
+    let rating = e.xp > 0 ? Math.max(1, Math.min(99, Math.round((below / Math.max(1, sortedXp.length - 1)) * 98) + 1)) : 1;
+    if (ow) rating = ow.pin ? 99 : Math.max(rating, 90);
     const bat = e.x.runs, bowl = e.x.wk * 25, fld = e.x.catches * 8 + e.x.ro * 10;
     const role = bat + bowl + fld === 0 ? ['🙂 Player', 'any']
       : bat > 0 && bowl > 0 && bowl / bat > 0.4 && bowl / bat < 2.5 ? ['⚡ All-rounder', 'ar']
       : bat >= bowl && bat >= fld ? ['🏏 Batter', 'bat']
       : bowl >= fld ? ['🎯 Bowler', 'bowl'] : ['🧤 Fielder', 'fld'];
-    const up = upcoming.has(e.p.player_code) || (upcoming.size === 0 && !last);
-    return { ...e, last, fair, chg, move, moveLabel, rating, role, up, pts: [...hs.map((h) => h.value), ...(hs.length ? [] : e.hist.map((h) => h.price)), fair] };
+    const up = !ow && (upcoming.has(e.p.player_code) || (upcoming.size === 0 && !last));
+    return { ...e, owner: !!ow, pinned: !!ow?.pin, last, fair, chg, move, moveLabel, rating, role, up, pts: [...hs.map((h) => h.value), ...(hs.length ? [] : e.hist.map((h) => h.price)), fair] };
   });
 
   // write today's snapshot once (first visit of the day)
@@ -137,15 +146,15 @@ export default async function Market({ searchParams }) {
     await sb.rpc('market_snap', { p_secret: secret, p_day: today, p_rows: rows.slice(0, 3000).map((r) => ({ c: r.p.player_code, x: r.xp, v: r.fair })) });
   }
 
-  const tag = (r) => (!r.last ? ['🆕 Naya · bid nahi hua', '#60A5FA'] : r.chg >= 25 ? ['🚀 Sasta heera', '#22FF88'] : r.chg <= -25 ? ['🔻 Overpriced', '#FF4D6D'] : ['⚖️ Fair deal', '#FACC15']);
+  const tag = (r) => (r.owner ? ['👑 Owner · bid nahi hota', '#F5C542'] : !r.last ? ['🆕 Naya · bid nahi hua', '#60A5FA'] : r.chg >= 25 ? ['🚀 Sasta heera', '#22FF88'] : r.chg <= -25 ? ['🔻 Overpriced', '#FF4D6D'] : ['⚖️ Fair deal', '#FACC15']);
   const SORTS = ['gain', 'loss', 'rating', 'pick', 'price', 'up'];
   const sort = SORTS.includes(searchParams?.s) ? searchParams.s : 'gain';
   const role = ['bat', 'bowl', 'ar', 'fld'].includes(searchParams?.r) ? searchParams.r : '';
   const q = String(searchParams?.q || '').trim().toLowerCase().slice(0, 40);
   let view = rows.filter((r) => (!q || r.p.full_name.toLowerCase().includes(q) || r.p.player_code.toLowerCase().includes(q)) && (!role || r.role[1] === role) && (sort !== 'up' || r.up));
   const cmp = {
-    gain: (a, b) => b.move - a.move, loss: (a, b) => a.move - b.move, rating: (a, b) => b.rating - a.rating || b.xp - a.xp,
-    pick: (a, b) => (b.rating >= 40) - (a.rating >= 40) || b.chg - a.chg, price: (a, b) => (b.last?.price ?? b.fair) - (a.last?.price ?? a.fair),
+    gain: (a, b) => b.move - a.move, loss: (a, b) => a.move - b.move, rating: (a, b) => b.rating - a.rating || b.fair - a.fair,
+    pick: (a, b) => (b.rating >= 40) - (a.rating >= 40) || b.chg - a.chg, price: (a, b) => (b.owner ? b.fair : (b.last?.price ?? b.fair)) - (a.owner ? a.fair : (a.last?.price ?? a.fair)),
     up: (a, b) => b.rating - a.rating || b.fair - a.fair,
   }[sort];
   view = view.sort(cmp).slice(0, 80);
@@ -165,6 +174,7 @@ export default async function Market({ searchParams }) {
         <div style={{ fontSize: '2.2rem' }}>📈</div>
         <h1>Player<br />Stock Market</h1>
         <p>Purane KPL bids aur auction vs stats ki asli value. Kaun sasta, kaun mehnga?</p>
+        {isAdmin && <p style={{ marginTop: '.7rem' }}><Link className="btn" href="/admin/market">⚙️ Owners manage karo</Link></p>}
       </section>
 
       {rows.length === 0 ? (
