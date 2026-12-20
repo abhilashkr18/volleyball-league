@@ -87,6 +87,7 @@ export default async function Awards() {
         <div className="aw-script">Stars of Ground Zero</div>
         <h1>Player Awards</h1>
         <p className="muted" style={{ margin: 0 }}>Player of the Week and Player of the Month</p>
+        <p style={{ marginTop: '.8rem' }}><Link className="btn" href="/awards/night">🎬 GZ Awards Night</Link></p>
         {isAdmin && <p style={{ marginTop: '.8rem' }}><Link className="btn" href="/admin/awards">Manage awards</Link></p>}
       </section>
       <div className="aw-top">
