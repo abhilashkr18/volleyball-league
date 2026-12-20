@@ -12,6 +12,7 @@ import NavGlow from '@/components/NavGlow';
 import FooterNeon from '@/components/FooterNeon';
 import AdminLink from '@/components/AdminLink';
 import PushBell from '@/components/PushBell';
+import VolNav from '@/components/VolNav';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
             <Link href="/" aria-label="Ground Zero Muri home"><img className="logo-img" src="/logo.jpg" alt="Ground Zero Muri" /></Link>
             <nav className="menu" aria-label="Main">
               <Link href="/">Home</Link>
+              <VolNav />
               <Link href="/auction">Auction <AuctionNavBadge /></Link>
               <Link href="/kpl">KPL</Link>
               <Link href="/tournaments">Tournaments</Link>
@@ -68,7 +70,7 @@ export default function RootLayout({ children }) {
               </div>
               <div>
                 <h4>Quick Links</h4>
-                                <Link href="/">Home</Link><Link href="/about">About</Link><Link href="/sports">Sports</Link><Link href="/gallery">Gallery</Link>
+                                <Link href="/">Home</Link><Link href="/about">About</Link><Link href="/sports">Sports</Link><Link href="/gallery">Gallery</Link><Link href="/volunteer/register">Volunteer</Link>
               </div>
               <div>
                 <h4>More Links</h4>
