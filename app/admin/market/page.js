@@ -18,8 +18,12 @@ async function save(fd) {
   const sb = await guard();
   const code = String(fd.get('code') || '');
   if (!code) back('error=1');
-  const boost = Math.max(0, Math.min(500, parseInt(String(fd.get('boost') || '50'), 10) || 0));
-  await sb.from('gz_market_owner').upsert({ player_code: code, boost_pct: boost, pin: fd.get('pin') === 'on' }, { onConflict: 'player_code' });
+  const num = (k) => { const v = parseInt(String(fd.get(k) || ''), 10); return Number.isFinite(v) && v > 0 ? v : null; };
+  const boost = Math.max(0, Math.min(500, parseInt(String(fd.get('boost') || '0'), 10) || 0));
+  await sb.from('gz_market_owner').upsert({
+    player_code: code, boost_pct: boost, pin: fd.get('pin') === 'on', is_owner: fd.get('owner') === 'on',
+    min_value: num('min'), max_value: num('max'),
+  }, { onConflict: 'player_code' });
   back('saved=1');
 }
 async function remove(fd) {
@@ -39,13 +43,13 @@ export default async function AdminMarket({ searchParams }) {
   return (
     <main className="wrap" style={{ maxWidth: 720 }}>
       <Link href="/admin" className="muted">← Admin</Link>
-      <h1>Stock Market: Owners</h1>
-      <p className="muted">Owners ka auction me bid nahi hota, isliye unki market value extra badhti hai. "Peak" wala player hamesha market me sabse upar rehta hai (OVR 99).</p>
+      <h1>Stock Market: Owners aur price band</h1>
+      <p className="muted">Value pehle player ke stats se banti hai. Yahan se tum (1) owner tag laga sakte ho, (2) value ki min/max band tay kar sakte ho (jaise 13000 se 15000), (3) extra % de sakte ho, aur (4) kisi ko "Peak" par pin kar sakte ho, jo hamesha market me sabse upar rehta hai (OVR 99).</p>
       <p><Link href="/market">Market dekho →</Link></p>
       {searchParams?.saved && <p className="panel" style={{ borderColor: '#22C55E' }}>Saved.</p>}
       {searchParams?.error && <p className="err">Player chuno.</p>}
       <form action={save} className="panel">
-        <h2>Owner jodo ya badlo</h2>
+        <h2>Player jodo ya badlo</h2>
         <div className="grid">
           <label>Player
             <select name="code" required defaultValue="">
@@ -53,17 +57,20 @@ export default async function AdminMarket({ searchParams }) {
               {(players || []).map((p) => <option key={p.player_code} value={p.player_code}>{p.full_name}</option>)}
             </select>
           </label>
-          <label>Extra value % (50 = 1.5 guna)<input name="boost" type="number" min="0" max="500" defaultValue="50" /></label>
+          <label>Extra value % (0 = sirf stats)<input name="boost" type="number" min="0" max="500" defaultValue="0" /></label>
+          <label>Kam se kam value ₹ (khali = koi nahi)<input name="min" type="number" min="0" /></label>
+          <label>Zyada se zyada value ₹ (khali = koi nahi)<input name="max" type="number" min="0" /></label>
         </div>
+        <label style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}><input type="checkbox" name="owner" defaultChecked /> Owner hai (auction me bid nahi hota)</label>
         <label style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}><input type="checkbox" name="pin" /> Peak par rakho (hamesha sabse upar)</label>
         <button className="btn" type="submit">Save</button>
       </form>
-      <h2>Owners ({(owners || []).length})</h2>
+      <h2>Abhi ki list ({(owners || []).length})</h2>
       {(owners || []).length === 0 && <p className="muted">Abhi koi owner nahi.</p>}
       {(owners || []).map((o) => (
         <form key={o.player_code} action={remove} className="panel" style={{ display: 'flex', gap: '.8rem', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <input type="hidden" name="code" value={o.player_code} />
-          <span><b>{o.pin ? '👑 ' : ''}{name.get(o.player_code) || o.player_code}</b><br /><span className="muted">+{o.boost_pct}%{o.pin ? ' · peak par pinned' : ''}</span></span>
+          <span><b>{o.pin ? '👑 ' : o.is_owner ? '🏷️ ' : ''}{name.get(o.player_code) || o.player_code}</b><br /><span className="muted">{o.is_owner ? 'Owner' : 'Player'} · +{o.boost_pct}%{o.min_value ? ` · min ₹${o.min_value}` : ''}{o.max_value ? ` · max ₹${o.max_value}` : ''}{o.pin ? ' · peak par pinned' : ''}</span></span>
           <button className="btn btn-line" type="submit">Hatao</button>
         </form>
       ))}
