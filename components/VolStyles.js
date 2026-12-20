@@ -40,7 +40,7 @@ body:has(.vl){background:radial-gradient(circle at 0 0,rgba(56,189,248,.18),tran
 .vl-btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
 .vl-kinds{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.3rem 0 .9rem}
 .vl-kind{position:relative;display:block;cursor:pointer;border-radius:18px;padding:.9rem .6rem;text-align:center;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);transition:.15s}
-.vl-kind input{position:absolute;opacity:0;pointer-events:none}
+.vl-kind input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .vl-kind b{display:block;font-size:2.2rem;line-height:1;font-style:italic}
 .vl-kind span{display:block;font-size:.78rem;color:var(--soft);margin-top:.35rem;font-weight:700}
 .vl-kind em{display:block;margin-top:.4rem;font-style:normal;font-size:.7rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#fde047}
