@@ -75,15 +75,17 @@ body:has(.mk){background:radial-gradient(circle at 0 0,rgba(34,255,136,.14),tran
 
 export default async function Market({ searchParams }) {
   const sb = supabaseServer();
-  const [lots, careers, players, squad, ownerRows, isAdminR] = await Promise.all([
+  const [lots, careers, players, squad, ownerRows, isAdminR, oldBids, oldAwards] = await Promise.all([
     allRows(() => sb.from('gz_auction_lots')
       .select('status,sold_price,resolved_at,players(player_code,full_name,photo_url),sold_team:teams!gz_auction_lots_sold_team_fkey(name,team_code),auctions:gz_auctions(competitions(name))')
       .not('player_id', 'is', null).order('resolved_at', { ascending: true, nullsFirst: false })),
     allRows(() => sb.from('player_career').select('player_code,stats,other,archive,card').order('player_code')),
     allRows(() => sb.from('players').select('player_code,full_name,photo_url').order('player_code')),
     allRows(() => sb.from('kpl_squad').select('season,team,player_code,price_k').not('player_code', 'is', null).not('price_k', 'is', null).order('season')),
-    allRows(() => sb.from('gz_market_owner').select('player_code,boost_pct,pin').order('player_code')),
+    allRows(() => sb.from('gz_market_owner').select('player_code,boost_pct,pin,is_owner,min_value,max_value').order('player_code')),
     sb.rpc('is_admin'),
+    allRows(() => sb.from('gz_old_bids').select('season,team,player_code,price_k').not('player_code', 'is', null).not('price_k', 'is', null).order('season')),
+    allRows(() => sb.from('gz_old_awards').select('player_code').not('player_code', 'is', null)),
   ]);
   const isAdmin = !!isAdminR?.data;
   const own = new Map(ownerRows.map((o) => [o.player_code, o]));
@@ -94,7 +96,9 @@ export default async function Market({ searchParams }) {
   // price anchors: old KPL bids first, then new auctions (oldest to newest)
   const anchors = new Map(); // code -> [{price, comp, team}]
   const addA = (code, a) => { if (!anchors.has(code)) anchors.set(code, []); anchors.get(code).push(a); };
-  for (const x of squad) if (Number(x.price_k) > 0) addA(x.player_code, { price: Number(x.price_k) * 1000, comp: `KPL ${x.season}`, team: x.team });
+  for (const x of [...oldBids, ...squad]) if (Number(x.price_k) > 0) addA(x.player_code, { price: Number(x.price_k) * 1000, comp: `KPL ${x.season}`, team: x.team });
+  const honours = {};
+  for (const a of oldAwards) honours[a.player_code] = (honours[a.player_code] || 0) + 1;
   const upcoming = new Set();
   for (const l of lots) {
     const p = l.players; if (!p) continue;
@@ -103,7 +107,7 @@ export default async function Market({ searchParams }) {
     else if (l.status !== 'sold') upcoming.add(p.player_code);
   }
 
-  const base = [...pm.values()].map((p) => { const r = xpOf(cm[p.player_code]); return { p, xp: r.xp, x: r.x, hist: anchors.get(p.player_code) || [] }; })
+  const base = [...pm.values()].map((p) => { const r = xpOf(cm[p.player_code]); const hn = honours[p.player_code] || 0; return { p, xp: r.xp > 0 || hn ? r.xp + hn * 200 : 0, hn, x: r.x, hist: anchors.get(p.player_code) || [] }; })
     .filter((e) => e.xp > 0 || e.hist.length || upcoming.has(e.p.player_code));
   const ratios = base.filter((e) => e.hist.length && e.xp > 0).map((e) => e.hist[e.hist.length - 1].price / e.xp);
   const k = ratios.length ? median(ratios) : 1;
@@ -113,13 +117,22 @@ export default async function Market({ searchParams }) {
   const H = new Map();
   for (const h of histRows) { if (!H.has(h.player_code)) H.set(h.player_code, []); H.get(h.player_code).push(h); }
 
-  const f0 = (e) => Math.max(500, Math.round((e.xp * k) / 100) * 100);
-  const peak = Math.max(0, ...base.filter((e) => !own.has(e.p.player_code)).map(f0));
+  const r100 = (n) => Math.round(n / 100) * 100;
+  const fairOf = (e) => {
+    let f = Math.max(500, r100(e.xp * k));
+    const ow = own.get(e.p.player_code);
+    if (ow) {
+      f *= 1 + (Number(ow.boost_pct) || 0) / 100;
+      if (ow.min_value) f = Math.max(f, Number(ow.min_value));
+      if (ow.max_value) f = Math.min(f, Number(ow.max_value));
+    }
+    return Math.max(500, r100(f));
+  };
+  const peak = Math.max(0, ...base.filter((e) => !own.get(e.p.player_code)?.pin).map(fairOf));
   const rows = base.map((e) => {
     const last = e.hist.length ? e.hist[e.hist.length - 1] : null;
     const ow = own.get(e.p.player_code);
-    let fair = f0(e);
-    if (ow) fair = Math.round(Math.max(fair * (1 + (Number(ow.boost_pct) || 0) / 100), ow.pin ? peak * 1.1 : 0) / 100) * 100;
+    const fair = ow?.pin ? Math.max(fairOf(e), r100(peak * 1.1)) : fairOf(e);
     const chg = last ? ((fair - last.price) / last.price) * 100 : 0;
     const hs = (H.get(e.p.player_code) || []).filter((h) => h.day < today);
     const prev = hs.length ? hs[hs.length - 1] : null;
@@ -130,14 +143,14 @@ export default async function Market({ searchParams }) {
     const moveLabel = weekChg != null ? '7 din' : dayChg != null ? '1 din' : last ? 'vs purana bid' : 'naya';
     const below = sortedXp.filter((v) => v < e.xp).length;
     let rating = e.xp > 0 ? Math.max(1, Math.min(99, Math.round((below / Math.max(1, sortedXp.length - 1)) * 98) + 1)) : 1;
-    if (ow) rating = ow.pin ? 99 : Math.max(rating, 90);
+    if (ow?.pin) rating = 99;
     const bat = e.x.runs, bowl = e.x.wk * 25, fld = e.x.catches * 8 + e.x.ro * 10;
     const role = bat + bowl + fld === 0 ? ['🙂 Player', 'any']
       : bat > 0 && bowl > 0 && bowl / bat > 0.4 && bowl / bat < 2.5 ? ['⚡ All-rounder', 'ar']
       : bat >= bowl && bat >= fld ? ['🏏 Batter', 'bat']
       : bowl >= fld ? ['🎯 Bowler', 'bowl'] : ['🧤 Fielder', 'fld'];
-    const up = !ow && (upcoming.has(e.p.player_code) || (upcoming.size === 0 && !last));
-    return { ...e, owner: !!ow, pinned: !!ow?.pin, last, fair, chg, move, moveLabel, rating, role, up, pts: [...hs.map((h) => h.value), ...(hs.length ? [] : e.hist.map((h) => h.price)), fair] };
+    const up = !ow?.is_owner && (upcoming.has(e.p.player_code) || (upcoming.size === 0 && !last));
+    return { ...e, owner: !!ow?.is_owner, pinned: !!ow?.pin, last, fair, chg, move, moveLabel, rating, role, up, pts: [...hs.map((h) => h.value), ...(hs.length ? [] : e.hist.map((h) => h.price)), fair] };
   });
 
   // write today's snapshot once (first visit of the day)
@@ -219,7 +232,7 @@ export default async function Market({ searchParams }) {
                   <span className="mk-tag">{label}</span>{form && <span className="mk-tag alt">{form}</span>}
                   <div className="mk-chips">
                     <i>🏏 {r.x.M} match</i><i>🏃 {r.x.runs} run</i><i>🎯 {r.x.wk} wkt</i>
-                    {(r.x.catches + r.x.ro) > 0 && <i>🧤 {r.x.catches + r.x.ro}</i>}{r.x.potm > 0 && <i>🏆 {r.x.potm} MOTM</i>}
+                    {(r.x.catches + r.x.ro) > 0 && <i>🧤 {r.x.catches + r.x.ro}</i>}{r.x.potm > 0 && <i>🏆 {r.x.potm} MOTM</i>}{r.hn > 0 && <i>🧢 {r.hn} KPL award</i>}
                   </div>
                   <div><Spark pts={r.pts} up={r.move >= 0} /></div>
                 </span>
