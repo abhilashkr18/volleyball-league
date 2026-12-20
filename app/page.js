@@ -15,7 +15,15 @@ const LANG_CSS = `
 @keyframes hmLangGlow{0%,100%{box-shadow:0 0 12px rgba(168,85,247,.5)}50%{box-shadow:0 0 30px rgba(236,72,153,.95)}}
 .hm-hi p,.hm-hi h2,.hm-hi h3,.hm-hi small,.hm-hi .hm-btn,.hm-hi .k,.hm-hi .tg,.hm-hi .hm-kick,.hm-hi .hm-stat span,.hm-hi .lab,.hm-hi .nm,.hm-hi .hm-mq span,.hm-hi li,.hm-hi .hm-years span,.hm-hi .eb,.hm-hi .ch,.hm-hi .tx b,.hm-hi .hm-live{font-family:var(--font-deva),var(--font-body),system-ui,sans-serif;letter-spacing:0;text-transform:none}
 .hm-hi h2{font-weight:800;line-height:1.25}
-@media (prefers-reduced-motion:reduce){.hm-lang{animation:none}}
+.hm-mkt{display:block;position:relative;overflow:hidden;margin:1.4rem 0;padding:1.4rem 1.2rem;border-radius:26px;text-decoration:none;color:#DFFBEA;border:2.5px solid #22FF88;border-bottom-width:7px;background:radial-gradient(circle at 85% 0,rgba(34,255,136,.35),transparent 55%),radial-gradient(circle at 0 100%,rgba(255,77,109,.28),transparent 50%),linear-gradient(160deg,#07170F,#030906);animation:hmMkt 2.4s ease-in-out infinite;transition:transform .2s}
+.hm-mkt:hover{transform:translateY(-5px) scale(1.01)}
+.hm-mkt .t{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:space-between}
+.hm-mkt h3{margin:0;font-style:italic;text-transform:uppercase;font-size:clamp(1.5rem,6vw,2.3rem);line-height:1;color:#86FFC0;text-shadow:2px 2px 0 #047857,4px 4px 0 #064E3B}
+.hm-mkt p{margin:.4rem 0 0;color:#8DB8A0;max-width:36rem}
+.hm-mkt .go{padding:.7rem 1.4rem;border-radius:14px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#031008;background:#22FF88;border-bottom:5px solid #047857;box-shadow:0 0 24px rgba(34,255,136,.6)}
+.hm-mkt .up{color:#22FF88;font-weight:900}.hm-mkt .dn{color:#FF4D6D;font-weight:900}
+@keyframes hmMkt{0%,100%{box-shadow:0 0 14px rgba(34,255,136,.3)}50%{box-shadow:0 0 38px rgba(34,255,136,.75)}}
+@media (prefers-reduced-motion:reduce){.hm-lang,.hm-mkt{animation:none}}
 `;
 
 const SPORT = {
@@ -109,6 +117,7 @@ export default async function Home({ searchParams }) {
           <div className="hm-cta">
             <Link className="hm-btn p" href="/sports">{t('Explore sports', 'खेल देखें')}</Link>
             <Link className="hm-btn g" href="/kpl">🏆 KPL</Link>
+            <Link className="hm-btn g" href="/market">📈 {t('Stock Market', 'स्टॉक मार्केट')}</Link>
             <Link className="hm-btn g" href={aboutHref}>{t('Our story', 'हमारी कहानी')}</Link>
             <Link className="hm-btn g" href="/videos">{t('Watch highlights', 'हाइलाइट्स देखें')}</Link>
           </div>
@@ -236,6 +245,18 @@ export default async function Home({ searchParams }) {
             <p style={{ textAlign: 'center' }}><Link className="hm-btn g" href="/players">{t('See all players', 'सभी खिलाड़ी देखें')}</Link></p>
           </Reveal>
         )}
+
+        <Reveal>
+          <Link href="/market" className="hm-mkt">
+            <div className="t">
+              <div>
+                <h3>📈 {t('Player Stock Market', 'प्लेयर स्टॉक मार्केट')}</h3>
+                <p>{t('Whose value is rising, who is overpriced? Check every player’s rating and form before you pick your fantasy team.', 'किसकी वैल्यू बढ़ रही है, कौन महँगा है? फैंटेसी टीम चुनने से पहले हर खिलाड़ी की रेटिंग और फॉर्म देखें।')} <span className="up">▲ {t('Gainers', 'चढ़ने वाले')}</span> · <span className="dn">▼ {t('Losers', 'गिरने वाले')}</span></p>
+              </div>
+              <span className="go">{t('Open market →', 'मार्केट खोलें →')}</span>
+            </div>
+          </Link>
+        </Reveal>
 
         {cats.data && cats.data.length > 0 && (
           <Reveal>
