@@ -16,6 +16,8 @@ async function allRows(make) {
   }
   return out;
 }
+const IST = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const addDays = (d, n) => new Date(new Date(d + 'T00:00:00Z').getTime() + n * 864e5).toISOString().slice(0, 10);
 const rs = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; };
 
@@ -53,6 +55,12 @@ body:has(.mk){background:radial-gradient(circle at 0 0,rgba(34,255,136,.14),tran
 .mk-row{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;padding:.75rem .9rem;margin:.55rem 0;border-radius:18px;color:inherit;text-decoration:none;border:1.5px solid rgba(34,255,136,.28);border-left:6px solid var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 11%,#06130C),#040B07 75%);transition:transform .2s}
 .mk-row:hover{transform:translateX(6px)}
 .mk-row img,.mk-row .ph{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--c);background:#0A1E14;border:2.5px solid var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.mk-tabs.sm a{padding:.35rem .8rem;font-size:.72rem}
+.mk-tag.alt{margin-left:.3rem;background:#FACC15}
+.mk-chips{display:flex;flex-wrap:wrap;gap:.25rem;margin:.35rem 0 .1rem}
+.mk-chips i{font-style:normal;font-size:.68rem;font-weight:700;padding:.1rem .45rem;border-radius:8px;background:rgba(34,255,136,.1);color:#BFEFD3;border:1px solid rgba(34,255,136,.25)}
+.mk-v .ovr{display:inline-flex;flex-direction:column;align-items:center;line-height:1;margin-bottom:.25rem;padding:.2rem .55rem;border-radius:10px;background:var(--m);color:#031008}
+.mk-v .ovr b{font-size:1.2rem}.mk-v .ovr small{color:#031008;font-weight:900;font-size:.55rem;letter-spacing:.1em}
 .mk-n b{display:block;font-size:1.02rem}
 .mk-n small{color:var(--soft)}
 .mk-tag{display:inline-block;margin-top:.2rem;padding:.12rem .6rem;border-radius:999px;font-size:.68rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#031008;background:var(--c)}
@@ -74,6 +82,7 @@ export default async function Market({ searchParams }) {
     allRows(() => sb.from('player_career').select('player_code,stats,other,archive,card').order('player_code')),
   ]);
   const cm = Object.fromEntries(careers.map((c) => [c.player_code, c]));
+  const today = IST();
 
   const by = new Map();
   for (const l of lots) {
@@ -81,26 +90,59 @@ export default async function Market({ searchParams }) {
     if (!by.has(p.player_code)) by.set(p.player_code, { p, hist: [] });
     by.get(p.player_code).hist.push({ price: Number(l.sold_price), comp: l.auctions?.competitions?.name || '', team: l.sold_team?.team_code || l.sold_team?.name || '' });
   }
-  const list = [...by.values()].map((e) => ({ ...e, xp: xpOf(cm[e.p.player_code]).xp }));
+  const list = [...by.values()].map((e) => { const r = xpOf(cm[e.p.player_code]); return { ...e, xp: r.xp, x: r.x }; });
   const k = median(list.filter((e) => e.xp > 0).map((e) => e.hist[e.hist.length - 1].price / e.xp));
+  const sortedXp = list.map((e) => e.xp).sort((a, b) => a - b);
+
+  // daily value history (snapshot is written once a day, server side)
+  const histRows = await allRows(() => sb.from('gz_market_hist').select('player_code,day,value').gte('day', addDays(today, -9)).order('day'));
+  const H = new Map();
+  for (const h of histRows) { if (!H.has(h.player_code)) H.set(h.player_code, []); H.get(h.player_code).push(h); }
+
   const rows = list.map((e) => {
     const last = e.hist[e.hist.length - 1];
     const fair = k > 0 && e.xp > 0 ? Math.max(1, Math.round(e.xp * k)) : last.price;
     const chg = ((fair - last.price) / last.price) * 100;
-    return { ...e, last, fair, chg, pts: [...e.hist.map((h) => h.price), fair] };
+    const hs = (H.get(e.p.player_code) || []).filter((h) => h.day < today);
+    const prev = hs.length ? hs[hs.length - 1] : null;
+    const wk = hs.find((h) => h.day >= addDays(today, -7)) || null;
+    const pc = (o) => (o && o.value > 0 ? ((fair - o.value) / o.value) * 100 : null);
+    const dayChg = pc(prev), weekChg = pc(wk && wk !== prev ? wk : null);
+    const move = weekChg ?? dayChg ?? chg;
+    const moveLabel = weekChg != null ? '7 din' : dayChg != null ? '1 din' : 'vs auction';
+    const below = sortedXp.filter((v) => v < e.xp).length;
+    const rating = e.xp > 0 ? Math.max(1, Math.min(99, Math.round((below / Math.max(1, sortedXp.length - 1)) * 98) + 1)) : 1;
+    const bat = e.x.runs, bowl = e.x.wk * 25, fld = e.x.catches * 8 + e.x.ro * 10;
+    const role = bat + bowl + fld === 0 ? ['🙂 Player', 'any']
+      : bat > 0 && bowl > 0 && bowl / bat > 0.4 && bowl / bat < 2.5 ? ['⚡ All-rounder', 'ar']
+      : bat >= bowl && bat >= fld ? ['🏏 Batter', 'bat']
+      : bowl >= fld ? ['🎯 Bowler', 'bowl'] : ['🧤 Fielder', 'fld'];
+    return { ...e, last, fair, chg, move, moveLabel, rating, role, pts: [...hs.map((h) => h.value), ...(hs.length ? [] : e.hist.map((h) => h.price)), fair] };
   });
 
-  const tag = (c) => (c >= 25 ? ['🚀 Sasta heera', '#22FF88'] : c <= -25 ? ['🔻 Overpriced', '#FF4D6D'] : ['⚖️ Fair deal', '#FACC15']);
-  const sort = ['gain', 'loss', 'price', 'value'].includes(searchParams?.s) ? searchParams.s : 'gain';
-  const q = String(searchParams?.q || '').trim().toLowerCase().slice(0, 40);
-  let view = rows.filter((r) => !q || r.p.full_name.toLowerCase().includes(q) || r.p.player_code.toLowerCase().includes(q));
-  const cmp = { gain: (a, b) => b.chg - a.chg, loss: (a, b) => a.chg - b.chg, price: (a, b) => b.last.price - a.last.price, value: (a, b) => b.fair - a.fair }[sort];
-  view = view.sort(cmp).slice(0, 60);
+  // write today's snapshot once (first visit of the day)
+  const secret = process.env.CRON_SECRET;
+  if (secret && rows.length && !histRows.some((h) => h.day === today)) {
+    await sb.rpc('market_snap', { p_secret: secret, p_day: today, p_rows: rows.map((r) => ({ c: r.p.player_code, x: r.xp, v: r.fair })) });
+  }
 
-  const movers = [...rows].sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg)).slice(0, 12);
+  const tag = (c) => (c >= 25 ? ['🚀 Sasta heera', '#22FF88'] : c <= -25 ? ['🔻 Overpriced', '#FF4D6D'] : ['⚖️ Fair deal', '#FACC15']);
+  const sort = ['gain', 'loss', 'rating', 'pick', 'price'].includes(searchParams?.s) ? searchParams.s : 'gain';
+  const role = ['bat', 'bowl', 'ar', 'fld'].includes(searchParams?.r) ? searchParams.r : '';
+  const q = String(searchParams?.q || '').trim().toLowerCase().slice(0, 40);
+  let view = rows.filter((r) => (!q || r.p.full_name.toLowerCase().includes(q) || r.p.player_code.toLowerCase().includes(q)) && (!role || r.role[1] === role));
+  const cmp = {
+    gain: (a, b) => b.move - a.move, loss: (a, b) => a.move - b.move, rating: (a, b) => b.rating - a.rating || b.xp - a.xp,
+    pick: (a, b) => (b.rating >= 40) - (a.rating >= 40) || b.chg - a.chg, price: (a, b) => b.last.price - a.last.price,
+  }[sort];
+  view = view.sort(cmp).slice(0, 60);
+  const href = (o) => { const p = new URLSearchParams({ s: sort, ...(role ? { r: role } : {}), ...(q ? { q } : {}), ...o }); if (!p.get('r')) p.delete('r'); return `/market?${p}`; };
+
+  const movers = [...rows].sort((a, b) => Math.abs(b.move) - Math.abs(a.move)).slice(0, 12);
   const top = [...rows].sort((a, b) => b.last.price - a.last.price)[0];
   const total = rows.reduce((s, r) => s + r.last.price, 0);
-  const TABS = [['gain', '🚀 Top Gainers'], ['loss', '🔻 Top Losers'], ['price', '💰 Sabse Mehnge'], ['value', '📈 Highest Value']];
+  const TABS = [['gain', '🚀 Gainers'], ['loss', '🔻 Losers'], ['rating', '⭐ Top Rating'], ['pick', '💎 Fantasy Picks'], ['price', '💰 Mehnge']];
+  const ROLES = [['', 'Sab'], ['bat', '🏏 Batter'], ['bowl', '🎯 Bowler'], ['ar', '⚡ All-rounder'], ['fld', '🧤 Fielder']];
 
   return (
     <main className="wrap mk" style={{ maxWidth: 860 }}>
@@ -117,7 +159,7 @@ export default async function Market({ searchParams }) {
         <>
           <div className="mk-tape"><div>
             {[...movers, ...movers].map((r, i) => (
-              <span key={i} className={r.chg >= 0 ? 'u' : 'd'}>{r.p.full_name.split(' ')[0].toUpperCase()} {r.chg >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.chg))}%</span>
+              <span key={i} className={r.move >= 0 ? 'u' : 'd'}>{r.p.full_name.split(' ')[0].toUpperCase()} {r.move >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.move))}%</span>
             ))}
           </div></div>
           <div className="mk-stats">
@@ -127,10 +169,14 @@ export default async function Market({ searchParams }) {
           </div>
 
           <div className="mk-tabs">
-            {TABS.map(([s, l]) => <Link key={s} href={`/market?s=${s}${q ? `&q=${encodeURIComponent(q)}` : ''}`} className={sort === s ? 'on' : ''}>{l}</Link>)}
+            {TABS.map(([s, l]) => <Link key={s} href={href({ s })} className={sort === s ? 'on' : ''}>{l}</Link>)}
+          </div>
+          <div className="mk-tabs sm">
+            {ROLES.map(([r, l]) => <Link key={r} href={href({ r })} className={role === r ? 'on' : ''}>{l}</Link>)}
           </div>
           <form className="mk-q" action="/market">
             <input type="hidden" name="s" value={sort} />
+            {role && <input type="hidden" name="r" value={role} />}
             <input name="q" defaultValue={q} placeholder="Player ka naam khojo…" />
             <button className="btn" type="submit">Khojo</button>
           </form>
@@ -138,25 +184,32 @@ export default async function Market({ searchParams }) {
           {view.length === 0 && <p className="muted">Koi player nahi mila.</p>}
           {view.map((r) => {
             const [label, c] = tag(r.chg);
+            const mc = r.move >= 0 ? '#22FF88' : '#FF4D6D';
+            const form = r.moveLabel === 'vs auction' ? '' : r.move >= 10 ? '🔥 Hot form' : r.move <= -10 ? '🥶 Cold form' : '';
             return (
-              <Link key={r.p.player_code} href={`/players/${r.p.player_code}`} className="mk-row" style={{ '--c': c }}>
+              <Link key={r.p.player_code} href={`/players/${r.p.player_code}`} className="mk-row" style={{ '--c': c, '--m': mc }}>
                 {r.p.photo_url ? <Avatar src={r.p.photo_url} alt="" /> : <span className="ph">{r.p.full_name[0]}</span>}
                 <span className="mk-n">
                   <b>{r.p.full_name}</b>
-                  <small>{r.last.team}{r.last.comp ? ` · ${r.last.comp}` : ''}</small><br />
-                  <span className="mk-tag">{label}</span>
-                  <div><Spark pts={r.pts} up={r.chg >= 0} /></div>
+                  <small>{r.role[0]} · {r.last.team}{r.last.comp ? ` · ${r.last.comp}` : ''}</small><br />
+                  <span className="mk-tag">{label}</span>{form && <span className="mk-tag alt">{form}</span>}
+                  <div className="mk-chips">
+                    <i>🏏 {r.x.M} match</i><i>🏃 {r.x.runs} run</i><i>🎯 {r.x.wk} wkt</i>
+                    {(r.x.catches + r.x.ro) > 0 && <i>🧤 {r.x.catches + r.x.ro}</i>}{r.x.potm > 0 && <i>🏆 {r.x.potm} MOTM</i>}
+                  </div>
+                  <div><Spark pts={r.pts} up={r.move >= 0} /></div>
                 </span>
                 <span className="mk-v">
+                  <div className="ovr"><b>{r.rating}</b><small>OVR</small></div>
                   <div className="p">{rs(r.fair)}</div>
-                  <div className="ch">{r.chg >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.chg))}%</div>
-                  <small>Auction: {rs(r.last.price)}</small>
+                  <div className="ch" style={{ color: mc }}>{r.move >= 0 ? '▲' : '▼'} {Math.abs(Math.round(r.move))}%</div>
+                  <small>{r.moveLabel} · Auction {rs(r.last.price)}</small>
                 </span>
               </Link>
             );
           })}
           <p className="mk-note">
-            Kaise banta hai: har player ki "value" uske career XP (matches, runs, wickets, catches, MOTM…) se nikalti hai, aur auction ke daam ke scale par set hoti hai (sab players ke price/XP ka median). Value auction ke daam se upar ho to player sasta tha, neeche ho to mehnga. Ye fun feature hai, koi asli paisa nahi.
+            Kaise banta hai: har player ki "value" uske career XP (matches, runs, wickets, catches, MOTM…) se nikalti hai, aur auction ke daam ke scale par set hoti hai (sab players ke price/XP ka median). Value auction ke daam se upar ho to player sasta tha, neeche ho to mehnga. ▲▼ % pichle 7 din (ya 1 din) ki value se hai, har naye match ke stats ke saath badalta hai. OVR 1-99 rating sab players me XP ki rank hai. Fantasy Picks = achhi rating wale aur apne daam se sasta players. Ye fun feature hai, koi asli paisa nahi.
           </p>
         </>
       )}
