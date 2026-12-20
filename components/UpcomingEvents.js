@@ -1,6 +1,5 @@
 'use client';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { SPORTS, LEVELS, sportIcon, sportName, levelInfo, countdown, monthShort, dayOf } from '@/lib/eventsCal';
 
 const CSS = `
@@ -85,7 +84,7 @@ export default function UpcomingEvents({ events }) {
         </div>
       ))}
 
-      <Link className="ev-add" href="/today/suggest">➕ Koi event pata hai? Bhejo</Link>
+      <a className="ev-add" href="/today/suggest">➕ Koi event pata hai? Bhejo</a>
     </section>
   );
 }
