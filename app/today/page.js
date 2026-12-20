@@ -1,4 +1,7 @@
 import { Birthdays, OnThisDay, TODAY_CSS } from '@/components/TodayCards';
+import { supabaseServer } from '@/lib/supabase/server';
+import { upcoming, todayIST } from '@/lib/eventsCal';
+import UpcomingEvents from '@/components/UpcomingEvents';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Today | Ground Zero Muri' };
@@ -11,6 +14,8 @@ const CSS = `
 
 export default async function Today() {
   const date = new Date(Date.now() + 5.5 * 3600 * 1000).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const { data: evs } = await supabaseServer().from('events_calendar').select('id,title,sport,level,start_date,end_date,yearly,venue,district,link,note').eq('status', 'approved').order('start_date').limit(500);
+  const events = upcoming(evs || [], todayIST());
   return (
     <main className="wrap" style={{ maxWidth: 820 }}>
       <style dangerouslySetInnerHTML={{ __html: TODAY_CSS + CSS }} />
@@ -19,6 +24,7 @@ export default async function Today() {
         <h1>Today</h1>
         <p className="muted" style={{ margin: 0 }}>{date}</p>
       </section>
+      <UpcomingEvents events={events} />
       <Birthdays />
       <OnThisDay />
     </main>
