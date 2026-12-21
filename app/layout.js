@@ -74,7 +74,7 @@ export default function RootLayout({ children }) {
               </div>
               <div>
                 <h4>More Links</h4>
-                                <Link href="/videos">Videos</Link><Link href="/events">Events</Link><Link href="/players">Players</Link><AdminLink />
+                                <Link href="/videos">Videos</Link><Link href="/events">Events</Link><Link href="/players">Players</Link><Link href="/ground">Ground Diary</Link><AdminLink />
               </div>
               <div>
                 <h4>Follow Us</h4>
