@@ -43,6 +43,7 @@ export default function RootLayout({ children }) {
               <Link href="/sports">Sports</Link>
               <Link href="/competitions">Competitions</Link>
               <Link href="/events">Events</Link>
+              <Link href="/ground">🏟 Ground</Link>
               <Link href="/players">Players</Link>
               <Link href="/gallery">Gallery</Link>
               <Link href="/videos">Videos</Link>
