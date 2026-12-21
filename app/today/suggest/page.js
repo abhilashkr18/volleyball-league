@@ -1,32 +1,38 @@
-import { Birthdays, OnThisDay, TODAY_CSS } from '@/components/TodayCards';
-import { supabaseServer } from '@/lib/supabase/server';
-import { upcoming, todayIST } from '@/lib/eventsCal';
-import UpcomingEvents from '@/components/UpcomingEvents';
+import Link from 'next/link';
+import { suggestEvent } from './actions';
+import { SPORTS, LEVELS } from '@/lib/eventsCal';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Today | Ground Zero Muri' };
+export const metadata = { title: 'Send an event | Ground Zero Muri' };
 
-const CSS = `
-.tp-hero{text-align:center;padding:1.8rem 1rem;border-radius:24px;margin-bottom:.5rem;border:1px solid rgba(236,72,153,.5);background:radial-gradient(circle at 12% 0,rgba(236,72,153,.3),transparent 50%),radial-gradient(circle at 92% 100%,rgba(245,184,32,.24),transparent 50%),#0A0A0D}
-.tp-script{font-family:var(--font-script),cursive;color:#F5B820;font-size:1.4rem}
-.tp-hero h1{font-size:clamp(2.2rem,8vw,3.4rem);margin:.1rem 0;background:linear-gradient(90deg,#fff,#EC4899 55%,#F5B820);-webkit-background-clip:text;background-clip:text;color:transparent}
-`;
-
-export default async function Today() {
-  const date = new Date(Date.now() + 5.5 * 3600 * 1000).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const { data: evs } = await supabaseServer().from('events_calendar').select('id,title,sport,level,start_date,end_date,yearly,venue,district,link,note').eq('status', 'approved').order('start_date').limit(500);
-  const events = upcoming(evs || [], todayIST());
+export default function SuggestEvent({ searchParams }) {
   return (
-    <main className="wrap" style={{ maxWidth: 820 }}>
-      <style dangerouslySetInnerHTML={{ __html: TODAY_CSS + CSS }} />
-      <section className="tp-hero">
-        <div className="tp-script">🎉 Today at Ground Zero</div>
-        <h1>Today</h1>
-        <p className="muted" style={{ margin: 0 }}>{date}</p>
-      </section>
-      <UpcomingEvents events={events} />
-      <Birthdays />
-      <OnThisDay />
+    <main className="wrap" style={{ maxWidth: 640 }}>
+      <p><Link href="/today#coming-up">← Today</Link></p>
+      <h1>Send an event</h1>
+      <p className="muted">Jharkhand mein kahin tournament ya match ho raha hai? Yahan bhejo. Hum dekh ke calendar mein jodenge.</p>
+      {searchParams.sent && <div className="warn">Shukriya! Aapka event mil gaya. Check karke jald hi calendar mein jod diya jaayega.</div>}
+      {searchParams.err && <div className="err">{searchParams.err}</div>}
+      <form action={suggestEvent} className="panel">
+        <label htmlFor="title">Event ka naam</label><input id="title" name="title" required maxLength={140} placeholder="e.g. Muri Panchayat Cricket Cup" />
+        <div className="row">
+          <div><label htmlFor="sport">Khel</label><select id="sport" name="sport" required defaultValue="">{[<option key="" value="" disabled>Chuno</option>, ...SPORTS.map((s) => <option key={s[0]} value={s[0]}>{s[2]} {s[1]}</option>)]}</select></div>
+          <div><label htmlFor="level">Level</label><select id="level" name="level" required defaultValue="">{[<option key="" value="" disabled>Chuno</option>, ...LEVELS.map((l) => <option key={l[0]} value={l[0]}>{l[1]}</option>)]}</select></div>
+        </div>
+        <div className="row">
+          <div><label htmlFor="start_date">Shuru hone ki tareekh</label><input id="start_date" name="start_date" type="date" required /></div>
+          <div><label htmlFor="end_date">Aakhri tareekh (optional)</label><input id="end_date" name="end_date" type="date" /></div>
+        </div>
+        <div className="row">
+          <div><label htmlFor="venue">Jagah (optional)</label><input id="venue" name="venue" maxLength={120} /></div>
+          <div><label htmlFor="district">Zila (optional)</label><input id="district" name="district" maxLength={60} /></div>
+        </div>
+        <label htmlFor="link">Link (optional)</label><input id="link" name="link" type="url" maxLength={300} placeholder="https://" />
+        <label htmlFor="note">Aur kuch batana ho (optional)</label><input id="note" name="note" maxLength={400} />
+        <label htmlFor="contact">Aapka naam / number (optional, sirf hum dekhenge)</label><input id="contact" name="contact" maxLength={80} />
+        <div style={{ position: 'absolute', left: '-9999px' }} aria-hidden="true"><label htmlFor="website">Leave this empty</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
+        <p><button type="submit">Bhejo</button></p>
+      </form>
     </main>
   );
 }
