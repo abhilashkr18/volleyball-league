@@ -6,6 +6,7 @@ import HomeStyles from '@/components/HomeStyles';
 import Reveal from '@/components/Reveal';
 import Tilt from '@/components/Tilt';
 import Coverflow from '@/components/Coverflow';
+import KplOne from '@/components/KplOne';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,6 +92,10 @@ export default async function Home({ searchParams }) {
   const highlights = hl.data || [];
   const players = ranked.data && ranked.data.length ? ranked.data : (latest.data || []).map((p) => ({ ...p, has_dob: false }));
   const kpl = kplS.data && kplS.data[0];
+  const [{ count: k1Matches }, { data: potP }] = await Promise.all([
+    sb.from('kpl_matches').select('*', { count: 'exact', head: true }).eq('season', 1),
+    sb.from('players').select('player_code,full_name').eq('player_code', 'GZM-000001').maybeSingle(),
+  ]);
 
   return (
     <div className={`hm${hi ? ' hm-hi' : ''}`}>
@@ -225,6 +230,8 @@ export default async function Home({ searchParams }) {
             </div>
           </Tilt>
         </Reveal>
+
+        <Reveal><KplOne t={t} hi={hi} matches={k1Matches || 0} pot={potP || null} /></Reveal>
 
         {players.length > 0 && (
           <Reveal>
