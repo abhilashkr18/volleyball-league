@@ -53,6 +53,7 @@ export default async function VolunteersAdmin() {
         <h1>Volunteers</h1>
         <p className="muted" style={{ margin: '.5rem 0 0' }}>{all.length} profiles · {pending.length} waiting for a PIN · {online.length} active now</p>
       </section>
+      <p><Link href="/admin/live-scoring" className="vl-btn" style={{ width: 'auto', padding: '.6rem 1.1rem', fontSize: '.85rem' }}>🎯 Live scoring access (V+)</Link></p>
 
       <section className="vl-box y">
         <h3>Places</h3>
