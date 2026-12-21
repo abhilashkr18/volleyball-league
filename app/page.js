@@ -7,6 +7,7 @@ import Reveal from '@/components/Reveal';
 import Tilt from '@/components/Tilt';
 import Coverflow from '@/components/Coverflow';
 import KplOne from '@/components/KplOne';
+import LivingStrip from '@/components/LivingStrip';
 
 export const dynamic = 'force-dynamic';
 
@@ -134,6 +135,8 @@ export default async function Home({ searchParams }) {
       </div>
 
       <div className="hm-wrap">
+        <LivingStrip hi={hi} />
+
         <div className="hm-st">
           {[['2005-06', t('Cricket roots', 'क्रिकेट की जड़ें'), '#22D3EE'], [String(pc.count ?? 0), t('Players', 'खिलाड़ी'), '#A855F7'], [String(compList.length), t('Competitions', 'प्रतियोगिताएँ'), '#F472B6'], [String(sportList.length), t('Sports', 'खेल'), '#FB923C']].map(([v, l, c]) => (
             <Tilt key={l} max={14} className="hm-stat glass" style={{ '--c': c }}><b>{v}</b><span>{l}</span></Tilt>
