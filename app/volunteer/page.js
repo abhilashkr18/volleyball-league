@@ -37,6 +37,8 @@ export default async function VolunteerHome() {
       <section className="vl-box p">
         <h3>🧰 My tools</h3>
         <Link href="/volunteer/ground" className="vl-btn alt" style={{ marginBottom: '.5rem' }}>🏟 Ground status, diary and equipment</Link>
+        {me.perms.includes('khabar') ? <Link href="/volunteer/khabar" className="vl-btn" style={{ marginBottom: '.5rem' }}>📰 Write Khabar stories</Link> : null}
+        {me.perms.includes('events') ? <Link href="/volunteer/events" className="vl-btn" style={{ marginBottom: '.5rem' }}>📅 Add events</Link> : null}
       </section>
 
       <ProfileForm me={me} />
