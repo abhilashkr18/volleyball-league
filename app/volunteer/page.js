@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getVol, CAN, CANT } from '@/lib/volunteerData';
@@ -31,6 +32,11 @@ export default async function VolunteerHome() {
         <h3>What you can do</h3>
         <ul className="vl-can">{me.perms.map((p) => <li key={p}>{CAN[p] || p}</li>)}</ul>
         <p className="muted" style={{ fontSize: '.85rem', margin: '.7rem 0 0' }}>{CANT}</p>
+      </section>
+
+      <section className="vl-box p">
+        <h3>🧰 My tools</h3>
+        <Link href="/volunteer/ground" className="vl-btn alt" style={{ marginBottom: '.5rem' }}>🏟 Ground status, diary and equipment</Link>
       </section>
 
       <ProfileForm me={me} />
