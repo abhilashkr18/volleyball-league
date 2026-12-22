@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { nextLot, placeBid, passTurn, markSold, markUnsold, undoLastBid, revertLastResult, setAuctionStatus } from '@/app/admin/auction-actions';
+import { nextLot, placeBid, passTurn, markSold, markUnsold, undoLastBid, revertLastResult, setAuctionStatus, applyRtm } from '@/app/admin/auction-actions';
 import { minBidFor, maxAllowedBid, rupee } from '@/lib/auction';
 
 const CHIPS = [100, 500, 1000, 2000, 5000];
@@ -34,6 +34,12 @@ export default function AuctionAdminControls({ a, lot, teamBy, stats, lots, refr
     }
   };
 
+  const [rtmTeam, setRtmTeam] = useState('');
+  const last = lots.filter((l) => (l.status === 'sold' || l.status === 'unsold') && l.resolved_at).sort((x, y) => new Date(y.resolved_at) - new Date(x.resolved_at))[0];
+  const rtmUsed = new Set(lots.filter((l) => l.rtm_from != null).map((l) => String(l.sold_team_id)));
+  const rtmList = !lot && last && last.status === 'sold' && last.rtm_from == null && ['live', 'completed'].includes(a.status)
+    ? Object.keys(stats).filter((id) => id !== String(last.sold_team_id) && !rtmUsed.has(id) && stats[id].count < Number(a.max_squad) && maxAllowedBid(a, stats[id]) >= Number(last.sold_price))
+    : [];
   const pending = lots.filter((l) => l.status === 'pending').length;
   const base = lot ? Number(lot.current_bid ?? lot.base_price) : 0;
 
@@ -85,6 +91,17 @@ export default function AuctionAdminControls({ a, lot, teamBy, stats, lots, refr
         <div className="row">
           {lot.current_bid != null && <button className="chip" disabled={busy} onClick={() => run(markSold, a.id)}>Hammer now: SOLD to {tn(leaderId)} at {rupee(lot.current_bid)}</button>}
           {lot.current_bid == null && <button className="chip" disabled={busy} onClick={() => run(markUnsold, a.id)}>Mark UNSOLD now</button>}
+        </div>
+      )}
+
+      {rtmList.length > 0 && (
+        <div className="row rtm">
+          <b>🃏 RTM · {last.players?.full_name || last.foreign_name} · {rupee(last.sold_price)}</b>
+          <select value={rtmTeam} onChange={(e) => setRtmTeam(e.target.value)} aria-label="RTM team">
+            <option value="">Purani team chuno</option>
+            {rtmList.map((id) => <option key={id} value={id}>{tn(id)}</option>)}
+          </select>
+          <button className="go" disabled={busy || !rtmList.includes(rtmTeam)} onClick={() => { if (window.confirm(`${tn(rtmTeam)} RTM lagaye?`)) run(applyRtm, a.id, rtmTeam); }}>RTM LAGAO</button>
         </div>
       )}
 
