@@ -98,6 +98,10 @@ export default function AuctionCommentary({ a, teams, lots, lot, bids, teamBy, c
         q.current = q.current.filter((i) => i.kind !== 'bid');
         say(l.status === 'sold' ? soldLine(nameOf(l), teamBy[String(l.sold_team_id)]?.teams?.name || 'टीम', l.sold_price) : unsoldLine(nameOf(l)), 'res');
       }
+      if (was === 'sold' && l.status === 'sold' && l.rtm_from && L.rtm?.[l.id] !== l.rtm_from) {
+        say(`रुकिए रुकिए! आर टी एम लग गया! ${teamBy[String(l.sold_team_id)]?.teams?.name || 'टीम'} ने अपने पुराने सिपाही ${nameOf(l)} को वापस छीन लिया!`, 'res');
+      }
+      L.rtm = { ...L.rtm, [l.id]: l.rtm_from };
       L.res[l.id] = l.status;
     }
     if (L.status === 'setup' && a.status === 'live') say(introLines({ compName, sportName, teams, maxSquad: a.max_squad, lots: lots.length, extra: a.intro }), 'intro');
