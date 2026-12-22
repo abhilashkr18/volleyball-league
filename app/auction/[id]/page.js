@@ -28,6 +28,7 @@ export default async function AuctionPage({ params }) {
       <p style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
         <Link href="/auction">← Auctions</Link>
         <Link href={`/competitions/${comp.id}`}>Competition page</Link>
+        <Link href={`/auction/${comp.id}/top5`}>🏆 Top 5</Link>
         <Link href={`/auction/${comp.id}/warroom`}>⚔️ War room</Link>
         <Link href={`/auction/${comp.id}/andaza`}>🎯 Boli ka andaza</Link>
         {isAdmin && <Link href={`/admin/auctions/${comp.id}`}>Open control panel</Link>}
