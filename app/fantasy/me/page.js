@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
-import { getMe, myTeams, wallet, coinLabel } from '@/lib/fantasyData';
+import { revalidatePath } from 'next/cache';
+import { getMe, getToken, myTeams, wallet, coinLabel } from '@/lib/fantasyData';
 import FantasyStyles from '@/components/FantasyStyles';
 import FantasyBar, { Avatar } from '@/components/FantasyBar';
 import { fantasyLogout, fantasyDaily } from '../actions';
@@ -11,11 +12,24 @@ export const metadata = { title: 'My profile | Fantasy League' };
 
 const day = (s) => { try { return new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); } catch { return ''; } };
 
+async function moveSeva() {
+  'use server';
+  const t = getToken();
+  if (!t) redirect('/fantasy/login?next=/fantasy/me');
+  await supabaseServer().rpc('gz_seva_transfer', { p_token: t });
+  revalidatePath('/fantasy/me');
+}
+
 export default async function FantasyMe() {
   const sb = supabaseServer();
   const me = await getMe(sb);
   if (!me) redirect('/fantasy/login?next=/fantasy');
   const [log, teams] = await Promise.all([wallet(sb), myTeams(sb)]);
+  let seva = 0;
+  if (me.kind === 'gzm' && me.code) {
+    const { data } = await sb.from('gz_seva_log').select('coins').eq('player_code', String(me.code).toUpperCase()).is('moved_at', null);
+    seva = (data || []).reduce((n, r) => n + r.coins, 0);
+  }
   return (
     <main className="wrap fx">
       <FantasyStyles />
@@ -41,6 +55,9 @@ export default async function FantasyMe() {
       </section>
       {me.kind === 'guest' && me.status === 'pending' && (
         <div className="fx-note">🕒 <b>Approval pending.</b> You can play and collect coins now. Prizes can be claimed only after the admin approves your details.</div>
+      )}
+      {seva > 0 && (
+        <form action={moveSeva}><button className="fx-btn gold">🪙 {seva} Seva coin fantasy me daalo</button></form>
       )}
       <section className="fx-box c">
         <h2>Coin history</h2>
