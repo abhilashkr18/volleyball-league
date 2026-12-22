@@ -26,30 +26,60 @@ const CSS = `
 .lv-live{--c:#F43F5E;animation:lvglow 1.6s ease-in-out infinite}
 .lv-next{--c:#22D3EE}
 .lv-res{--c:#F5B820}
-.lv-pulse{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.lv-p{border-radius:16px;padding:.8rem .95rem;background:rgba(224,242,254,.06);border:1px solid rgba(224,242,254,.2);border-left:4px solid var(--c,#A855F7);text-decoration:none;color:#E0F2FE;display:block}
-.lv-p small{display:block;font-size:.64rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--c,#A855F7);margin-bottom:.2rem}
-.lv-p b{display:block;font-size:.98rem;line-height:1.3}
-.lv-p span{display:block;color:#A9BAD2;font-size:.78rem;margin-top:.15rem}
+.lv-pulse{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));padding:.3rem .5rem}
+.lv-p{--c:#A855F7;position:relative;display:block;overflow:hidden;text-decoration:none;color:#fff;min-height:150px;padding:1.1rem 1.2rem 1rem 1.4rem;border-radius:20px;border:2.5px solid var(--c);border-bottom-width:7px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--c) 40%,transparent),transparent 58%),linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,#0a1530),#060c1d 78%);transform:skewX(-5deg);box-shadow:0 0 22px color-mix(in srgb,var(--c) 32%,transparent);transition:transform .25s,box-shadow .25s;animation:lvpulse 3.4s ease-in-out infinite}
+.lv-p:nth-child(2){animation-delay:-1.1s}.lv-p:nth-child(3){animation-delay:-2.2s}
+.lv-p:hover{transform:skewX(-5deg) translateY(-7px) scale(1.02);box-shadow:0 0 46px color-mix(in srgb,var(--c) 70%,transparent),0 20px 30px -18px #000}
+.lv-p>*{position:relative;z-index:1;transform:skewX(5deg)}
+.lv-p .wm{position:absolute;z-index:0;right:-.2rem;bottom:-1.3rem;font-size:7rem;line-height:1;opacity:.18;transform:skewX(5deg) rotate(-10deg);filter:saturate(1.4)}
+.lv-p small{display:inline-flex;align-items:center;gap:.5rem;font-size:.74rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#04121C;background:var(--c);padding:.25rem .8rem;border-radius:99px;margin-bottom:.6rem}
+.lv-p small i{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:lvdot 1.3s infinite}
+.lv-p b{display:block;font-size:clamp(1.2rem,5vw,1.55rem);line-height:1.25;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.lv-p span{display:block;color:#C3D2E8;font-size:.9rem;margin-top:.45rem;font-weight:700}
+.lv-p em{display:inline-block;margin-top:.7rem;font-style:normal;font-weight:900;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+@keyframes lvpulse{0%,100%{box-shadow:0 0 16px color-mix(in srgb,var(--c) 28%,transparent)}50%{box-shadow:0 0 40px color-mix(in srgb,var(--c) 68%,transparent)}}
 .lv .cd{margin-top:.6rem}
 .lv-alert{display:flex;gap:.7rem;align-items:center;text-decoration:none;color:#fff;border-radius:14px;padding:.75rem .95rem;font-weight:800;font-size:.92rem;line-height:1.35;border:2px solid var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 38%,#06101f),#06101f 85%)}
 .lv-alert .lv-ai{font-size:1.6rem;line-height:1}
 .lv-alert.red{--c:#F43F5E;animation:lvglow 1.8s ease-in-out infinite}
 .lv-alert.amber{--c:#F59E0B}
 .lv-alert.blue{--c:#38BDF8}
-.lv-wx{--c:#22D3EE;border-radius:18px;padding:1rem 1.1rem;color:#E0F2FE;background:linear-gradient(135deg,rgba(14,60,110,.55),rgba(6,14,32,.95) 75%),#07101f;border:2px solid #1e3f7a;border-left:6px solid var(--c)}
+.lv-wx{--c:#22D3EE;position:relative;overflow:hidden;border-radius:26px;padding:1.3rem 1.2rem 1.2rem;color:#E0F2FE;border:3px solid var(--c);border-bottom-width:8px;background:radial-gradient(circle at 88% 0,color-mix(in srgb,var(--c) 42%,transparent),transparent 58%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%),linear-gradient(150deg,#0b2447,#050d1f 72%);box-shadow:0 0 36px color-mix(in srgb,var(--c) 38%,transparent),0 18px 40px -18px #000;transform:perspective(1100px) rotateX(2deg);animation:lvwxglow 3.2s ease-in-out infinite}
+.lv-wx>*{position:relative;z-index:1}
 .lv-wx.good{--c:#4ADE80}.lv-wx.maybe{--c:#F59E0B}.lv-wx.wet{--c:#38BDF8}.lv-wx.avoid{--c:#F43F5E}
-.lv-wx-top{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
-.lv-wx-ic{font-size:2.6rem;line-height:1}
-.lv-wx-t{font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:3rem;line-height:1;text-shadow:0 0 16px var(--c)}
-.lv-wx-c{font-weight:900;font-size:1.05rem}
-.lv-wx-v{display:inline-block;margin:.7rem 0 .3rem;padding:.3rem .8rem;border-radius:99px;font-size:.8rem;font-weight:900;color:#04121C;background:var(--c)}
-.lv-wx-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.6rem 0 .5rem;text-align:center}
-.lv-wx-bars div{font-size:.66rem;color:#A9BAD2;font-weight:800}
-.lv-wx-bars i{display:block;height:34px;position:relative;margin:.15rem auto;width:60%;border-radius:6px;background:rgba(224,242,254,.1);overflow:hidden}
-.lv-wx-bars i:after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,4%);background:linear-gradient(#67E8F9,#2563EB);border-radius:6px}
-.lv-wx-bars span{display:block;font-size:1.05rem}
-@media(prefers-reduced-motion:reduce){.lv-card::after,.lv-tag i,.lv-live{animation:none}}
+.lv-wx-o{position:absolute!important;border-radius:50%;pointer-events:none;z-index:0!important;filter:blur(2px)}
+.lv-wx-o.a{width:190px;height:190px;right:-50px;top:-60px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,#fff),transparent 68%);opacity:.55;animation:lvdrift 7s ease-in-out infinite}
+.lv-wx-o.b{width:130px;height:130px;left:-30px;bottom:-40px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%);opacity:.5;animation:lvdrift 9s ease-in-out infinite reverse}
+.lv-wx-live{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:.25rem .8rem;border-radius:99px;color:#04121C;background:var(--c);transform:skewX(-8deg)}
+.lv-wx-live i{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:lvblink 1s infinite}
+.lv-wx-main{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.9rem 0 .2rem}
+.lv-wx-ic{font-size:clamp(4rem,19vw,6rem);line-height:1;filter:drop-shadow(0 0 22px var(--c));animation:lvfloat 3.4s ease-in-out infinite}
+.lv-wx-tw{flex:1;min-width:140px}
+.lv-wx-t{display:block;font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:clamp(4.4rem,22vw,7rem);line-height:.92;color:#fff;text-shadow:0 0 28px var(--c),3px 3px 0 color-mix(in srgb,var(--c) 55%,#000),6px 6px 0 rgba(0,0,0,.45)}
+.lv-wx-t sup{font-size:.4em;vertical-align:top;margin-left:.1em}
+.lv-wx-c{font-weight:900;font-size:clamp(1.15rem,5vw,1.6rem);text-transform:uppercase;letter-spacing:.04em;margin-top:.2rem;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.lv-wx-stats{display:grid;gap:.5rem;grid-template-columns:1fr 1fr;width:100%}
+.lv-wx-stats div{padding:.55rem .75rem;border-radius:14px;background:rgba(224,242,254,.07);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);transform:skewX(-4deg)}
+.lv-wx-stats small{display:block;font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#A9BAD2}
+.lv-wx-stats b{font-size:1.25rem}
+.lv-wx-v{display:inline-block;margin:.9rem 0 .4rem;padding:.5rem 1.2rem;border-radius:99px;font-size:1rem;font-weight:900;color:#04121C;background:var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,transparent);transform:skewX(-6deg)}
+.lv-wx-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin:.5rem 0 .8rem;text-align:center}
+.lv-wx-bars div{font-size:.74rem;color:#BFD3EA;font-weight:800;padding:.35rem 0 .3rem;border-radius:12px;background:rgba(224,242,254,.05);border:1px solid rgba(224,242,254,.12)}
+.lv-wx-bars i{display:block;height:64px;position:relative;margin:.25rem auto;width:56%;border-radius:8px;background:rgba(224,242,254,.1);overflow:hidden}
+.lv-wx-bars i:after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,4%);background:linear-gradient(#67E8F9,#2563EB);border-radius:8px;box-shadow:0 0 12px #38BDF8;animation:lvgrow 1.2s ease-out}
+.lv-wx-bars span{display:block;font-size:1.3rem}
+.lv-wx-bars b{display:block;color:#fff;font-size:.82rem}
+.lv-wx-days{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.lv-wx-days div{padding:.65rem .9rem;border-radius:16px;background:rgba(224,242,254,.07);border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);font-weight:800;font-size:.95rem}
+.lv-wx-days small{display:block;font-size:.64rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-bottom:.1rem}
+.lv-wx-days em{font-style:normal;color:#A9BAD2;font-weight:700;font-size:.85rem}
+@keyframes lvwxglow{0%,100%{box-shadow:0 0 26px color-mix(in srgb,var(--c) 30%,transparent),0 18px 40px -18px #000}50%{box-shadow:0 0 56px color-mix(in srgb,var(--c) 65%,transparent),0 18px 40px -18px #000}}
+@keyframes lvfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes lvdrift{0%,100%{transform:translate(0,0)}50%{transform:translate(-18px,14px)}}
+@keyframes lvgrow{from{height:0}}
+@keyframes lvdot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.35}}
+@media(min-width:760px){.lv-wx-stats{width:auto;min-width:240px}}
+@media(prefers-reduced-motion:reduce){.lv-card::after,.lv-tag i,.lv-live,.lv-wx,.lv-wx *,.lv-p,.lv-p *{animation:none!important}}
 `;
 
 const ICON = (n) => (/cricket/i.test(n || '') ? '🏏' : /volley/i.test(n || '') ? '🏐' : /foot/i.test(n || '') ? '⚽' : /bad/i.test(n || '') ? '🏸' : /kabad/i.test(n || '') ? '🤼' : '🏆');
@@ -119,6 +149,34 @@ export default async function LivingStrip({ hi }) {
           : <div key={i} className={`lv-alert ${al.level}`}>{body}</div>;
       })}
 
+      {W && (
+        <div className={`lv-wx ${W.verdict.state}`}>
+          <i className="lv-wx-o a" aria-hidden="true" /><i className="lv-wx-o b" aria-hidden="true" />
+          <span className="lv-wx-live"><i />{t('Live weather', 'लाइव मौसम')} · {t('Ground Zero, Muri', 'ग्राउंड ज़ीरो, मुरी')}</span>
+          <div className="lv-wx-main">
+            <span className="lv-wx-ic" aria-hidden="true">{W.icon}</span>
+            <div className="lv-wx-tw">
+              <b className="lv-wx-t">{W.temp}<sup>°C</sup></b>
+              <div className="lv-wx-c">{hi ? W.hi : W.en}</div>
+            </div>
+            <div className="lv-wx-stats">
+              <div><small>{t('Humidity', 'नमी')}</small><b>💧 {W.humidity}%</b></div>
+              <div><small>{t('Wind', 'हवा')}</small><b>🌬️ {W.wind} km/h</b></div>
+            </div>
+          </div>
+          <span className="lv-wx-v">{hi ? W.verdict.hi : W.verdict.en}</span>
+          <div className="lv-wx-bars" aria-label={t('Chance of rain, next hours', 'अगले घंटों में बारिश की संभावना')}>
+            {W.slots.map((sl) => (
+              <div key={sl.label}><span>{sl.icon}</span><i style={{ '--h': `${Math.max(4, sl.pp)}%` }} />{sl.label}<b>{sl.pp}%</b></div>
+            ))}
+          </div>
+          <div className="lv-wx-days">
+            {W.today && <div><small>{t('Today', 'आज')}</small>{W.today.hi}° / {W.today.lo}° <em>· {t('rain', 'बारिश')} {W.today.rain}%</em></div>}
+            {W.tomorrow && <div><small>{t('Tomorrow', 'कल')}</small>{W.tomorrow.hi}° / {W.tomorrow.lo}° <em>· {t('rain', 'बारिश')} {W.tomorrow.rain}%</em></div>}
+          </div>
+        </div>
+      )}
+
       {live.map((m) => {
         const [a, b] = names(m);
         const ss = sets[m.id] || [];
@@ -164,50 +222,33 @@ export default async function LivingStrip({ hi }) {
         );
       })()}
 
-      {W && (
-        <div className={`lv-wx ${W.verdict.state}`}>
-          <div className="lv-wx-top">
-            <span className="lv-wx-ic" aria-hidden="true">{W.icon}</span>
-            <b className="lv-wx-t">{W.temp}°C</b>
-            <div>
-              <div className="lv-wx-c">{hi ? W.hi : W.en}</div>
-              <div className="lv-sub">{t('Ground Zero, Muri', 'ग्राउंड ज़ीरो, मुरी')} · {t('humidity', 'नमी')} {W.humidity}% · {t('wind', 'हवा')} {W.wind} km/h</div>
-            </div>
-          </div>
-          <span className="lv-wx-v">{hi ? W.verdict.hi : W.verdict.en}</span>
-          <div className="lv-wx-bars" aria-label={t('Chance of rain, next hours', 'अगले घंटों में बारिश की संभावना')}>
-            {W.slots.map((sl) => (
-              <div key={sl.label}><span>{sl.icon}</span><i style={{ '--h': `${Math.max(4, sl.pp)}%` }} />{sl.label}<br />{sl.pp}%</div>
-            ))}
-          </div>
-          <div className="lv-sub">
-            {W.today ? `${t('Today', 'आज')} ${W.today.hi}° / ${W.today.lo}° · ${t('rain', 'बारिश')} ${W.today.rain}%` : ''}
-            {W.tomorrow ? ` · ${t('Tomorrow', 'कल')} ${W.tomorrow.hi}° / ${W.tomorrow.lo}° · ${t('rain', 'बारिश')} ${W.tomorrow.rain}%` : ''}
-          </div>
-        </div>
-      )}
-
       {(status || diary || story) && (
         <div className="lv-pulse">
           {status && (
             <Link href="/ground" className="lv-p" style={{ '--c': STATES[status.state].color }}>
-              <small>{t('Ground right now', 'ग्राउंड अभी')}</small>
+              <i className="wm" aria-hidden="true">{STATES[status.state].icon}</i>
+              <small><i />{t('Ground right now', 'ग्राउंड अभी')}</small>
               <b>{STATES[status.state].icon} {hi ? HI_STATE[status.state] : STATES[status.state].text}</b>
               {status.note ? <span>{status.note}</span> : null}
+              <em>{t('Ground status →', 'ग्राउंड स्टेटस →')}</em>
             </Link>
           )}
           {diary && (
             <Link href="/ground" className="lv-p" style={{ '--c': '#F472B6' }}>
-              <small>{t('Ground diary', 'ग्राउंड डायरी')}</small>
+              <i className="wm" aria-hidden="true">📖</i>
+              <small><i />{t('Ground diary', 'ग्राउंड डायरी')}</small>
               <b>{diary.body.length > 110 ? diary.body.slice(0, 107) + '…' : diary.body}</b>
               <span>{diary.author_name ? `${diary.author_name} · ` : ''}{ago(diary.created_at, hi)}</span>
+              <em>{t('Read diary →', 'डायरी पढ़ें →')}</em>
             </Link>
           )}
           {story && (story.headline_en || story.headline_hi) && (
             <Link href="/khabar" className="lv-p" style={{ '--c': '#FB923C' }}>
-              <small>{t('Latest Khabar', 'ताज़ा खबर')}</small>
+              <i className="wm" aria-hidden="true">📰</i>
+              <small><i />{t('Latest Khabar', 'ताज़ा खबर')}</small>
               <b>{(hi ? story.headline_hi || story.headline_en : story.headline_en || story.headline_hi)}</b>
-              <span>{t('Kasigoda Khabar →', 'कसीगोडा खबर →')}</span>
+              <span>{t('Kasigoda Khabar', 'कसीगोडा खबर')}</span>
+              <em>{t('Read story →', 'खबर पढ़ें →')}</em>
             </Link>
           )}
         </div>
