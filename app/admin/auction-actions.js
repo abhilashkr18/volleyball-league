@@ -108,6 +108,15 @@ export async function saveAuctionTeam(formData) {
   const purse = num(formData.get('purse'));
   if (!(purse >= 0)) back(cid, 'error=5');
   const owners = [];
+  // Registered owner chuna ho to usi ki details lo
+  const regId = String(formData.get('reg_id') || '');
+  if (regId) {
+    const { data: r } = await sb.from('gz_kpl_owners').select('name,code,co_name,co_code').eq('id', regId).eq('status', 'approved').maybeSingle();
+    if (r) {
+      formData.set('owner1_code', r.code || ''); formData.set('owner1_name', r.name);
+      formData.set('owner2_code', r.co_code || ''); formData.set('owner2_name', r.co_name || '');
+    }
+  }
   for (const n of [1, 2]) {
     const code = String(formData.get(`owner${n}_code`) || '').trim().toUpperCase();
     const guest = String(formData.get(`owner${n}_name`) || '').trim().slice(0, 60);
@@ -136,6 +145,7 @@ export async function saveAuctionTeam(formData) {
     if (error) back(cid, 'error=3');
   } else {
     const { data: all } = await sb.from('gz_auction_teams').select('turn_pos').eq('auction_id', auctionId);
+    if ((all || []).length >= 5) back(cid, 'error=20');
     const next = Math.max(0, ...(all || []).map((r) => r.turn_pos)) + 1;
     const { error } = await sb.from('gz_auction_teams').insert({ auction_id: auctionId, team_id: teamId, owner_name: owner, owners, purse, turn_pos: posRaw !== null && posRaw >= 1 ? posRaw : next });
     if (error) back(cid, 'error=3');
