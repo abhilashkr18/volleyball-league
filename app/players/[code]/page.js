@@ -58,7 +58,7 @@ export default async function Profile({ params }) {
       <ProfileStyles count={sports.length} />
       <PlayerIntroVoice facts={makeIntroFacts({ p, career, auc, kpl })} />
       <section className="pf-hero" style={{ paddingTop: '3.6rem' }}>
-        <div aria-label={`Seva coin ${sevaCoins}`} style={{ position: 'absolute', top: 12, right: 12, padding: '.4rem .8rem', borderRadius: 999, border: '2px solid #FFC83D', background: '#1a1203', color: '#FFC83D', fontWeight: 900, boxShadow: '0 0 16px #FFC83D88' }}>🪙 {sevaCoins} <small>SEVA</small></div>
+        <Link href={`/players/${p.player_code}/seva`} aria-label={`Seva coin ${sevaCoins}, record dekho`} style={{ position: 'absolute', top: 12, right: 12, zIndex: 2, textDecoration: 'none', padding: '.4rem .8rem', borderRadius: 999, border: '2px solid #FFC83D', background: '#1a1203', color: '#FFC83D', fontWeight: 900, boxShadow: '0 0 16px #FFC83D88' }}>🪙 {sevaCoins} <small>SEVA ›</small></Link>
         {p.photo_url ? <Avatar thumb="md" className="pf-photo" src={p.photo_url} alt={p.full_name} /> : <div className="pf-photo pf-initial">{p.full_name[0]}</div>}
         <div className="pf-id">
           <div style={{ fontSize: '2rem' }}>👑</div>
