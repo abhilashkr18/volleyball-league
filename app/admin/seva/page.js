@@ -19,7 +19,7 @@ async function award(fd) {
   const code = String(fd.get('code') || '').trim().toUpperCase();
   const { data: p } = await sb.from('players').select('full_name').eq('player_code', code).maybeSingle();
   if (!p) back('Ye GZM ID nahi mili');
-  const { error } = await sb.from('gz_seva_log').insert({ player_code: code, type_id: Number(fd.get('type')) });
+  const { error } = await sb.from('gz_seva_log').insert({ player_code: code, type_id: Number(fd.get('type')), note: String(fd.get('note') || '').trim().slice(0, 200) || null });
   revalidatePath(`/players/${code}`);
   back(error ? 'Coin nahi mila, dobara try karo' : `✅ ${p.full_name} ko coin mil gaya`);
 }
@@ -59,6 +59,8 @@ export default async function Seva({ searchParams }) {
         </select>
         <label>Kaun sa kaam</label>
         <select name="type" required>{(types || []).map((t) => <option key={t.id} value={t.id}>{t.name} · {t.coins} coin</option>)}</select>
+        <label>Kyu diya (sabko dikhega)</label>
+        <input name="note" required maxLength={200} placeholder="Jaise: Sunday ko pitch roll ki" />
         <button type="submit" style={{ marginTop: '.8rem' }}>Coin do</button>
       </form>
       <form action={saveType} style={box}>
