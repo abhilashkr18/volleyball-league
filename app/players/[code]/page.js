@@ -40,6 +40,8 @@ export default async function Profile({ params }) {
 
   const { data: charRow } = await sb.from('gz_player_chars').select('chars').eq('player_code', p.player_code).maybeSingle();
   const kpl = await getPlayerKpl(sb, p.player_code).catch(() => null);
+  const { data: seva } = await sb.from('gz_seva_log').select('coins').eq('player_code', p.player_code);
+  const sevaCoins = (seva || []).reduce((n, r) => n + r.coins, 0);
   const joined = p.player_sports || [];
   const hasCricket = career?.stats?.Matches > 0 || career?.archive;
   const order = Object.keys(ICONS);
@@ -55,7 +57,8 @@ export default async function Profile({ params }) {
     <main className="wrap pf">
       <ProfileStyles count={sports.length} />
       <PlayerIntroVoice facts={makeIntroFacts({ p, career, auc, kpl })} />
-      <section className="pf-hero">
+      <section className="pf-hero" style={{ paddingTop: '3.6rem' }}>
+        <div aria-label={`Seva coin ${sevaCoins}`} style={{ position: 'absolute', top: 12, right: 12, padding: '.4rem .8rem', borderRadius: 999, border: '2px solid #FFC83D', background: '#1a1203', color: '#FFC83D', fontWeight: 900, boxShadow: '0 0 16px #FFC83D88' }}>🪙 {sevaCoins} <small>SEVA</small></div>
         {p.photo_url ? <Avatar thumb="md" className="pf-photo" src={p.photo_url} alt={p.full_name} /> : <div className="pf-photo pf-initial">{p.full_name[0]}</div>}
         <div className="pf-id">
           <div style={{ fontSize: '2rem' }}>👑</div>
