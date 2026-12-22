@@ -90,6 +90,35 @@ const CSS = `
 .ac .pass{background:#3A3A40;box-shadow:none}
 .ac .danger{background:transparent;border:1px solid #FF5C5C;color:#FF9a9a;box-shadow:none}
 .ac button:disabled{opacity:.5;cursor:wait}
+/* bhaukaal look */
+.au-head h1{font-size:clamp(2.2rem,9vw,3.8rem);text-transform:uppercase;text-shadow:0 0 24px rgba(255,106,0,.6)}
+.au-count span{font-size:1rem;font-weight:800;border-width:2px}
+.au-count b{font-size:1.6rem}
+.au-stage{border-width:4px;border-color:var(--or);box-shadow:0 0 40px rgba(255,106,0,.45),inset 0 0 30px rgba(255,106,0,.15)}
+.au-stage.hot{border-color:#FF2D55;animation:auNeon 1.6s ease-in-out infinite}
+@keyframes auNeon{0%,100%{box-shadow:0 0 16px rgba(255,45,85,.5),inset 0 0 20px rgba(255,45,85,.12)}50%{box-shadow:0 0 46px rgba(255,45,85,.85),inset 0 0 40px rgba(255,45,85,.25)}}
+.au-photo{width:200px;height:200px;border-width:6px}
+.au-name{font-size:clamp(2.6rem,11vw,4.6rem);text-shadow:0 4px 0 #000,0 0 22px rgba(255,255,255,.3)}
+.au-tag{font-size:1rem;border-width:2px;padding:.3rem .8rem}
+.au-bidbox{border:3px solid #F5B820;box-shadow:0 0 22px rgba(245,184,32,.35)}
+.au-bidlab{font-size:.95rem;font-weight:800;color:#fff}
+.au-bid{font-size:clamp(3.8rem,17vw,7rem)}
+.au-leader b{font-size:2rem}
+.au-banner{font-size:clamp(1.4rem,6vw,2.2rem);border-width:3px}
+.au-ticker div{font-size:1.05rem;font-weight:700}
+.au-team{border-width:3px}
+.au-team .nm{font-size:1.25rem;font-weight:900;text-transform:uppercase}
+.au-team .ow{font-size:.95rem;font-weight:700;color:#fff}
+.au-team .row2{font-size:1rem;font-weight:700}
+.au-team .row2 b{font-size:1.2rem;color:#F5B820}
+.au-bar{height:10px}
+.au-tabs button{font-size:1.1rem;font-weight:900;border-width:3px;padding:.7rem 1.2rem}
+.au-item{border-width:2px}
+.au-item .grow b{font-size:1.15rem;font-weight:900}
+.au-price{font-size:1.6rem}
+.ac .rtm{border:3px solid #A855F7;border-radius:14px;padding:.7rem;box-shadow:0 0 22px rgba(168,85,247,.5)}
+@media(max-width:640px){.au-photo{width:170px;height:170px}}
+@media(prefers-reduced-motion:reduce){.au-stage.hot{animation:none}}
 `;
 export default function AuctionStyles() {
   return <style dangerouslySetInnerHTML={{ __html: CSS }} />;
