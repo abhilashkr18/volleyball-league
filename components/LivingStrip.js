@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import Countdown from '@/components/Countdown';
 import { STATES } from '@/lib/groundStates';
+import { loadWeather, analyse } from '@/lib/weather';
 
 const HI_STATE = { open: 'ग्राउंड खुला है', closed: 'ग्राउंड बंद है', wet: 'ग्राउंड गीला है', practice: 'प्रैक्टिस चल रही है', event: 'मैच या इवेंट चल रहा है' };
 
@@ -31,6 +32,23 @@ const CSS = `
 .lv-p b{display:block;font-size:.98rem;line-height:1.3}
 .lv-p span{display:block;color:#A9BAD2;font-size:.78rem;margin-top:.15rem}
 .lv .cd{margin-top:.6rem}
+.lv-alert{display:flex;gap:.7rem;align-items:center;text-decoration:none;color:#fff;border-radius:14px;padding:.75rem .95rem;font-weight:800;font-size:.92rem;line-height:1.35;border:2px solid var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 38%,#06101f),#06101f 85%)}
+.lv-alert .lv-ai{font-size:1.6rem;line-height:1}
+.lv-alert.red{--c:#F43F5E;animation:lvglow 1.8s ease-in-out infinite}
+.lv-alert.amber{--c:#F59E0B}
+.lv-alert.blue{--c:#38BDF8}
+.lv-wx{--c:#22D3EE;border-radius:18px;padding:1rem 1.1rem;color:#E0F2FE;background:linear-gradient(135deg,rgba(14,60,110,.55),rgba(6,14,32,.95) 75%),#07101f;border:2px solid #1e3f7a;border-left:6px solid var(--c)}
+.lv-wx.good{--c:#4ADE80}.lv-wx.maybe{--c:#F59E0B}.lv-wx.wet{--c:#38BDF8}.lv-wx.avoid{--c:#F43F5E}
+.lv-wx-top{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.lv-wx-ic{font-size:2.6rem;line-height:1}
+.lv-wx-t{font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:3rem;line-height:1;text-shadow:0 0 16px var(--c)}
+.lv-wx-c{font-weight:900;font-size:1.05rem}
+.lv-wx-v{display:inline-block;margin:.7rem 0 .3rem;padding:.3rem .8rem;border-radius:99px;font-size:.8rem;font-weight:900;color:#04121C;background:var(--c)}
+.lv-wx-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.6rem 0 .5rem;text-align:center}
+.lv-wx-bars div{font-size:.66rem;color:#A9BAD2;font-weight:800}
+.lv-wx-bars i{display:block;height:34px;position:relative;margin:.15rem auto;width:60%;border-radius:6px;background:rgba(224,242,254,.1);overflow:hidden}
+.lv-wx-bars i:after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,4%);background:linear-gradient(#67E8F9,#2563EB);border-radius:6px}
+.lv-wx-bars span{display:block;font-size:1.05rem}
 @media(prefers-reduced-motion:reduce){.lv-card::after,.lv-tag i,.lv-live{animation:none}}
 `;
 
@@ -52,12 +70,13 @@ export default async function LivingStrip({ hi }) {
   const t = (en, h) => (hi ? h : en);
   const sb = supabaseServer();
   const now = Date.now();
-  const [liveR, nextR, doneR, groundR, khR] = await Promise.all([
+  const [liveR, nextR, doneR, groundR, khR, wxRaw] = await Promise.all([
     sb.from('matches').select(SEL).eq('status', 'live').order('started_at', { ascending: false }).limit(2),
     sb.from('matches').select(SEL).eq('status', 'scheduled').gte('scheduled_at', new Date(now - 2 * 3600e3).toISOString()).order('scheduled_at', { ascending: true }).limit(1),
     sb.from('matches').select(SEL).eq('status', 'completed').gte('ended_at', new Date(now - 48 * 3600e3).toISOString()).order('ended_at', { ascending: false }).limit(1),
     sb.rpc('gz_ground_get', { p_limit: 1 }),
     sb.from('gz_times_posts').select('id,headline_en,headline_hi,happened_on,created_at').eq('hidden', false).order('created_at', { ascending: false }).limit(1),
+    loadWeather(),
   ]);
   const live = liveR.data || [];
   const next = (nextR.data || [])[0];
@@ -80,13 +99,25 @@ export default async function LivingStrip({ hi }) {
   const icon = (m) => (m.cr_overs ? '🏏' : ICON(m.competitions && m.competitions.sports && m.competitions.sports.name));
 
   const showNext = next && !live.some((m) => m.id === next.id);
+  const forWx = [
+    ...live.map((m) => ({ id: m.id, at: now, a: (m.team_a && m.team_a.name) || 'Team A', b: (m.team_b && m.team_b.name) || 'Team B', live: true })),
+    ...(showNext && next.scheduled_at ? [{ id: next.id, at: Date.parse(next.scheduled_at), a: (next.team_a && next.team_a.name) || 'Team A', b: (next.team_b && next.team_b.name) || 'Team B' }] : []),
+  ];
+  const W = wxRaw ? analyse(wxRaw, { now, matches: forWx }) : null;
   const winnerName = done ? (done.winner_team_id && done.winner_team_id === done.team_a_id ? names(done)[0] : done.winner_team_id && done.winner_team_id === done.team_b_id ? names(done)[1] : null) : null;
 
-  if (!live.length && !showNext && !done && !status && !diary && !story) return null;
+  if (!live.length && !showNext && !done && !status && !diary && !story && !W) return null;
 
   return (
     <section className="lv" aria-label={t('Happening at Ground Zero', 'ग्राउंड ज़ीरो में अभी')}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+
+      {W && W.alerts.slice(0, 2).map((al, i) => {
+        const body = (<><span className="lv-ai">{al.icon}</span><span>{hi ? al.hi : al.en}</span></>);
+        return al.href
+          ? <Link key={i} href={al.href} className={`lv-alert ${al.level}`}>{body}</Link>
+          : <div key={i} className={`lv-alert ${al.level}`}>{body}</div>;
+      })}
 
       {live.map((m) => {
         const [a, b] = names(m);
@@ -132,6 +163,29 @@ export default async function LivingStrip({ hi }) {
           </Link>
         );
       })()}
+
+      {W && (
+        <div className={`lv-wx ${W.verdict.state}`}>
+          <div className="lv-wx-top">
+            <span className="lv-wx-ic" aria-hidden="true">{W.icon}</span>
+            <b className="lv-wx-t">{W.temp}°C</b>
+            <div>
+              <div className="lv-wx-c">{hi ? W.hi : W.en}</div>
+              <div className="lv-sub">{t('Ground Zero, Muri', 'ग्राउंड ज़ीरो, मुरी')} · {t('humidity', 'नमी')} {W.humidity}% · {t('wind', 'हवा')} {W.wind} km/h</div>
+            </div>
+          </div>
+          <span className="lv-wx-v">{hi ? W.verdict.hi : W.verdict.en}</span>
+          <div className="lv-wx-bars" aria-label={t('Chance of rain, next hours', 'अगले घंटों में बारिश की संभावना')}>
+            {W.slots.map((sl) => (
+              <div key={sl.label}><span>{sl.icon}</span><i style={{ '--h': `${Math.max(4, sl.pp)}%` }} />{sl.label}<br />{sl.pp}%</div>
+            ))}
+          </div>
+          <div className="lv-sub">
+            {W.today ? `${t('Today', 'आज')} ${W.today.hi}° / ${W.today.lo}° · ${t('rain', 'बारिश')} ${W.today.rain}%` : ''}
+            {W.tomorrow ? ` · ${t('Tomorrow', 'कल')} ${W.tomorrow.hi}° / ${W.tomorrow.lo}° · ${t('rain', 'बारिश')} ${W.tomorrow.rain}%` : ''}
+          </div>
+        </div>
+      )}
 
       {(status || diary || story) && (
         <div className="lv-pulse">
