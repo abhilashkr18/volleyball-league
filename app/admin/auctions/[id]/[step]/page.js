@@ -33,6 +33,7 @@ export default async function AdminAuctionStep({ params, searchParams }) {
   }
   const rulesLocked = !['setup', 'paused'].includes(a.status);
 
+  const { data: regOwners } = await sb.from('gz_kpl_owners').select('id,owner_code,name,co_name').eq('competition_id', String(params.id)).eq('status', 'approved').order('serial');
   const head = (
     <>
       <style dangerouslySetInnerHTML={{ __html: AX_CSS }} />
@@ -57,7 +58,7 @@ export default async function AdminAuctionStep({ params, searchParams }) {
 
   // ===== RULES =====
   if (S.k === 'rules') {
-    return (
+  return (
       <main className="ax" style={wrapStyle}>
         {head}
         <form action={saveAuctionSettings} className="ax-card">
@@ -116,6 +117,15 @@ export default async function AdminAuctionStep({ params, searchParams }) {
                 <div className="row">
                   <div><label>Purse (₹)</label><input name="purse" type="number" min="0" defaultValue={x?.purse ?? ''} required /></div>
                 </div>
+                {(regOwners || []).length > 0 && (
+                  <div>
+                    <label>Registered owner (chunoge to neeche ke dabbe ki jagah ye lagega)</label>
+                    <select name="reg_id" defaultValue="">
+                      <option value="">Haath se bharo</option>
+                      {regOwners.map((r) => <option key={r.id} value={r.id}>{r.owner_code} · {r.name}{r.co_name ? ` & ${r.co_name}` : ''}</option>)}
+                    </select>
+                  </div>
+                )}
                 {[0, 1].map((n) => {
                   const o = x?.owners?.[n];
                   const guest = o ? (o.code ? '' : o.name) : (n === 0 && !x?.owners?.length ? x?.owner_name ?? '' : '');
