@@ -43,13 +43,13 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
   // SOLD / UNSOLD splash when a player's result arrives.
   const seen = useRef(null);
   useEffect(() => {
-    const now = Object.fromEntries(lots.map((l) => [l.id, l.status]));
+    const now = Object.fromEntries(lots.map((l) => [l.id, `${l.status}|${l.rtm_from || ''}`]));
     if (seen.current) {
       for (const l of lots) {
         const was = seen.current[l.id];
-        if (was && was !== l.status && (l.status === 'sold' || l.status === 'unsold')) {
-          setFlash({ key: `${l.id}-${l.status}`, kind: l.status, name: nameOf(l), team: l.sold_team_id != null ? teamBy[String(l.sold_team_id)] : null, price: l.sold_price });
-        }
+        if (!was || was === now[l.id] || (l.status !== 'sold' && l.status !== 'unsold')) continue;
+        const kind = l.status === 'sold' && l.rtm_from ? 'rtm' : l.status;
+        setFlash({ key: `${l.id}-${now[l.id]}`, kind, name: nameOf(l), team: l.sold_team_id != null ? teamBy[String(l.sold_team_id)] : null, price: l.sold_price });
       }
     }
     seen.current = now;
@@ -210,12 +210,12 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
       )}
 
       {flash && (
-        <div className={`au-sold${flash.kind === 'unsold' ? ' un' : ''}`} onClick={() => setFlash(null)} role="dialog" aria-label={flash.kind === 'sold' ? 'Player sold' : 'Player unsold'}>
-          {flash.kind === 'sold' && <div className="au-conf" aria-hidden="true">{Array.from({ length: 18 }).map((_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 0.35}s` }}>{['🎉', '✨', '🏆', '🔨'][i % 4]}</i>)}</div>}
+        <div className={`au-sold${flash.kind === 'unsold' ? ' un' : ''}`} onClick={() => setFlash(null)} role="dialog" aria-label={flash.kind === 'unsold' ? 'Player unsold' : 'Player sold'}>
+          {flash.kind !== 'unsold' && <div className="au-conf" aria-hidden="true">{Array.from({ length: 18 }).map((_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 0.35}s` }}>{['🎉', '✨', '🏆', '🔨'][i % 4]}</i>)}</div>}
           <div className="card">
-            <div className="big">{flash.kind === 'sold' ? 'SOLD!' : 'UNSOLD'}</div>
+            <div className="big">{flash.kind === 'rtm' ? '🃏 RTM!' : flash.kind === 'sold' ? 'SOLD!' : 'UNSOLD'}</div>
             <p className="pn">{flash.name}</p>
-            {flash.kind === 'sold' && (
+            {flash.kind !== 'unsold' && (
               <>
                 <p className="pr">{rupee(flash.price)}</p>
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '.6rem' }}>
