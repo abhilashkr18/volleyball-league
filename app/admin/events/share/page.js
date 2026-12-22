@@ -7,7 +7,7 @@ import EventShareCards from '@/components/EventShareCards';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Event share cards | Admin' };
 
-export default async function ShareCards() {
+export default async function ShareCards({ searchParams }) {
   const sb = supabaseServer();
   const { data: ok } = await sb.rpc('is_admin');
   if (!ok) redirect('/login');
@@ -23,6 +23,7 @@ export default async function ShareCards() {
       when: new Date(e.starts_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }),
     };
   });
+  const one = searchParams?.e ? list.filter((e) => String(e.id) === String(searchParams.e)) : null;
   const up = list.filter((e) => e.upcoming);
   const past = list.filter((e) => !e.upcoming).reverse().slice(0, 40);
   return (
@@ -30,9 +31,11 @@ export default async function ShareCards() {
       <p><Link href="/admin/events">← Events</Link></p>
       <h1>Event share cards</h1>
       <p className="muted">Har event ka Instagram card yahin bana hai. "Instagram par share" dabao (phone me share menu khulega) ya PNG download karo. Rang aur Story/Post size badal sakte ho.</p>
+      {one && one.length > 0 && <><p><Link href="/admin/events/share">Sab events ke cards dekho →</Link></p><EventShareCards events={one} /></>}
+      {one && one.length === 0 && <p className="muted">Ye event nahi mila.</p>}
       {list.length === 0 && <p className="muted">Abhi koi event nahi.</p>}
-      {up.length > 0 && <><h2>Upcoming ({up.length})</h2><EventShareCards events={up} /></>}
-      {past.length > 0 && <><h2 style={{ marginTop: '2rem' }}>Past ({past.length})</h2><EventShareCards events={past} /></>}
+      {!one && up.length > 0 && <><h2>Upcoming ({up.length})</h2><EventShareCards events={up} /></>}
+      {!one && past.length > 0 && <><h2 style={{ marginTop: '2rem' }}>Past ({past.length})</h2><EventShareCards events={past} /></>}
     </main>
   );
 }
