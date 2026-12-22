@@ -39,33 +39,39 @@ async function undo(fd) {
 
 export default async function Seva({ searchParams }) {
   const sb = await admin();
-  const [{ data: types }, { data: log }] = await Promise.all([
+  const [{ data: types }, { data: log }, { data: players }] = await Promise.all([
     sb.from('gz_seva_types').select('*').order('coins'),
     sb.from('gz_seva_log').select('*').order('created_at', { ascending: false }).limit(30),
+    sb.from('players').select('player_code,full_name').eq('status', 'active').order('full_name').limit(1000),
   ]);
+  const nameOf = Object.fromEntries((players || []).map((p) => [p.player_code, p.full_name]));
   const box = { border: '1px solid #444', borderRadius: 12, padding: '.8rem', marginBottom: '1rem' };
   return (
     <main className="wrap" style={{ maxWidth: 560 }}>
       <p><Link href="/admin">← Admin</Link></p>
-      <h1>🪙 Seva coin</h1>
+      <h1>Seva coin</h1>
       {searchParams.m && <p><b>{searchParams.m}</b></p>}
       <form action={award} style={box}>
-        <label>GZM ID</label><input name="code" required placeholder="GZM-000052" autoCapitalize="characters" />
+        <label>Player</label>
+        <select name="code" required defaultValue="">
+          <option value="" disabled>Player chuno</option>
+          {(players || []).map((p) => <option key={p.player_code} value={p.player_code}>{p.full_name} · {p.player_code}</option>)}
+        </select>
         <label>Kaun sa kaam</label>
         <select name="type" required>{(types || []).map((t) => <option key={t.id} value={t.id}>{t.name} · {t.coins} coin</option>)}</select>
-        <button type="submit">Coin do</button>
+        <button type="submit" style={{ marginTop: '.8rem' }}>Coin do</button>
       </form>
       <form action={saveType} style={box}>
         <b>Naya kaam ya rate badlo</b> <small>(same naam likhoge to rate badlega)</small>
         <input name="name" required placeholder="Kaam ka naam" />
         <input name="coins" type="number" min="1" max="1000" required placeholder="Coin" />
-        <button type="submit">Save</button>
+        <button type="submit" style={{ marginTop: '.8rem' }}>Save</button>
       </form>
       <h2>Haal ki entries</h2>
       {(log || []).map((l) => (
         <form key={l.id} action={undo} style={{ display: 'flex', justifyContent: 'space-between', gap: '.5rem', marginBottom: '.4rem' }}>
           <input type="hidden" name="id" value={l.id} />
-          <span>{l.player_code} · {l.work} · +{l.coins}{l.moved_at ? ' · fantasy me gaya' : ''}</span>
+          <span>{nameOf[l.player_code] || l.player_code} · {l.work} · +{l.coins}{l.moved_at ? ' · fantasy me gaya' : ''}</span>
           <button type="submit">Hatao</button>
         </form>
       ))}
