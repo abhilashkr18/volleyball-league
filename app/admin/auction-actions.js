@@ -107,21 +107,52 @@ export async function saveAuctionTeam(formData) {
   if (!a || a.status !== 'setup') back(cid, 'error=4');
   const purse = num(formData.get('purse'));
   if (!(purse >= 0)) back(cid, 'error=5');
-  const owner = String(formData.get('owner_name') || '').trim() || null;
+  const owners = [];
+  for (const n of [1, 2]) {
+    const code = String(formData.get(`owner${n}_code`) || '').trim().toUpperCase();
+    const guest = String(formData.get(`owner${n}_name`) || '').trim().slice(0, 60);
+    if (code) {
+      const { data: p } = await sb.from('players').select('id,full_name,status').eq('player_code', code).maybeSingle();
+      if (!p || p.status !== 'active') back(cid, 'error=18');
+      owners.push({ player_id: String(p.id), code, name: p.full_name });
+    } else if (guest) owners.push({ player_id: null, code: null, name: guest });
+  }
+  if (!owners.length) back(cid, 'error=17');
+  const keyOf = (o) => o.player_id || o.name.toLowerCase();
+  const { data: allTeams } = await sb.from('gz_auction_teams').select('team_id,owners').eq('auction_id', auctionId);
+  const taken = (allTeams || []).filter((t) => String(t.team_id) !== teamId).flatMap((t) => t.owners || []).map(keyOf);
+  const keys = owners.map(keyOf);
+  if (new Set(keys).size !== keys.length || keys.some((k) => taken.includes(k))) back(cid, 'error=19');
+  const before = (allTeams || []).find((t) => String(t.team_id) === teamId)?.owners || [];
+  const owner = owners.map((o) => o.name).join(' & ');
   const { data: ok } = await sb.from('teams').select('id').eq('id', teamId).eq('competition_id', a.competition_id).maybeSingle();
   if (!ok) back(cid, 'error=3');
   const { data: ex } = await sb.from('gz_auction_teams').select('id').eq('auction_id', auctionId).eq('team_id', teamId).maybeSingle();
   const posRaw = optNum(formData.get('turn_pos'));
   if (ex) {
-    const patch = { owner_name: owner, purse };
+    const patch = { owner_name: owner, owners, purse };
     if (posRaw !== null && posRaw >= 1) patch.turn_pos = posRaw;
     const { error } = await sb.from('gz_auction_teams').update(patch).eq('id', ex.id);
     if (error) back(cid, 'error=3');
   } else {
     const { data: all } = await sb.from('gz_auction_teams').select('turn_pos').eq('auction_id', auctionId);
     const next = Math.max(0, ...(all || []).map((r) => r.turn_pos)) + 1;
-    const { error } = await sb.from('gz_auction_teams').insert({ auction_id: auctionId, team_id: teamId, owner_name: owner, purse, turn_pos: posRaw !== null && posRaw >= 1 ? posRaw : next });
+    const { error } = await sb.from('gz_auction_teams').insert({ auction_id: auctionId, team_id: teamId, owner_name: owner, owners, purse, turn_pos: posRaw !== null && posRaw >= 1 ? posRaw : next });
     if (error) back(cid, 'error=3');
+  }
+  // Purane owner ko team se hatao, naye ko team me daalo aur boli list se nikaalo.
+  for (const o of before) {
+    if (o.player_id && !keys.includes(o.player_id)) await sb.from('competition_players').update({ team_id: null }).eq('competition_id', a.competition_id).eq('player_id', o.player_id);
+  }
+  for (const o of owners) {
+    if (!o.player_id) {
+      await sb.from('gz_auction_lots').delete().eq('auction_id', a.id).is('player_id', null).ilike('foreign_name', o.name.replace(/[\\%_]/g, '\\$&'));
+      continue;
+    }
+    await sb.from('gz_auction_lots').delete().eq('auction_id', a.id).eq('player_id', o.player_id);
+    const { data: reg } = await sb.from('competition_players').select('id').eq('competition_id', a.competition_id).eq('player_id', o.player_id).maybeSingle();
+    if (reg) await sb.from('competition_players').update({ team_id: teamId }).eq('id', reg.id);
+    else await sb.from('competition_players').insert({ competition_id: a.competition_id, player_id: o.player_id, team_id: teamId });
   }
   bump(a);
   back(cid, 'ok=1');
@@ -133,6 +164,10 @@ export async function removeAuctionTeam(formData) {
   if (!sb) back(cid, 'error=99');
   const { data: a } = await sb.from('gz_auctions').select('id,status,competition_id').eq('id', String(formData.get('auction_id'))).maybeSingle();
   if (!a || a.status !== 'setup') back(cid, 'error=4');
+  const { data: gone } = await sb.from('gz_auction_teams').select('owners').eq('auction_id', a.id).eq('team_id', String(formData.get('team_id'))).maybeSingle();
+  for (const o of gone?.owners || []) {
+    if (o.player_id) await sb.from('competition_players').update({ team_id: null }).eq('competition_id', a.competition_id).eq('player_id', o.player_id);
+  }
   await sb.from('gz_auction_teams').delete().eq('auction_id', a.id).eq('team_id', String(formData.get('team_id')));
   bump(a);
   back(cid, 'ok=1');
