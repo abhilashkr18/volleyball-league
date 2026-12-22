@@ -4,6 +4,7 @@ import Avatar from '@/components/Avatar';
 import { useAuctionLive } from '@/lib/useAuctionLive';
 import { teamStats, rupee } from '@/lib/auction';
 import AuctionStyles from './AuctionStyles';
+import SoldShare from './SoldShare';
 import AuctionAdminControls from './AuctionAdminControls';
 import AuctionCommentary from './AuctionCommentary';
 
@@ -191,7 +192,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
           {sold.map((l) => {
             const t = teamBy[String(l.sold_team_id)];
             return (
-              <div key={l.id} className="au-item"><Face l={l} /><span className="grow"><b>{nameOf(l)}</b><span className="muted">{[l.skill, t?.teams?.name].filter(Boolean).join(' · ')}</span></span><span className="au-price">{rupee(l.sold_price)}</span></div>
+              <div key={l.id} className="au-item"><Face l={l} /><span className="grow"><b>{nameOf(l)}</b><span className="muted">{[l.skill, t?.teams?.name].filter(Boolean).join(' · ')}</span></span><span className="au-price">{rupee(l.sold_price)}</span><SoldShare compId={a.competition_id} name={nameOf(l)} photo={l.players?.photo_url} team={t?.teams?.name || 'Team'} logo={t?.teams?.logo_url} price={l.sold_price} comp={compName} /></div>
             );
           })}
         </div>
