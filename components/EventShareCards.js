@@ -21,7 +21,7 @@ function Card({ ev, idx }) {
   useEffect(() => {
     if (!vis || !cv.current) return;
     let dead = false;
-    drawEventCard(cv.current, ev, { theme: THEMES[theme], format: fmt, host: location.host }).then((r) => {
+    drawEventCard(cv.current, ev, { theme: THEMES[theme], format: fmt, host: location.host, url: `${location.origin}/events/${ev.id}` }).then((r) => {
       if (!dead && r && !r.aborted) setNote(r.imageOk === false ? 'Event ki photo load nahi hui (CORS), isliye bina photo ka card bana.' : '');
     }).catch(() => setNote('Card nahi ban paya, page refresh karke dekho.'));
     return () => { dead = true; };
