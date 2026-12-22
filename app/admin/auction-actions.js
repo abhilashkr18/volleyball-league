@@ -461,7 +461,7 @@ export async function revertLastResult(auctionId) {
   const lot = done[0];
   if (!lot) return fail('Nothing to take back yet.');
   const wasSold = lot.status === 'sold';
-  const { error } = await sb.from('gz_auction_lots').update({ status: 'live', sold_team_id: null, sold_price: null, resolved_at: null, turn_team_id: null }).eq('id', lot.id);
+  const { error } = await sb.from('gz_auction_lots').update({ status: 'live', sold_team_id: null, sold_price: null, resolved_at: null, turn_team_id: null, rtm_from: null }).eq('id', lot.id);
   if (error) return fail('Could not take it back. Try again.');
   await sb.from('gz_auctions').update({ current_lot_id: lot.id, status: 'live' }).eq('id', a.id);
   if (wasSold) await syncRegistration(sb, a, lot, null);
@@ -480,4 +480,29 @@ export async function setAuctionStatus(auctionId, status) {
   await sb.from('gz_auctions').update({ status }).eq('id', s.a.id);
   bump(s.a);
   return { ok: true };
+}
+
+// RTM: aakhri bike player ko purani team usi daam pe wapas leti hai. Har team ko sirf ek.
+export async function applyRtm(auctionId, teamIdRaw) {
+  const sb = await adminClient();
+  if (!sb) return fail('Not allowed.');
+  const s = await load(sb, auctionId);
+  if (!s) return fail('Auction not found.');
+  const { a } = s;
+  if (!['live', 'completed'].includes(a.status)) return fail('Auction is not live.');
+  if (currentLot(s)) return fail('Agla player shuru ho gaya, ab RTM nahi.');
+  const lot = s.lots.filter((l) => (l.status === 'sold' || l.status === 'unsold') && l.resolved_at).sort((x, y) => new Date(y.resolved_at) - new Date(x.resolved_at))[0];
+  if (!lot || lot.status !== 'sold' || lot.rtm_from != null) return fail('Is player pe RTM nahi lag sakta.');
+  const team = s.teams.find((t) => String(t.team_id) === String(teamIdRaw));
+  if (!team || String(team.team_id) === String(lot.sold_team_id)) return fail('Doosri team chuno.');
+  if (s.lots.some((l) => l.rtm_from != null && String(l.sold_team_id) === String(team.team_id))) return fail('Is team ka RTM use ho chuka hai.');
+  const st = teamStats(s.teams, s.lots)[String(team.team_id)];
+  if (st.count >= Number(a.max_squad) || maxAllowedBid(a, st) < Number(lot.sold_price)) return fail('Is team ke paas paisa ya jagah nahi hai.');
+  const { data: done, error } = await sb.from('gz_auction_lots').update({ sold_team_id: team.team_id, rtm_from: String(lot.sold_team_id) }).eq('id', lot.id).eq('status', 'sold').is('rtm_from', null).select('id');
+  if (error || !done?.length) return fail('RTM nahi laga. Dobara try karo.');
+  await syncRegistration(sb, a, lot, team.team_id);
+  { const n = await pushNames(sb, lot, team.team_id); await aucPush(sb, a, `🃏 RTM! ${n.who} → ${n.team}`, `${rupee(lot.sold_price)} me wapas`); }
+  bump(a);
+  revalidatePath('/players');
+  return { ok: true, msg: 'RTM lag gaya!' };
 }
