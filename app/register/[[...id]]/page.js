@@ -10,18 +10,18 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Registration | Ground Zero Muri' };
 
 const ERR = {
-  closed: 'Registration abhi band hai.',
-  name: 'Poora naam likho (2 se 60 letters).',
-  phone: 'Phone number 10 digit ka sahi likho ya khali chhod do.',
-  emergency: 'Emergency number 10 digit ka sahi likho ya khali chhod do.',
+  closed: 'Registration is Closed Now.',
+  name: 'Write your Full Name(2-60 letters).',
+  phone: 'Please enter a valid 10-digit phone number or leave this field blank..',
+  emergency: 'Please enter a valid 10-digit emergency contact number or leave this field blank..',
   dob: 'Date of birth sahi daalo.',
-  required: 'Saare Required sawalon ke jawab do.',
-  kpl: 'KPL khele ho to kam se kam ek KPL number tick karo.',
+  required: 'Please answer all required questions. Fields marked as required must not be left blank..',
+  kpl: 'If you have played in KPL, please select at least one KPL number..',
   declare: 'Neeche Declaration par tick karna zaroori hai.',
-  code: 'Ye Ground Zero ID nahi mili. Profile me dekh kar sahi ID daalo (jaise GZM-000052).',
-  dup: 'Ye registration pehle hi ho chuka hai (same naam + date of birth, ya same ID).',
-  full: 'Registration full ho gaya.',
-  x: 'Kuch gadbad hui. Dobara try karo.',
+  code: 'This Ground Zero ID was not found. Please check your profile and enter the correct ID (e.g., GZM-000052)..',
+  dup: 'You have already registered. A registration with the same name and date of birth or the same ID already exists..',
+  full: 'Registration is now full. No more registrations are being accepted..',
+  x: 'Something went wrong. Please try again..',
 };
 const ist = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long', timeStyle: 'short' });
 
@@ -101,22 +101,28 @@ export default async function Register({ params, searchParams }) {
       <p style={{ margin: '1rem 0 0' }}><Link href="/auction">← Auction</Link></p>
 
       <section className="rg-hero">
-        <p className="rg-kick">{sport} · PLAYER REGISTRATION</p>
+        <p className="rg-kick">{sport} · {searchParams.as === 'owner' ? 'TEAM OWNER' : 'PLAYER'} REGISTRATION</p>
         <h1 className="rg-title">{comp.name}</h1>
-        <div className="rg-chips">
-          {open ? <span className="rg-chip hot">● REGISTRATION OPEN</span> : <span className="rg-chip">REGISTRATION CLOSED</span>}
-          {w?.auction_at && <span className="rg-chip">🔨 {ist(w.auction_at)}{days !== null && days >= 0 ? ` · ${days === 0 ? 'AAJ!' : `${days} DIN BAAKI`}` : ''}</span>}
-          <span className="rg-chip ok">{pub ? pub.total : 0} REGISTERED</span>
+        <div className="rg-info">
+          <div>{open ? '🟢 Registration chalu hai' : '🔴 Registration band hai'}</div>
+          {w?.auction_at && <div>🔨 Auction: {ist(w.auction_at)}{days !== null && days >= 0 ? ` (${days === 0 ? 'aaj!' : `${days} din baaki`})` : ''}</div>}
+          <div>👥 {pub ? pub.total : 0} player registered</div>
+          {w?.auction_at && <small>Auction ki date badal sakti hai</small>}
         </div>
-        {w?.auction_at && <p className="muted" style={{ margin: 0, fontSize: '.8rem' }}>(auction ki date badal sakti hai)</p>}
         {w?.note && <p className="rg-note">{w.note}</p>}
       </section>
 
       {open && !searchParams.done && /cricket/i.test(sport) && (
-        <div className="rg-chips">
-          <Link href={`/register/${id}`} className={`rg-chip${searchParams.as === 'owner' ? '' : ' hot'}`} style={{ fontSize: '1rem' }}>🏏 PLAYER</Link>
-          <Link href={`/register/${id}?as=owner`} className={`rg-chip${searchParams.as === 'owner' ? ' hot' : ''}`} style={{ fontSize: '1rem' }}>👑 TEAM OWNER</Link>
-        </div>
+        <nav className="rg-tabs">
+          {[['', '🏏 PLAYER', '#22D3EE'], ['owner', '👑 TEAM OWNER', '#FF2D95']].map(([as, label, c]) => {
+            const on = (searchParams.as === 'owner') === (as === 'owner');
+            return (
+              <Link key={label} href={as ? `/register/${id}?as=${as}` : `/register/${id}`} className={on ? 'rg-tab on' : 'rg-tab'} style={{ '--c': c }} aria-current={on ? 'page' : undefined}>
+                <i />{label}
+              </Link>
+            );
+          })}
+        </nav>
       )}
       {open && searchParams.as === 'owner' && /cricket/i.test(sport) ? (
         <OwnerForm comp={id} />
