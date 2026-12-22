@@ -5,6 +5,7 @@ import { useAuctionLive } from '@/lib/useAuctionLive';
 import { teamStats, rupee } from '@/lib/auction';
 import AuctionStyles from './AuctionStyles';
 import SoldShare from './SoldShare';
+import PlayerHistory from './PlayerHistory';
 import AuctionAdminControls from './AuctionAdminControls';
 import AuctionCommentary from './AuctionCommentary';
 
@@ -105,6 +106,7 @@ export default function AuctionRoom({ auctionId, initial, compName, sportName, i
                 </div>
               </div>
             </div>
+            <PlayerHistory lotId={lot.id} />
             <div className="au-bidbox">
               <div>
                 <div className="au-bidlab">{lot.current_bid == null ? 'Opening price' : 'Current bid'}</div>
