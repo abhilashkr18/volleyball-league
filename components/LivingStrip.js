@@ -62,6 +62,9 @@ const CSS = `
 .lv-wx-stats div{padding:.55rem .75rem;border-radius:14px;background:rgba(224,242,254,.07);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);transform:skewX(-4deg)}
 .lv-wx-stats small{display:block;font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#A9BAD2}
 .lv-wx-stats b{font-size:1.25rem}
+.lv-wx-stats .aq{grid-column:1/-1;border-color:var(--ac)}
+.lv-wx-stats .aq b{color:var(--ac)}
+.lv-wx-stats .aq i{font-style:normal;font-size:.8rem;font-weight:800;color:#C7D4E6;margin-left:.4rem}
 .lv-wx-v{display:inline-block;margin:.9rem 0 .4rem;padding:.5rem 1.2rem;border-radius:99px;font-size:1rem;font-weight:900;color:#04121C;background:var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,transparent);transform:skewX(-6deg)}
 .lv-wx-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin:.5rem 0 .8rem;text-align:center}
 .lv-wx-bars div{font-size:.74rem;color:#BFD3EA;font-weight:800;padding:.35rem 0 .3rem;border-radius:12px;background:rgba(224,242,254,.05);border:1px solid rgba(224,242,254,.12)}
@@ -162,6 +165,7 @@ export default async function LivingStrip({ hi }) {
             <div className="lv-wx-stats">
               <div><small>{t('Humidity', 'नमी')}</small><b>💧 {W.humidity}%</b></div>
               <div><small>{t('Wind', 'हवा')}</small><b>🌬️ {W.wind} km/h</b></div>
+              {W.aqi && <div className="aq" style={{ '--ac': W.aqi.c }}><small>{t('Air quality (AQI)', 'हवा की गुणवत्ता (AQI)')}</small><b>😷 {W.aqi.v}<i>{hi ? W.aqi.hi : W.aqi.en} · PM2.5 {W.aqi.pm25}</i></b></div>}
             </div>
           </div>
           <span className="lv-wx-v">{hi ? W.verdict.hi : W.verdict.en}</span>
