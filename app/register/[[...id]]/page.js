@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { skillsFor } from '@/lib/auction';
 import RegisterForm from '@/components/RegisterForm';
+import OwnerForm from '@/components/OwnerForm';
 import { REG_CSS } from '@/lib/gzTheme';
 
 export const dynamic = 'force-dynamic';
@@ -111,7 +112,15 @@ export default async function Register({ params, searchParams }) {
         {w?.note && <p className="rg-note">{w.note}</p>}
       </section>
 
-      {searchParams.done ? (
+      {open && !searchParams.done && /cricket/i.test(sport) && (
+        <div className="rg-chips">
+          <Link href={`/register/${id}`} className={`rg-chip${searchParams.as === 'owner' ? '' : ' hot'}`} style={{ fontSize: '1rem' }}>🏏 PLAYER</Link>
+          <Link href={`/register/${id}?as=owner`} className={`rg-chip${searchParams.as === 'owner' ? ' hot' : ''}`} style={{ fontSize: '1rem' }}>👑 TEAM OWNER</Link>
+        </div>
+      )}
+      {open && searchParams.as === 'owner' && /cricket/i.test(sport) ? (
+        <OwnerForm comp={id} />
+      ) : searchParams.done ? (
         <div className="rg-ticket">
           <p className="big">✅ REGISTRATION DONE!</p>
           <p style={{ margin: '.3rem 0 0' }}>Tumhara registration number</p>
