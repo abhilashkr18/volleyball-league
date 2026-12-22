@@ -133,7 +133,7 @@ export default async function Tournament({ params, searchParams }) {
         <h1 className="ax-h1">{comp.name}</h1>
         <p className="ax-sub">{[comp.venue, comp.start_date && `${dt(comp.start_date)}${comp.end_date ? ' – ' + dt(comp.end_date) : ''}`].filter(Boolean).join(' · ')}</p>
         <nav className="tn-tabs">
-          {TABS.map(([k, l]) => <Link key={k} href={`${base}?tab=${k}`} className={k === tab ? 'on' : ''}>{l}</Link>)}
+          {TABS.map(([k, l]) => <Link key={k} href={`${base}?tab=${k}`} className={k === tab ? 'on' : ''}>{l}</Link>)}<Link href={`${base}/vasool`}>💰 Vasool meter</Link>
         </nav>
         {body}
       </div>
