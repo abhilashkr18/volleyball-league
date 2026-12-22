@@ -85,7 +85,7 @@ export default async function AdminAuctionStep({ params, searchParams }) {
   if (S.k === 'teams') {
     const [{ data: ctTeams }, { data: aTeams }] = await Promise.all([
       sb.from('teams').select('id,name').eq('competition_id', comp.id).order('created_at'),
-      sb.from('gz_auction_teams').select('id,team_id,owner_name,purse,turn_pos').eq('auction_id', a.id),
+      sb.from('gz_auction_teams').select('id,team_id,owner_name,owners,purse,turn_pos').eq('auction_id', a.id),
     ]);
     const inAuction = Object.fromEntries((aTeams || []).map((t) => [String(t.team_id), t]));
     const allocated = (aTeams || []).reduce((n, t) => n + Number(t.purse || 0), 0);
@@ -114,9 +114,18 @@ export default async function AdminAuctionStep({ params, searchParams }) {
                 <input type="hidden" name="team_id" value={t.id} />
                 <h3>{t.name} <span className="muted" style={{ fontSize: '.9rem', fontFamily: 'var(--font-body)' }}>· {x ? 'in auction' : 'not added'}</span></h3>
                 <div className="row">
-                  <div><label>Owner</label><input name="owner_name" defaultValue={x?.owner_name ?? ''} placeholder="Owner name" /></div>
                   <div><label>Purse (₹)</label><input name="purse" type="number" min="0" defaultValue={x?.purse ?? ''} required /></div>
                 </div>
+                {[0, 1].map((n) => {
+                  const o = x?.owners?.[n];
+                  const guest = o ? (o.code ? '' : o.name) : (n === 0 && !x?.owners?.length ? x?.owner_name ?? '' : '');
+                  return (
+                    <div key={n} className="row">
+                      <div><label>Owner {n + 1} ID{n ? ' (optional)' : ''}</label><input name={`owner${n + 1}_code`} defaultValue={o?.code ?? ''} placeholder="GZM ID" /></div>
+                      <div><label>ya guest ka naam</label><input name={`owner${n + 1}_name`} defaultValue={guest} placeholder="Bahar ke owner ka naam" /></div>
+                    </div>
+                  );
+                })}
                 <label>Turn no.</label>
                 <input name="turn_pos" type="number" min="1" defaultValue={x?.turn_pos ?? ''} placeholder="auto" />
                 <p style={{ marginBottom: 0 }}><button type="submit" disabled={locked}>{x ? '💾 Save team' : '➕ Add team to auction'}</button></p>
