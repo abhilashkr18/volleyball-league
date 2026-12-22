@@ -38,6 +38,7 @@ export default async function EventPage({ params }) {
       <div className="ev-top">
         <Link className="ev-pill" href="/events">← All events</Link>
         {isAdmin && <Link className="ev-pill edit" href={`/admin/events/${e.id}`}>✏️ Edit this event</Link>}
+        {isAdmin && <Link className="ev-pill" href={`/admin/events/share?e=${e.id}`}>📸 Share card</Link>}
       </div>
       {e.image_url && <div className="ev-frame"><Avatar thumb="md" src={e.image_url} alt={e.title} /></div>}
       {p?.kind && <span className="ev-kindtag">{k.icon} {k.label}</span>}
