@@ -19,6 +19,7 @@ export default async function AdminEvents({ searchParams }) {
     <main className="wrap" style={{ maxWidth: 720 }}>
       <p><Link href="/admin">← Admin</Link></p>
       <h1>Events</h1>
+      <p><Link className="btn" href="/admin/events/share" style={{ display: 'inline-block', background: 'linear-gradient(90deg,#22D3EE,#A855F7,#F472B6)', color: '#05060a', fontWeight: 800, padding: '.7rem 1.1rem', borderRadius: 10, textDecoration: 'none' }}>📸 Instagram Share Cards</Link></p>
       {searchParams.error && <div className="err">{ERRORS[searchParams.error] || 'Something went wrong.'}</div>}
       <form action={addEvent} className="panel">
         <h3>Add event</h3>
