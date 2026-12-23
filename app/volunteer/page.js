@@ -39,6 +39,7 @@ export default async function VolunteerHome() {
         <Link href="/volunteer/ground" className="vl-btn alt" style={{ marginBottom: '.5rem' }}>🏟 Ground status, diary and equipment</Link>
         {me.perms.includes('khabar') ? <Link href="/volunteer/khabar" className="vl-btn" style={{ marginBottom: '.5rem' }}>📰 Write Khabar stories</Link> : null}
         {me.perms.includes('events') ? <Link href="/volunteer/events" className="vl-btn" style={{ marginBottom: '.5rem' }}>📅 Add events</Link> : null}
+        {me.kind === 'VP' ? <Link href="/volunteer/academy" className="vl-btn alt" style={{ marginBottom: '.5rem' }}>🎓 Academy: attendance and skills</Link> : null}
         {me.perms.includes('score') ? <Link href="/volunteer/score" className="vl-btn" style={{ marginBottom: '.5rem' }}>🎯 Score matches</Link> : null}
       </section>
 
