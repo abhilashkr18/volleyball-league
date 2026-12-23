@@ -33,6 +33,7 @@ export default async function Dashboard() {
         <div className="cat"><h3>Trophy Room</h3><Link className="btn" href="/admin/trophies">Manage trophies</Link></div>
         <div className="cat"><h3>Kasigoda Khabar</h3><Link className="btn" href="/admin/khabar">Manage stories</Link></div>
   <div className="cat"><h3>GZ Arena</h3><Link className="btn" href="/admin/arena">Manage Arena</Link></div>
+  <div className="cat"><h3>Analytics</h3><Link className="btn" href="/admin/analytics">Visitors and sponsors</Link></div>
   <div className="cat"><h3>Characters</h3><Link className="btn" href="/admin/characters">Player characters</Link></div>
   <div className="cat"><h3>Live Stream</h3><Link className="btn" href="/admin/overlay">Stream Overlay</Link></div>
   <div className="cat"><h3>Awards Night</h3><Link className="btn" href="/admin/awards-night">Manage Awards Night</Link></div>
