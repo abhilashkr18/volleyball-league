@@ -31,6 +31,7 @@ export default function RootLayout({ children }) {
             <nav className="menu" aria-label="Main">
               <Link href="/">Home</Link>
               <VolNav />
+              <Link href="/academy">🎓 GZ Academy</Link>
               <Link href="/auction">Auction <AuctionNavBadge /></Link>
               <Link href="/kpl">KPL</Link>
               <Link href="/tournaments">Tournaments</Link>
