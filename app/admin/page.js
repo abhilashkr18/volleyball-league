@@ -39,6 +39,7 @@ export default async function Dashboard() {
   <div className="cat"><h3>Club Fund</h3><Link className="btn" href="/admin/fund">Manage fund</Link></div>
         <div className="cat"><h3>Ground</h3><Link className="btn" href="/admin/ground">Status, diary, equipment</Link></div>
         <div className="cat"><h3>Volunteers</h3><Link className="btn" href="/admin/volunteers">Manage volunteers</Link></div>
+        <div className="cat"><h3>GZ Academy</h3><Link className="btn" href="/admin/academy">Manage Academy</Link></div>
         <div className="cat"><h3>Fantasy League</h3><Link className="btn" href="/admin/fantasy">Approve and coins</Link></div>
         <div className="cat"><h3>Certificates</h3><Link className="btn" href="/admin/certificates">Make certificates</Link></div>
         <div className="cat"><h3>QR posters</h3><Link className="btn" href="/admin/qr">Make QR posters</Link></div>
