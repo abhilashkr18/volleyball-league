@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -66,9 +67,8 @@ export default function MobileMenu() {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <button type="button" className="mm-fab" aria-label="Menu kholo" aria-expanded={open} onClick={() => setOpen(true)}>
         <span /><span /><span />
-        <em>MENU</em>
       </button>
-      {open && (
+      {open && createPortal(
         <div className="mm-sheet" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="mm-top">
             <b>GROUND ZERO <i>MURI</i></b>
@@ -86,7 +86,8 @@ export default function MobileMenu() {
               );
             })}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -97,12 +98,12 @@ const CSS = `
 .mm-root{display:none}
 @media (max-width:820px){
 .mm-root{display:block}
-.mm-fab{position:fixed;right:14px;bottom:18px;z-index:9990;width:64px;height:64px;border-radius:20px;border:2.5px solid #22D3EE;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;
- background:linear-gradient(145deg,#1b0b3a,#071a3a);box-shadow:0 0 0 3px rgba(34,211,238,.18),0 8px 0 #0a1230,0 12px 28px rgba(34,211,238,.45);transform:rotate(-3deg);animation:mmPulse 2.6s ease-in-out infinite}
-.mm-fab span{display:block;width:30px;height:4px;border-radius:3px;background:linear-gradient(90deg,#22D3EE,#F472B6)}
-.mm-fab em{font-style:normal;font-family:var(--font-head),Impact,sans-serif;font-size:.62rem;letter-spacing:.14em;color:#E0F2FE;margin-top:1px}
-.mm-fab:active{transform:rotate(-3deg) translateY(4px);box-shadow:0 3px 0 #0a1230,0 6px 18px rgba(34,211,238,.4)}
-@keyframes mmPulse{0%,100%{box-shadow:0 0 0 3px rgba(34,211,238,.18),0 8px 0 #0a1230,0 12px 28px rgba(34,211,238,.4)}50%{box-shadow:0 0 0 8px rgba(244,114,182,.14),0 8px 0 #0a1230,0 12px 38px rgba(244,114,182,.55)}}
+.mm-root{display:block;flex:0 0 auto;position:sticky;left:0;z-index:5;margin-right:8px}
+.mm-fab{width:50px;height:46px;border-radius:12px;border:2.5px solid #22D3EE;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;
+ background:linear-gradient(145deg,#1b0b3a,#071a3a);box-shadow:0 4px 0 #0a1230,0 6px 16px rgba(34,211,238,.5);animation:mmPulse 2.6s ease-in-out infinite}
+.mm-fab span{display:block;width:26px;height:4px;border-radius:3px;background:linear-gradient(90deg,#22D3EE,#F472B6)}
+.mm-fab:active{transform:translateY(3px);box-shadow:0 1px 0 #0a1230}
+@keyframes mmPulse{0%,100%{box-shadow:0 4px 0 #0a1230,0 6px 14px rgba(34,211,238,.4)}50%{box-shadow:0 4px 0 #0a1230,0 6px 22px rgba(244,114,182,.7)}}
 .mm-sheet{position:fixed;inset:0;z-index:9999;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 40px;
  background:radial-gradient(900px 500px at 100% 0,rgba(236,72,153,.28),transparent 60%),radial-gradient(800px 500px at 0 100%,rgba(34,211,238,.25),transparent 60%),#050816;animation:mmIn .22s ease-out}
 @keyframes mmIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
