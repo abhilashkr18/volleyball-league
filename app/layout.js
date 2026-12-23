@@ -30,6 +30,7 @@ export default function RootLayout({ children }) {
           <div className="wrap">
             <Link href="/" aria-label="Ground Zero Muri home"><img className="logo-img" src="/logo.jpg" alt="Ground Zero Muri" /></Link>
             <nav className="menu" aria-label="Main">
+              <MobileMenu />
               <Link href="/">Home</Link>
               <VolNav />
               <Link href="/academy">🎓 GZ Academy</Link>
@@ -62,7 +63,6 @@ export default function RootLayout({ children }) {
           </div>
         </header>
         <BackButton />
-        <MobileMenu />
         {children}
         <footer className="foot">
           <FooterNeon />
