@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import Countdown from '@/components/Countdown';
 import { STATES } from '@/lib/groundStates';
 import { loadWeather, analyse } from '@/lib/weather';
+import GzWinMeter from '@/components/GzWinMeter';
 
 const HI_STATE = { open: 'ग्राउंड खुला है', closed: 'ग्राउंड बंद है', wet: 'ग्राउंड गीला है', practice: 'प्रैक्टिस चल रही है', event: 'मैच या इवेंट चल रहा है' };
 
@@ -195,6 +196,7 @@ export default async function LivingStrip({ hi }) {
               <div className="lv-sc"><b>{cur.points_a} - {cur.points_b}</b><span>{t('Set', 'सेट')} {cur.set_number} · {t('sets', 'सेट जीते')} {wa}-{wb}</span></div>
             ) : null}
             <div className="lv-sub">{meta(m)}</div>
+            {m.cr_overs ? <GzWinMeter id={m.id} compact graph={false} /> : null}
             <span className="lv-go">{t('Watch the live score →', 'लाइव स्कोर देखें →')}</span>
           </Link>
         );
