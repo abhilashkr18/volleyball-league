@@ -1,4 +1,5 @@
 import FestivalLayer from '@/components/FestivalLayer';
+import PageTracker from '@/components/PageTracker';
 import { loadFestivals, pickFestival, safeColor } from '@/lib/festivals';
 
 // Wraps every page. Shows the festival banner (if today is a festival) above the page content.
@@ -7,6 +8,7 @@ export default async function Template({ children }) {
   try { pick = pickFestival(await loadFestivals()); } catch {}
   return (
     <>
+      <PageTracker />
       {pick ? (
         <FestivalLayer
           id={pick.key}
