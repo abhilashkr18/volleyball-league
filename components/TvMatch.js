@@ -6,6 +6,7 @@ import { createBrowserClient } from '@supabase/ssr';
 import { matchState, ballLabel, ballTotal, isLegal, oversText } from '@/lib/cricket';
 import { LANGS } from '@/lib/cricketPhrases';
 import { newLines, resultLine, ballKey } from '@/lib/cricketVoice';
+import BatsmanEntry from '@/components/BatsmanEntry';
 import { SoundButton, useCricketSound, useSetsSound } from '@/components/SoundBits';
 
 const S = (x) => (x == null ? '' : String(x));
@@ -156,6 +157,7 @@ export default function TvMatch({ match, initialBalls, names, initialSets }) {
     <div className="tm">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {head}
+      {!done && <BatsmanEntry sb={sb} match={match} names={names} balls={balls} />}
       <section className="tm-board">
         {[A, B].map((t, i) => {
           const s = started ? innOf(S(t.id)) : null;
