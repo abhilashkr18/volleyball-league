@@ -98,7 +98,7 @@ const CSS = `
 .mm-root{display:none}
 @media (max-width:820px){
 .mm-root{display:block}
-.mm-root{display:block;flex:0 0 auto;position:sticky;left:0;z-index:5;margin-right:8px}
+.mm-root{display:block;flex:0 0 auto;order:-99999 !important;position:sticky;left:0;z-index:50;margin:0 8px 0 0;padding:0 6px 0 0;background:linear-gradient(90deg,rgba(5,8,22,.92) 70%,transparent)}
 .mm-fab{width:50px;height:46px;border-radius:12px;border:2.5px solid #22D3EE;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;
  background:linear-gradient(145deg,#1b0b3a,#071a3a);box-shadow:0 4px 0 #0a1230,0 6px 16px rgba(34,211,238,.5);animation:mmPulse 2.6s ease-in-out infinite}
 .mm-fab span{display:block;width:26px;height:4px;border-radius:3px;background:linear-gradient(90deg,#22D3EE,#F472B6)}
