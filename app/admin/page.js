@@ -26,6 +26,7 @@ export default async function Dashboard() {
           <div className="cat"><h3>About section</h3><Link className="btn" href="/admin/about">Manage About</Link></div>
         <div className="cat"><h3>Team owners</h3><Link className="btn" href="/admin/owners">Owner registrations</Link></div>
         <div className="cat"><h3>Seva coin</h3><Link className="btn" href="/admin/seva">Coin do</Link></div>
+        <div className="cat"><h3>Theme songs</h3><Link className="btn" href="/admin/songs">Gaana lagao</Link></div>
         <div className="cat"><h3>KPL</h3><Link className="btn" href="/admin/kpl">Manage KPL</Link></div>
         <div className="cat"><h3>Awards</h3><Link className="btn" href="/admin/awards">Manage awards</Link></div>
         <div className="cat"><h3>Hall of Fame</h3><Link className="btn" href="/admin/hall-of-fame">Manage Hall of Fame</Link></div>
