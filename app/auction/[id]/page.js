@@ -31,7 +31,9 @@ export default async function AuctionPage({ params }) {
         <Link href={`/auction/${comp.id}/top5`}>🏆 Top 5</Link>
         <Link href={`/auction/${comp.id}/warroom`}>⚔️ War room</Link>
         <Link href={`/auction/${comp.id}/andaza`}>🎯 Boli ka andaza</Link>
+        <Link href={`/auction/${comp.id}/owner`}>👑 Owners</Link>
         {isAdmin && <Link href={`/admin/auctions/${comp.id}`}>Open control panel</Link>}
+        {isAdmin && <Link href={`/admin/owner-room/${comp.id}`}>Owner PIN aur ON/OFF</Link>}
       </p>
       <AuctionRoom auctionId={a.id} initial={initial} compName={comp.name} sportName={comp.sports?.name} isAdmin={false} />
     </main>
