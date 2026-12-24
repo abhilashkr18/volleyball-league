@@ -36,9 +36,9 @@ export default function RegisterForm({ action, comp, cricket, skills, error, err
     setAge(a >= 0 ? String(a) : '');
   };
   return (
-    <form action={action} className="rf">
+    <form id="rf-form" action={action} className="rf" style={{ scrollMarginTop: 70 }}>
       <style dangerouslySetInnerHTML={{ __html: FORM_CSS }} />
-      {error && <div className="err">{errors[error] || errors.x}</div>}
+      {error && <div className="err" role="alert" style={{ fontWeight: 800, fontSize: '1.05rem', border: '3px solid #ff4d6d', padding: '.9rem' }}>❌ REGISTRATION NAHI HUI<br />{errors[error] || errors.x}</div>}
       <input type="hidden" name="comp" value={comp} />
 
       <div className="rf-sec s1">
