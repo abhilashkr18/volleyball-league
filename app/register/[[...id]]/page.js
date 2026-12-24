@@ -19,7 +19,10 @@ const ERR = {
   kpl: 'If you have played in KPL, please select at least one KPL number..',
   declare: 'Neeche Declaration par tick karna zaroori hai.',
   code: 'This Ground Zero ID was not found. Please check your profile and enter the correct ID (e.g., GZM-000052)..',
-  dup: 'You have already registered. A registration with the same name and date of birth or the same ID already exists..',
+  dup: 'This person is already registered (same name and date of birth, or same Ground Zero ID).',
+  dup_person: 'Is naam aur date of birth se registration pehle hi ho chuki hai. Check karo ki ye bacha pehle register to nahi hua. Naam ya DOB galat likha ho to sahi karke dobara bharo.',
+  dup_code: 'Is Ground Zero ID se registration pehle hi ho chuki hai. Ho sakta hai ID galat likhi ho. Profile me dekh ke sahi ID daalo.',
+  dup_phone: 'Is mobile number se registration pehle hi ho chuki hai.',
   full: 'Registration is now full. No more registrations are being accepted..',
   x: 'Something went wrong. Please try again..',
 };
@@ -40,7 +43,9 @@ async function submit(fd) {
   };
   const { data } = await sb.rpc('reg_submit', { p_comp: comp, p: payload });
   if (data && data.id) redirect(`/register/${comp}?done=${data.id}&o=${data.outside ? 1 : 0}`);
-  redirect(`/register/${comp}?error=${(data && data.error) || 'x'}`);
+  const err = data && data.error ? String(data.error) : 'x';
+  const key = err === 'dup' && data.field ? `dup_${String(data.field).replace(/[^a-z]/g, '')}` : err;
+  redirect(`/register/${comp}?error=${key}#rf-form`);
 }
 
 const Marq = ({ text }) => (
