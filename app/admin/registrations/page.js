@@ -61,16 +61,26 @@ async function approveAll(fd) {
 }
 
 const box = { width: '100%', font: 'inherit', padding: '.6rem', borderRadius: 8, border: '1px solid #3A3A40', background: '#0A0A0B', color: 'inherit' };
+const WHY = {
+  dup_code: 'This GZM ID is already registered (maybe a wrong ID was typed)', dup_person: 'Same name and date of birth already registered', dup_phone: 'Same phone already registered',
+  dup: 'Already registered', closed: 'Registration was closed', name: 'Name not valid', dob: 'Date of birth not valid', phone: 'Phone number not valid',
+  emergency: 'Emergency number not valid', required: 'A required question was left blank', kpl: 'KPL number not selected', declare: 'Declaration not ticked',
+  code: 'GZM ID not found', full: 'Registration was full',
+};
+const whyOf = (a) => WHY[a.reason === 'dup' && a.field ? `dup_${a.field}` : a.reason] || a.reason || '-';
 const ST = { pending: '⏳ Pending', approved: '✅ Approved', rejected: '❌ Rejected' };
 
 export default async function AdminRegistrations({ searchParams }) {
   const sb = await guard();
   const host = headers().get('host') || '';
-  const [{ data: comps }, { data: wins, error: e1 }, { data: regs }] = await Promise.all([
+  const [{ data: comps }, { data: wins, error: e1 }, { data: regs }, { data: atts }] = await Promise.all([
     sb.from('competitions').select('id,name,sports(name)').order('name').limit(60),
     sb.from('reg_windows').select('*'),
     sb.from('registrations').select('*').order('id', { ascending: false }).limit(800),
+    sb.from('reg_attempts').select('*').order('id', { ascending: false }).limit(300),
   ]);
+  const A = {};
+  (atts || []).forEach((a) => { (A[a.competition_id] = A[a.competition_id] || []).push(a); });
   const W = Object.fromEntries((wins || []).map((x) => [x.competition_id, x]));
   const R = {};
   (regs || []).forEach((r) => { (R[r.competition_id] = R[r.competition_id] || []).push(r); });
@@ -88,9 +98,10 @@ export default async function AdminRegistrations({ searchParams }) {
       {list.map((c) => {
         const id = String(c.id); const w = W[id] || {}; const rows = R[id] || [];
         const pend = rows.filter((r) => r.status === 'pending').length;
+        const tries = A[id] || [];
         return (
           <details key={id} className="panel" open={!!W[id] || rows.length > 0}>
-            <summary style={{ cursor: 'pointer', fontWeight: 800 }}>{c.name} <span className="muted">· {c.sports?.name} · {rows.length} registrations{pend ? ` · ${pend} pending` : ''}{w.is_open ? ' · 🟢 OPEN' : ''}</span></summary>
+            <summary style={{ cursor: 'pointer', fontWeight: 800 }}>{c.name} <span className="muted">· {c.sports?.name} · {rows.length} registrations{pend ? ` · ${pend} pending` : ''}{tries.length ? ` · ${tries.length} rejected tries` : ''}{w.is_open ? ' · 🟢 OPEN' : ''}</span></summary>
             <form action={saveWindow} style={{ marginTop: '.6rem' }}>
               <input type="hidden" name="comp" value={id} />
               <label><input type="checkbox" name="is_open" defaultChecked={!!w.is_open} style={{ width: 'auto' }} /> Registration open hai</label>
@@ -111,6 +122,20 @@ export default async function AdminRegistrations({ searchParams }) {
               </p>
             </form>
             {pend > 0 && <form action={approveAll}><input type="hidden" name="comp" value={id} /><button type="submit">✅ Sab {pend} pending approve karo</button></form>}
+
+            {tries.length > 0 && (
+              <details style={{ marginTop: '.8rem', borderTop: '1px solid var(--line)', paddingTop: '.7rem' }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 800 }}>🚫 Rejected tries ({tries.length})</summary>
+                <p className="muted" style={{ margin: '.4rem 0' }}>People who pressed Register but were stopped, and why. If a real person is here, ask them to register again with the correct details.</p>
+                {tries.slice(0, 40).map((a) => (
+                  <p key={a.id} style={{ margin: '0 0 .5rem', padding: '.5rem', borderRadius: 8, background: 'rgba(255,255,255,.05)' }}>
+                    <b>{a.name || '(no name)'}</b> <span className="muted">· {new Date(a.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</span><br />
+                    <span style={{ color: '#FDA4AF' }}>{whyOf(a)}</span>
+                    <span className="muted">{a.phone ? ` · 📞 ${a.phone}` : ''}{a.player_code ? ` · ${a.player_code}` : ''}{a.dob ? ` · DOB ${a.dob}` : ''}</span>
+                  </p>
+                ))}
+              </details>
+            )}
 
             {rows.map((r) => (
               <form key={r.id} action={updateReg} style={{ borderTop: '1px solid var(--line)', marginTop: '.8rem', paddingTop: '.7rem' }}>
