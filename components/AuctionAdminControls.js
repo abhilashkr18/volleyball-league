@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { nextLot, placeBid, passTurn, markSold, markUnsold, undoLastBid, revertLastResult, setAuctionStatus, applyRtm } from '@/app/admin/auction-actions';
 import { minBidFor, maxAllowedBid, rupee } from '@/lib/auction';
+import AdminMic from './AdminMic';
 
 const CHIPS = [100, 500, 1000, 2000, 5000];
 
@@ -104,6 +105,8 @@ export default function AuctionAdminControls({ a, lot, teamBy, stats, lots, refr
           <button className="go" disabled={busy || !rtmList.includes(rtmTeam)} onClick={() => { if (window.confirm(`${tn(rtmTeam)} RTM lagaye?`)) run(applyRtm, a.id, rtmTeam); }}>RTM LAGAO</button>
         </div>
       )}
+
+      <AdminMic />
 
       <div className="row" style={{ marginTop: '.9rem' }}>
         {a.status === 'live' && lot && lot.current_bid != null && <button className="danger" disabled={busy} onClick={() => run(undoLastBid, a.id)}>↩ Undo last bid</button>}
