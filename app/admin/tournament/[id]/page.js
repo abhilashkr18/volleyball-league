@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import TeamRename from '@/components/TeamRename';
 import { supabaseServer } from '@/lib/supabase/server';
 import { AX_CSS } from '@/lib/gzTheme';
 import { T_ERR, TCSS } from '@/lib/tournament';
@@ -82,6 +83,8 @@ export default async function AdminTournament({ params, searchParams }) {
         <input id="pot_name" name="pot_name" defaultValue={t.pot_name || ''} />
         <p><button type="submit">Save</button></p>
       </form>
+
+      <TeamRename cid={String(id)} teams={teams || []} />
 
       <form action={saveTournamentTeams} className="ax-card">
         <h3>Teams: group, qualify, points edit</h3>
