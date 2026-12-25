@@ -313,7 +313,12 @@ export async function nextLot(auctionId) {
     bump(a);
     return { ok: true, done: true, msg: 'Auction complete. All players are done.' };
   }
-  const lot = pool[Math.floor(Math.random() * pool.length)]; // random order
+  // Pehle saare A, phir B, phir C...; ek category ke andar random. Bina category wale aakhir me.
+  const catOf = (l) => String(l.skill || '').split(' · ').pop().trim().toUpperCase();
+  const rank = (l) => (/^[A-D]$/.test(catOf(l)) ? catOf(l).charCodeAt(0) : 999);
+  const best = Math.min(...pool.map(rank));
+  const set = pool.filter((l) => rank(l) === best);
+  const lot = set[Math.floor(Math.random() * set.length)];
   const orderNo = Math.max(0, ...s.lots.map((l) => l.order_no || 0)) + 1;
   const order = orderOf(s.teams);
   const done = s.lots.filter((l) => l.status === 'sold' || l.status === 'unsold').length;
