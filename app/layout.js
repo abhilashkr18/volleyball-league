@@ -34,6 +34,7 @@ export default function RootLayout({ children }) {
               <Link href="/">Home</Link>
               <VolNav />
               <Link href="/academy">🎓 GZ Academy</Link>
+              <Link href="/alumni">🎖 Alumni</Link>
               <Link href="/padhai">📚 Padhai</Link>
               <Link href="/auction">Auction <AuctionNavBadge /></Link>
               <Link href="/kpl">KPL</Link>
