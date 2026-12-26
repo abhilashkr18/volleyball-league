@@ -7,6 +7,7 @@ import Reveal from '@/components/Reveal';
 import Tilt from '@/components/Tilt';
 import Coverflow from '@/components/Coverflow';
 import KplOne from '@/components/KplOne';
+import HomeBoard from '@/components/HomeBoard';
 import LivingStrip from '@/components/LivingStrip';
 
 export const dynamic = 'force-dynamic';
@@ -166,6 +167,8 @@ export default async function Home({ searchParams }) {
             </Tilt>
           ))}
         </section>
+
+        <Reveal><HomeBoard t={t} hi={hi} sports={sportList.length} /></Reveal>
 
         <Reveal>
           <div className="hm-h"><span className="k">{t('01 · Play', '01 · खेलो')}</span><h2>{hi ? <>हमारे <em>खेल</em></> : <>Our <em>Sports</em></>}</h2><p>{t('Multiple games. One community.', 'कई खेल। एक समुदाय।')}</p></div>
