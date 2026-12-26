@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // SAT_TILE_MAX: satellite photos for a village usually exist only up to this zoom; beyond it we just enlarge them
 const SAT_TILE_MAX = 17;
-const VIEW_MAX = 19;
+const VIEW_MAX = 20;
 const HOME = { lat: 23.36, lng: 85.88 };
 const LAYERS = {
   map: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, credit: '© OpenStreetMap contributors' },
@@ -154,6 +154,7 @@ export default function GzMap({ pins = [], mode = 'view', picked = null, onPick,
   }
 
   const showNames = view.zoom >= 16;
+  const av = Math.round(clamp(20 + (view.zoom - 14) * 7, 24, 46));
   const list = [...pins].sort((a, b) => b.lat - a.lat).map((p) => ({ ...p, X: sx(mx(p.lng, tz)), Y: sy(my(p.lat, tz)) }));
   const selPin = sel ? list.find((p) => p.code === sel) : null;
 
@@ -171,7 +172,7 @@ export default function GzMap({ pins = [], mode = 'view', picked = null, onPick,
           if (p.X < -80 || p.X > size.w + 80 || p.Y < -80 || p.Y > size.h + 120) return null;
           const on = sel === p.code;
           return (
-            <div key={p.code} className={'gm-pin' + (on ? ' on' : '')} style={{ left: p.X, top: p.Y, zIndex: on ? 999 : Math.round(p.Y) }}
+            <div key={p.code} className={'gm-pin' + (on ? ' on' : '')} style={{ left: p.X, top: p.Y, zIndex: on ? 999 : Math.round(p.Y), '--av': av + 'px' }}
               onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setSel(on ? null : p.code); }}>
               <div className="gm-av">{p.photo ? <img src={p.photo} alt="" draggable={false} /> : <span>{(p.name || '?')[0]}</span>}</div>
               <i />
@@ -214,7 +215,7 @@ const CSS = `
 .gm-box{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
 .gm-t{position:absolute;max-width:none;pointer-events:none}
 .gm-pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:flex;flex-direction:column;align-items:center}
-.gm-av{width:42px;height:42px;border-radius:50%;border:3px solid #22D3EE;background:#0b1220;overflow:hidden;box-shadow:0 0 0 2px #0b1220,0 0 14px rgba(34,211,238,.9);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.gm-av{width:var(--av,42px);height:var(--av,42px);border-radius:50%;border:3px solid #22D3EE;background:#0b1220;overflow:hidden;box-shadow:0 0 0 2px #0b1220,0 0 14px rgba(34,211,238,.9);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
 .gm-av img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .gm-pin i{width:0;height:0;border:7px solid transparent;border-top:9px solid #22D3EE;margin-top:-1px}
 .gm-pin.on .gm-av{border-color:#FBBF24;box-shadow:0 0 0 2px #0b1220,0 0 18px #FBBF24;transform:scale(1.2)}
