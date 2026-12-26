@@ -77,3 +77,14 @@ export async function fantasySave(input) {
   if (data.ok) { revalidatePath('/fantasy'); revalidatePath('/fantasy/me'); revalidatePath(`/fantasy/${input.matchId}`); }
   return data;
 }
+
+// Predict the winner of a match before it starts (+30 coins; +100 more when the pick wins).
+export async function fantasyPredict(input) {
+  const t = getToken();
+  if (!t) return { ok: false, error: 'auth' };
+  const sb = supabaseServer();
+  const { data, error } = await sb.rpc('gz_fantasy_predict', { p_token: t, p_match: String((input && input.matchId) || ''), p_team: String((input && input.teamId) || '') });
+  if (error || !data) return { ok: false, error: 'fail' };
+  if (data.ok) { revalidatePath('/fantasy'); revalidatePath('/fantasy/me'); revalidatePath(`/fantasy/${input.matchId}`); }
+  return data;
+}
