@@ -1,10 +1,13 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+// SAT_TILE_MAX: satellite photos for a village usually exist only up to this zoom; beyond it we just enlarge them
+const SAT_TILE_MAX = 17;
+const VIEW_MAX = 19;
 const HOME = { lat: 23.36, lng: 85.88 };
 const LAYERS = {
   map: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, max: 19, credit: '© OpenStreetMap contributors' },
-  sat: { url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, max: 19, credit: 'Imagery © Esri, Maxar, Earthstar Geographics' },
+  sat: { url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, max: SAT_TILE_MAX, credit: 'Imagery © Esri, Maxar, Earthstar Geographics' },
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mx = (lng, z) => ((lng + 180) / 360) * 256 * 2 ** z;
@@ -60,7 +63,7 @@ export default function GzMap({ pins = [], mode = 'view', picked = null, onPick,
   }, [flyTo]);
 
   const L = LAYERS[layer];
-  const maxZ = L.max + 1;
+  const maxZ = VIEW_MAX;
   const tz = clamp(Math.floor(view.zoom), 2, L.max);
   const s = 2 ** (view.zoom - tz);
   const cx = mx(view.lng, tz), cy = my(view.lat, tz);
