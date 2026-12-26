@@ -14,6 +14,7 @@ import AdminLink from '@/components/AdminLink';
 import PushBell from '@/components/PushBell';
 import VolNav from '@/components/VolNav';
 import MobileMenu from '@/components/MobileMenu';
+import FullPage from '@/components/FullPage';
 
 const body = Barlow({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-body' });
 const head = Anton({ subsets: ['latin'], weight: '400', variable: '--font-head' });
@@ -65,6 +66,7 @@ export default function RootLayout({ children }) {
           </div>
         </header>
         <BackButton />
+        <FullPage />
         {children}
         <footer className="foot">
           <FooterNeon />
