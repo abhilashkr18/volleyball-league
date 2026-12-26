@@ -27,63 +27,83 @@ const CSS = `
 .lv-live{--c:#F43F5E;animation:lvglow 1.6s ease-in-out infinite}
 .lv-next{--c:#22D3EE}
 .lv-res{--c:#F5B820}
-.lv-pulse{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));padding:.3rem .5rem}
-.lv-p{--c:#A855F7;position:relative;display:block;overflow:hidden;text-decoration:none;color:#fff;min-height:150px;padding:1.1rem 1.2rem 1rem 1.4rem;border-radius:20px;border:2.5px solid var(--c);border-bottom-width:7px;background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--c) 40%,transparent),transparent 58%),linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,#0a1530),#060c1d 78%);transform:skewX(-5deg);box-shadow:0 0 22px color-mix(in srgb,var(--c) 32%,transparent);transition:transform .25s,box-shadow .25s;animation:lvpulse 3.4s ease-in-out infinite}
-.lv-p:nth-child(2){animation-delay:-1.1s}.lv-p:nth-child(3){animation-delay:-2.2s}
-.lv-p:hover{transform:skewX(-5deg) translateY(-7px) scale(1.02);box-shadow:0 0 46px color-mix(in srgb,var(--c) 70%,transparent),0 20px 30px -18px #000}
-.lv-p>*{position:relative;z-index:1;transform:skewX(5deg)}
-.lv-p .wm{position:absolute;z-index:0;right:-.2rem;bottom:-1.3rem;font-size:7rem;line-height:1;opacity:.18;transform:skewX(5deg) rotate(-10deg);filter:saturate(1.4)}
-.lv-p small{display:inline-flex;align-items:center;gap:.5rem;font-size:.74rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#04121C;background:var(--c);padding:.25rem .8rem;border-radius:99px;margin-bottom:.6rem}
-.lv-p small i{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:lvdot 1.3s infinite}
-.lv-p b{display:block;font-size:clamp(1.2rem,5vw,1.55rem);line-height:1.25;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.45)}
-.lv-p span{display:block;color:#C3D2E8;font-size:.9rem;margin-top:.45rem;font-weight:700}
-.lv-p em{display:inline-block;margin-top:.7rem;font-style:normal;font-weight:900;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
-@keyframes lvpulse{0%,100%{box-shadow:0 0 16px color-mix(in srgb,var(--c) 28%,transparent)}50%{box-shadow:0 0 40px color-mix(in srgb,var(--c) 68%,transparent)}}
 .lv .cd{margin-top:.6rem}
 .lv-alert{display:flex;gap:.7rem;align-items:center;text-decoration:none;color:#fff;border-radius:14px;padding:.75rem .95rem;font-weight:800;font-size:.92rem;line-height:1.35;border:2px solid var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 38%,#06101f),#06101f 85%)}
 .lv-alert .lv-ai{font-size:1.6rem;line-height:1}
 .lv-alert.red{--c:#F43F5E;animation:lvglow 1.8s ease-in-out infinite}
 .lv-alert.amber{--c:#F59E0B}
 .lv-alert.blue{--c:#38BDF8}
-.lv-wx{--c:#22D3EE;position:relative;overflow:hidden;border-radius:26px;padding:1.3rem 1.2rem 1.2rem;color:#E0F2FE;border:3px solid var(--c);border-bottom-width:8px;background:radial-gradient(circle at 88% 0,color-mix(in srgb,var(--c) 42%,transparent),transparent 58%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%),linear-gradient(150deg,#0b2447,#050d1f 72%);box-shadow:0 0 36px color-mix(in srgb,var(--c) 38%,transparent),0 18px 40px -18px #000;transform:perspective(1100px) rotateX(2deg);animation:lvwxglow 3.2s ease-in-out infinite}
-.lv-wx>*{position:relative;z-index:1}
-.lv-wx.good{--c:#4ADE80}.lv-wx.maybe{--c:#F59E0B}.lv-wx.wet{--c:#38BDF8}.lv-wx.avoid{--c:#F43F5E}
-.lv-wx-o{position:absolute!important;border-radius:50%;pointer-events:none;z-index:0!important;filter:blur(2px)}
-.lv-wx-o.a{width:190px;height:190px;right:-50px;top:-60px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,#fff),transparent 68%);opacity:.55;animation:lvdrift 7s ease-in-out infinite}
-.lv-wx-o.b{width:130px;height:130px;left:-30px;bottom:-40px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%);opacity:.5;animation:lvdrift 9s ease-in-out infinite reverse}
-.lv-wx-live{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:.25rem .8rem;border-radius:99px;color:#04121C;background:var(--c);transform:skewX(-8deg)}
-.lv-wx-live i{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:lvblink 1s infinite}
-.lv-wx-main{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.9rem 0 .2rem}
-.lv-wx-ic{font-size:clamp(4rem,19vw,6rem);line-height:1;filter:drop-shadow(0 0 22px var(--c));animation:lvfloat 3.4s ease-in-out infinite}
-.lv-wx-tw{flex:1;min-width:140px}
-.lv-wx-t{display:block;font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:clamp(4.4rem,22vw,7rem);line-height:.92;color:#fff;text-shadow:0 0 28px var(--c),3px 3px 0 color-mix(in srgb,var(--c) 55%,#000),6px 6px 0 rgba(0,0,0,.45)}
-.lv-wx-t sup{font-size:.4em;vertical-align:top;margin-left:.1em}
-.lv-wx-c{font-weight:900;font-size:clamp(1.15rem,5vw,1.6rem);text-transform:uppercase;letter-spacing:.04em;margin-top:.2rem;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
-.lv-wx-stats{display:grid;gap:.5rem;grid-template-columns:1fr 1fr;width:100%}
-.lv-wx-stats div{padding:.55rem .75rem;border-radius:14px;background:rgba(224,242,254,.07);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);transform:skewX(-4deg)}
-.lv-wx-stats small{display:block;font-size:.62rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#A9BAD2}
-.lv-wx-stats b{font-size:1.25rem}
-.lv-wx-stats .aq{grid-column:1/-1;border-color:var(--ac)}
-.lv-wx-stats .aq b{color:var(--ac)}
-.lv-wx-stats .aq i{font-style:normal;font-size:.8rem;font-weight:800;color:#C7D4E6;margin-left:.4rem}
-.lv-wx-v{display:inline-block;margin:.9rem 0 .4rem;padding:.5rem 1.2rem;border-radius:99px;font-size:1rem;font-weight:900;color:#04121C;background:var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,transparent);transform:skewX(-6deg)}
-.lv-wx-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin:.5rem 0 .8rem;text-align:center}
-.lv-wx-bars div{font-size:.74rem;color:#BFD3EA;font-weight:800;padding:.35rem 0 .3rem;border-radius:12px;background:rgba(224,242,254,.05);border:1px solid rgba(224,242,254,.12)}
-.lv-wx-bars i{display:block;height:64px;position:relative;margin:.25rem auto;width:56%;border-radius:8px;background:rgba(224,242,254,.1);overflow:hidden}
-.lv-wx-bars i:after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,4%);background:linear-gradient(#67E8F9,#2563EB);border-radius:8px;box-shadow:0 0 12px #38BDF8;animation:lvgrow 1.2s ease-out}
-.lv-wx-bars span{display:block;font-size:1.3rem}
-.lv-wx-bars b{display:block;color:#fff;font-size:.82rem}
-.lv-wx-days{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.lv-wx-days div{padding:.65rem .9rem;border-radius:16px;background:rgba(224,242,254,.07);border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);font-weight:800;font-size:.95rem}
-.lv-wx-days small{display:block;font-size:.64rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--c);margin-bottom:.1rem}
-.lv-wx-days em{font-style:normal;color:#A9BAD2;font-weight:700;font-size:.85rem}
-@keyframes lvwxglow{0%,100%{box-shadow:0 0 26px color-mix(in srgb,var(--c) 30%,transparent),0 18px 40px -18px #000}50%{box-shadow:0 0 56px color-mix(in srgb,var(--c) 65%,transparent),0 18px 40px -18px #000}}
-@keyframes lvfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
-@keyframes lvdrift{0%,100%{transform:translate(0,0)}50%{transform:translate(-18px,14px)}}
-@keyframes lvgrow{from{height:0}}
-@keyframes lvdot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.35}}
-@media(min-width:760px){.lv-wx-stats{width:auto;min-width:240px}}
-@media(prefers-reduced-motion:reduce){.lv-card::after,.lv-tag i,.lv-live,.lv-wx,.lv-wx *,.lv-p,.lv-p *{animation:none!important}}
+
+/* ---------- Cosmic weather planet ---------- */
+@keyframes cxfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes cxspin{to{transform:rotate(360deg)}}
+@keyframes cxbar{from{width:0}}
+@keyframes cxeq{0%,100%{height:30%}50%{height:100%}}
+@keyframes cxglow{0%,100%{box-shadow:0 0 26px color-mix(in srgb,var(--c) 24%,transparent),inset 0 0 50px rgba(120,80,255,.10)}50%{box-shadow:0 0 52px color-mix(in srgb,var(--c) 50%,transparent),inset 0 0 60px rgba(120,80,255,.16)}}
+.cx-wx{--c:#22D3EE;position:relative;overflow:hidden;border-radius:30px;padding:1.2rem 1.1rem 1.1rem;color:#E8F0FF;border:2px solid color-mix(in srgb,var(--c) 50%,#241b5a);background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--c) 20%,transparent),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(168,85,247,.30),transparent 60%),linear-gradient(160deg,#0b1038,#05071a 72%);animation:cxglow 4s ease-in-out infinite}
+.cx-wx.good{--c:#4ADE80}.cx-wx.maybe{--c:#F59E0B}.cx-wx.wet{--c:#38BDF8}.cx-wx.avoid{--c:#F43F5E}
+.cx-wx>*{position:relative;z-index:1}
+.cx-wx::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1.4px 1.4px at 14% 22%,#fff,transparent 60%),radial-gradient(1px 1px at 38% 70%,#cfe9ff,transparent 60%),radial-gradient(1.2px 1.2px at 63% 18%,#fff,transparent 60%),radial-gradient(1px 1px at 82% 58%,#ffd6f5,transparent 60%),radial-gradient(1.3px 1.3px at 92% 12%,#fff,transparent 60%);opacity:.8}
+.cx-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cx-live{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:.28rem .85rem;color:#04121C;background:var(--c);transform:skewX(-10deg);box-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.cx-live i{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:lvblink 1s infinite}
+.cx-place{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#A9B8E6}
+.cx-hero{display:flex;align-items:center;gap:1rem;margin:.8rem 0 .4rem}
+.cx-planet{position:relative;flex:none;width:clamp(124px,37vw,168px);aspect-ratio:1}
+.cx-sphere{position:absolute;inset:15%;border-radius:50%;display:grid;place-items:center;font-size:clamp(2.2rem,10vw,3.3rem);background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 34%,color-mix(in srgb,var(--c) 38%,#05071a) 76%,#05071a 100%);box-shadow:0 0 40px color-mix(in srgb,var(--c) 60%,transparent),inset -14px -12px 26px rgba(0,0,0,.6);animation:cxfloat 5.5s ease-in-out infinite}
+.cx-ring{position:absolute;left:-6%;right:-6%;top:39%;height:24%;border-radius:50%;border:3px solid color-mix(in srgb,var(--c) 72%,#fff);transform:rotate(-20deg);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 40%,transparent);pointer-events:none}
+.cx-ring.b{left:-22%;right:-22%;top:33%;height:36%;opacity:.4;border-width:2px}
+.cx-orb{position:absolute;inset:0;animation:cxspin 11s linear infinite;pointer-events:none}
+.cx-orb i{position:absolute;top:2%;left:50%;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff,0 0 28px var(--c)}
+.cx-tw{flex:1;min-width:0}
+.cx-t{display:block;font-family:var(--font-head),Impact,sans-serif;font-weight:400;font-size:clamp(4.2rem,21vw,6.6rem);line-height:.9;color:#fff;text-shadow:0 0 26px var(--c),3px 3px 0 color-mix(in srgb,var(--c) 50%,#000),6px 6px 0 rgba(0,0,0,.45)}
+.cx-t sup{font-size:.38em;vertical-align:top;margin-left:.1em}
+.cx-c{font-weight:900;font-size:clamp(.95rem,4.4vw,1.35rem);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere;margin-top:.35rem;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.cx-rng{margin-top:.3rem;font-size:.82rem;font-weight:800;color:#B7C4EE}
+.cx-inst{display:grid;gap:.5rem;grid-template-columns:repeat(3,1fr);margin:.9rem 0 .2rem}
+.cx-inst>div{padding:.5rem .6rem .6rem;border-radius:14px;background:rgba(160,180,255,.07);border:1.5px solid color-mix(in srgb,var(--ic,var(--c)) 45%,transparent);min-width:0}
+.cx-inst small{display:block;font-size:.58rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#A9B8E6}
+.cx-inst b{display:block;font-size:1.1rem;line-height:1.2;margin-top:.1rem;white-space:nowrap}
+.cx-inst u{display:block;height:5px;border-radius:5px;margin-top:.4rem;background:rgba(255,255,255,.12);overflow:hidden;text-decoration:none}
+.cx-inst u::after{content:"";display:block;height:100%;width:var(--w,10%);border-radius:5px;background:linear-gradient(90deg,var(--ic,var(--c)),#fff);animation:cxbar 1.2s ease-out}
+.cx-inst i{display:block;font-style:normal;font-size:.7rem;font-weight:800;color:var(--ic,#C7D4E6);margin-top:.2rem}
+.cx-v{display:flex;align-items:center;gap:.7rem;margin:.9rem 0 .2rem;padding:.55rem .9rem;border-radius:14px;border:2px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#080c2a),#080c2a 90%);box-shadow:0 0 24px color-mix(in srgb,var(--c) 35%,transparent)}
+.cx-v small{flex:none;font-size:.6rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#04121C;background:var(--c);padding:.25rem .6rem;border-radius:6px;transform:skewX(-10deg)}
+.cx-v b{font-size:clamp(.95rem,3.8vw,1.1rem);line-height:1.3}
+.cx-moons{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;margin:.8rem 0 .3rem;text-align:center}
+.cx-m{min-width:0}
+.cx-mr{position:relative;width:clamp(40px,12vw,52px);aspect-ratio:1;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.14) 0);box-shadow:0 0 12px color-mix(in srgb,var(--c) 25%,transparent)}
+.cx-mr::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#070b24}
+.cx-mr span{position:relative;z-index:1;font-size:clamp(1.1rem,4.4vw,1.5rem);line-height:1}
+.cx-m b{display:block;font-size:.9rem;margin-top:.3rem}
+.cx-m em{display:block;font-style:normal;font-size:.66rem;font-weight:800;color:var(--c)}
+.cx-m small{display:block;font-size:.6rem;font-weight:800;color:#9FB0E0;letter-spacing:.04em}
+.cx-days{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:.7rem}
+.cx-days div{padding:.55rem .85rem;border-radius:14px;background:rgba(160,180,255,.07);border:1.5px solid color-mix(in srgb,var(--c) 38%,transparent);font-weight:800;font-size:.95rem}
+.cx-days small{display:block;font-size:.6rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.cx-days em{font-style:normal;color:#A9B8E6;font-weight:700;font-size:.82rem}
+
+/* ---------- Space-station panels ---------- */
+@keyframes cxp{0%,100%{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 40%,transparent))}50%{filter:drop-shadow(0 0 20px color-mix(in srgb,var(--c) 85%,transparent))}}
+.cx-pulse{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));padding:.2rem .1rem}
+.cx-pw{--c:#A855F7;animation:cxp 3.6s ease-in-out infinite}
+.cx-pw:nth-child(2){animation-delay:-1.2s}.cx-pw:nth-child(3){animation-delay:-2.4s}
+.cx-p{display:block;position:relative;text-decoration:none;color:#fff;padding:2px;transition:transform .25s;clip-path:polygon(0 0,calc(100% - 30px) 0,100% 30px,100% 100%,30px 100%,0 calc(100% - 30px));background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 15%,#0a0f2e) 55%,var(--c))}
+.cx-p:hover,.cx-p:focus-visible{transform:translateY(-6px)}
+.cx-pi{position:relative;min-height:176px;padding:1.2rem 1.2rem 1rem 1.3rem;overflow:hidden;clip-path:polygon(0 0,calc(100% - 29px) 0,100% 29px,100% 100%,29px 100%,0 calc(100% - 29px));background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--c) 38%,transparent),transparent 58%),linear-gradient(150deg,color-mix(in srgb,var(--c) 14%,#0a0f2e),#05071a 78%)}
+.cx-pi>*{position:relative;z-index:1}
+.cx-pi::before{content:"";position:absolute;z-index:0;right:-34px;bottom:-34px;width:150px;height:150px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--c) 55%,transparent);animation:cxspin 24s linear infinite}
+.cx-pi::after{content:"";position:absolute;z-index:0;right:-8px;bottom:-8px;width:100px;height:100px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.cx-pi .wm{position:absolute;z-index:0;right:.5rem;bottom:.2rem;font-size:4.6rem;line-height:1;opacity:.3;filter:saturate(1.3)}
+.cx-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#04121C;background:var(--c);padding:.25rem .8rem;margin-bottom:.65rem;transform:skewX(-10deg)}
+.cx-tag i{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:lvblink 1.2s infinite}
+.cx-sig{position:absolute!important;top:1.1rem;right:2.6rem;display:flex;gap:3px;align-items:flex-end;height:16px}
+.cx-sig u{display:block;width:4px;height:50%;border-radius:2px;background:var(--c);animation:cxeq 1.1s ease-in-out infinite}
+.cx-sig u:nth-child(2){animation-delay:-.3s}.cx-sig u:nth-child(3){animation-delay:-.6s}.cx-sig u:nth-child(4){animation-delay:-.9s}
+.cx-pi b{display:block;font-size:clamp(1.2rem,5vw,1.55rem);line-height:1.25;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.cx-pi span.s{display:block;color:#C3D0F0;font-size:.9rem;margin-top:.45rem;font-weight:700}
+.cx-pi em{display:inline-block;margin-top:.7rem;font-style:normal;font-weight:900;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+@media(prefers-reduced-motion:reduce){.cx-wx,.cx-wx *,.cx-pw,.cx-pi::before,.cx-sig u,.lv-card::after,.lv-tag i,.lv-live{animation:none!important}}
 `;
 
 const ICON = (n) => (/cricket/i.test(n || '') ? '🏏' : /volley/i.test(n || '') ? '🏐' : /foot/i.test(n || '') ? '⚽' : /bad/i.test(n || '') ? '🏸' : /kabad/i.test(n || '') ? '🤼' : '🏆');
@@ -154,28 +174,41 @@ export default async function LivingStrip({ hi }) {
       })}
 
       {W && (
-        <div className={`lv-wx ${W.verdict.state}`}>
-          <i className="lv-wx-o a" aria-hidden="true" /><i className="lv-wx-o b" aria-hidden="true" />
-          <span className="lv-wx-live"><i />{t('Live weather', 'लाइव मौसम')} · {t('Ground Zero, Muri', 'ग्राउंड ज़ीरो, मुरी')}</span>
-          <div className="lv-wx-main">
-            <span className="lv-wx-ic" aria-hidden="true">{W.icon}</span>
-            <div className="lv-wx-tw">
-              <b className="lv-wx-t">{W.temp}<sup>°C</sup></b>
-              <div className="lv-wx-c">{hi ? W.hi : W.en}</div>
+        <div className={`cx-wx ${W.verdict.state}`}>
+          <div className="cx-top">
+            <span className="cx-live"><i />{t('Live weather', 'लाइव मौसम')}</span>
+            <span className="cx-place">{t('Ground Zero · Muri', 'ग्राउंड ज़ीरो · मुरी')}</span>
+          </div>
+          <div className="cx-hero">
+            <div className="cx-planet" aria-hidden="true">
+              <i className="cx-ring b" /><div className="cx-sphere">{W.icon}</div><i className="cx-ring" />
+              <div className="cx-orb"><i /></div>
             </div>
-            <div className="lv-wx-stats">
-              <div><small>{t('Humidity', 'नमी')}</small><b>💧 {W.humidity}%</b></div>
-              <div><small>{t('Wind', 'हवा')}</small><b>🌬️ {W.wind} km/h</b></div>
-              {W.aqi && <div className="aq" style={{ '--ac': W.aqi.c }}><small>{t('Air quality (AQI)', 'हवा की गुणवत्ता (AQI)')}</small><b>😷 {W.aqi.v}<i>{hi ? W.aqi.hi : W.aqi.en} · PM2.5 {W.aqi.pm25}</i></b></div>}
+            <div className="cx-tw">
+              <b className="cx-t">{W.temp}<sup>°C</sup></b>
+              <div className="cx-c">{hi ? W.hi : W.en}</div>
+              {W.today && <div className="cx-rng">↑ {W.today.hi}°  ↓ {W.today.lo}°  · {t('rain', 'बारिश')} {W.today.rain}%</div>}
             </div>
           </div>
-          <span className="lv-wx-v">{hi ? W.verdict.hi : W.verdict.en}</span>
-          <div className="lv-wx-bars" aria-label={t('Chance of rain, next hours', 'अगले घंटों में बारिश की संभावना')}>
+          <div className="cx-inst">
+            <div style={{ '--w': `${Math.min(100, W.humidity)}%` }}><small>{t('Humidity', 'नमी')}</small><b>💧 {W.humidity}%</b><u /></div>
+            <div style={{ '--w': `${Math.min(100, Math.round((W.wind / 40) * 100))}%`, '--ic': '#38BDF8' }}><small>{t('Wind', 'हवा')}</small><b>🌬️ {W.wind}<span style={{ fontSize: '.7rem' }}> km/h</span></b><u /></div>
+            {W.aqi ? (
+              <div style={{ '--w': `${Math.min(100, Math.round((W.aqi.v / 300) * 100))}%`, '--ic': W.aqi.c }}><small>AQI</small><b>😷 {W.aqi.v}</b><u /><i>{hi ? W.aqi.hi : W.aqi.en}</i></div>
+            ) : (
+              <div style={{ '--w': `${W.today ? W.today.rain : 0}%`, '--ic': '#A78BFA' }}><small>{t('Rain today', 'आज बारिश')}</small><b>☔ {W.today ? W.today.rain : 0}%</b><u /></div>
+            )}
+          </div>
+          <div className="cx-v"><small>{t('Mission status', 'मिशन स्टेटस')}</small><b>{hi ? W.verdict.hi : W.verdict.en}</b></div>
+          <div className="cx-moons" aria-label={t('Next hours: temperature and chance of rain', 'अगले घंटे: तापमान और बारिश की संभावना')}>
             {W.slots.map((sl) => (
-              <div key={sl.label}><span>{sl.icon}</span><i style={{ '--h': `${Math.max(4, sl.pp)}%` }} />{sl.label}<b>{sl.pp}%</b></div>
+              <div key={sl.label} className="cx-m" style={{ '--p': Math.max(4, sl.pp) }}>
+                <div className="cx-mr"><span>{sl.icon}</span></div>
+                <b>{sl.temp}°</b><em>{sl.pp}%</em><small>{sl.label}</small>
+              </div>
             ))}
           </div>
-          <div className="lv-wx-days">
+          <div className="cx-days">
             {W.today && <div><small>{t('Today', 'आज')}</small>{W.today.hi}° / {W.today.lo}° <em>· {t('rain', 'बारिश')} {W.today.rain}%</em></div>}
             {W.tomorrow && <div><small>{t('Tomorrow', 'कल')}</small>{W.tomorrow.hi}° / {W.tomorrow.lo}° <em>· {t('rain', 'बारिश')} {W.tomorrow.rain}%</em></div>}
           </div>
@@ -229,33 +262,42 @@ export default async function LivingStrip({ hi }) {
       })()}
 
       {(status || diary || story) && (
-        <div className="lv-pulse">
+        <div className="cx-pulse">
           {status && (
-            <Link href="/ground" className="lv-p" style={{ '--c': STATES[status.state].color }}>
-              <i className="wm" aria-hidden="true">{STATES[status.state].icon}</i>
-              <small><i />{t('Ground right now', 'ग्राउंड अभी')}</small>
-              <b>{STATES[status.state].icon} {hi ? HI_STATE[status.state] : STATES[status.state].text}</b>
-              {status.note ? <span>{status.note}</span> : null}
-              <em>{t('Ground status →', 'ग्राउंड स्टेटस →')}</em>
-            </Link>
+            <div className="cx-pw" style={{ '--c': STATES[status.state].color }}>
+              <Link href="/ground" className="cx-p"><div className="cx-pi">
+                <i className="wm" aria-hidden="true">{{ open: '🏟️', closed: '⛔', wet: '💧', practice: '🏏', event: '🎉' }[status.state] || STATES[status.state].icon}</i>
+                <span className="cx-sig" aria-hidden="true"><u /><u /><u /><u /></span>
+                <small className="cx-tag"><i />{t('Ground right now', 'ग्राउंड अभी')}</small>
+                <b>{STATES[status.state].icon} {hi ? HI_STATE[status.state] : STATES[status.state].text}</b>
+                {status.note ? <span className="s">{status.note}</span> : null}
+                <em>{t('Ground status →', 'ग्राउंड स्टेटस →')}</em>
+              </div></Link>
+            </div>
           )}
           {diary && (
-            <Link href="/ground" className="lv-p" style={{ '--c': '#F472B6' }}>
-              <i className="wm" aria-hidden="true">📖</i>
-              <small><i />{t('Ground diary', 'ग्राउंड डायरी')}</small>
-              <b>{diary.body.length > 110 ? diary.body.slice(0, 107) + '…' : diary.body}</b>
-              <span>{diary.author_name ? `${diary.author_name} · ` : ''}{ago(diary.created_at, hi)}</span>
-              <em>{t('Read diary →', 'डायरी पढ़ें →')}</em>
-            </Link>
+            <div className="cx-pw" style={{ '--c': '#F472B6' }}>
+              <Link href="/ground" className="cx-p"><div className="cx-pi">
+                <i className="wm" aria-hidden="true">📖</i>
+                <span className="cx-sig" aria-hidden="true"><u /><u /><u /><u /></span>
+                <small className="cx-tag"><i />{t('Ground diary', 'ग्राउंड डायरी')}</small>
+                <b>{diary.body.length > 110 ? diary.body.slice(0, 107) + '…' : diary.body}</b>
+                <span className="s">{diary.author_name ? `${diary.author_name} · ` : ''}{ago(diary.created_at, hi)}</span>
+                <em>{t('Read diary →', 'डायरी पढ़ें →')}</em>
+              </div></Link>
+            </div>
           )}
           {story && (story.headline_en || story.headline_hi) && (
-            <Link href="/khabar" className="lv-p" style={{ '--c': '#FB923C' }}>
-              <i className="wm" aria-hidden="true">📰</i>
-              <small><i />{t('Latest Khabar', 'ताज़ा खबर')}</small>
-              <b>{(hi ? story.headline_hi || story.headline_en : story.headline_en || story.headline_hi)}</b>
-              <span>{t('Kasigoda Khabar', 'कसीगोडा खबर')}</span>
-              <em>{t('Read story →', 'खबर पढ़ें →')}</em>
-            </Link>
+            <div className="cx-pw" style={{ '--c': '#38BDF8' }}>
+              <Link href="/khabar" className="cx-p"><div className="cx-pi">
+                <i className="wm" aria-hidden="true">📰</i>
+                <span className="cx-sig" aria-hidden="true"><u /><u /><u /><u /></span>
+                <small className="cx-tag"><i />{t('Latest Khabar', 'ताज़ा खबर')}</small>
+                <b>{(hi ? story.headline_hi || story.headline_en : story.headline_en || story.headline_hi)}</b>
+                <span className="s">{t('Kasigoda Khabar', 'कसीगोडा खबर')}</span>
+                <em>{t('Read story →', 'खबर पढ़ें →')}</em>
+              </div></Link>
+            </div>
           )}
         </div>
       )}
