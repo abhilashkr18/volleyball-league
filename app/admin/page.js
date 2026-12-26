@@ -54,6 +54,8 @@ export default async function Dashboard() {
         <div className="cat"><h3>Match Poster</h3><Link className="btn" href="/admin/match-poster">Match day posters</Link></div>
         <div className="cat"><h3>Live Stream Guide</h3><Link className="btn" href="/admin/stream-guide">Stream link and guide</Link></div>
         <div className="cat"><h3>Event Share Cards</h3><Link className="btn" href="/admin/events/share">Instagram cards</Link></div>
+        <div className="cat"><h3>Daily Spin</h3><Link className="btn" href="/admin/spin">Titles and chances</Link></div>
+        <div className="cat"><h3>Mohalla Map</h3><Link className="btn" href="/admin/mohalla">Players ke pin</Link></div>
       </div>
       <form action={signOut} style={{ marginTop: '1.5rem' }}><button className="ghost btn">Sign out</button></form>
     </main>
