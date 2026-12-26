@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { AX_CSS } from '@/lib/gzTheme';
 import { T_ERR, TCSS } from '@/lib/tournament';
 import { startScoring } from '../../../../tournament-actions';
+import MatchAddPlayers from '@/components/MatchAddPlayers';
 
 export const dynamic = 'force-dynamic';
 const S = (x) => (x == null ? '' : String(x));
@@ -17,6 +18,11 @@ export default async function Toss({ params, searchParams }) {
   const cid = m.competition_id;
   const css = <style dangerouslySetInnerHTML={{ __html: AX_CSS + TCSS }} />;
   const { data: regs } = await sb.from('competition_players').select('team_id,players(id,full_name,player_code,is_guest)').eq('competition_id', cid).in('team_id', [m.team_a.id, m.team_b.id]).order('created_at');
+  const { data: allRegs } = await sb.from('competition_players').select('player_id,team_id').eq('competition_id', cid);
+  const taken = new Set((allRegs || []).filter((r) => r.team_id).map((r) => S(r.player_id)));
+  const { data: gz } = await sb.from('players').select('id,full_name,player_code').eq('is_guest', false).eq('status', 'active').order('full_name');
+  const pool = (gz || []).filter((p) => !taken.has(S(p.id)));
+  const added = S(searchParams.added);
   const max = m.cr_players || 11;
   const locked = m.status !== 'scheduled';
   const title = `${m.group_name || m.round_label || 'Match'}`;
@@ -24,7 +30,9 @@ export default async function Toss({ params, searchParams }) {
   const side = (team, key, xi) => {
     const list = (regs || []).filter((r) => S(r.team_id) === S(team.id) && r.players);
     const had = (xi || []).map(String);
-    const chosen = new Set(had.length ? had : list.slice(0, max).map((r) => S(r.players.id)));
+    const isNew = !!added && list.some((r) => S(r.players.id) === added);
+    const base = list.filter((r) => S(r.players.id) !== added).slice(0, isNew ? max - 1 : max).map((r) => S(r.players.id));
+    const chosen = new Set(had.length ? had.concat(isNew && !had.includes(added) && had.length < max ? [added] : []) : base.concat(isNew ? [added] : []));
     return (
       <div className="ax-card"><h3>{team.name} · Playing XI <span className="muted">(max {max})</span></h3>
         {list.length === 0 && <p className="muted">Is team me abhi koi player nahi.</p>}
@@ -45,6 +53,8 @@ export default async function Toss({ params, searchParams }) {
       <p className="ax-kick">{title.toUpperCase()} · {m.cr_overs} OVERS</p>
       <h1 className="ax-h1">Who won the toss?</h1>
       {searchParams.error && <div className="err">{T_ERR[searchParams.error] || 'Something went wrong.'}</div>}
+      {searchParams.msg && <div className="warn">{searchParams.msg}</div>}
+      {!locked && <MatchAddPlayers cid={String(cid)} mid={String(m.id)} teams={[m.team_a, m.team_b]} players={pool} from="toss" cardClass="ax-card" />}
       {locked ? (
         <div className="ax-card"><h3>Match shuru ho chuka hai</h3><p className="muted">Toss aur XI ab badal nahi sakte.</p><Link className="btn" href={`/admin/matches/${m.id}/cricket-score`}>Scoring kholo →</Link></div>
       ) : (
