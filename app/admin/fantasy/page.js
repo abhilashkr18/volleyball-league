@@ -48,7 +48,7 @@ export default async function FantasyAdmin() {
 
       <section className="fx-box g">
         <h2>🏆 Pay match prizes</h2>
-        <p className="muted" style={{ margin: '0 0 .6rem' }}>Top 10 of a finished match get 300 / 200 / 100 / 50 coins. You can pay each match only once.</p>
+        <p className="muted" style={{ margin: '0 0 .6rem' }}>Top 10 of a finished match get 600 / 400 / 250 / 100 coins. Every team also gets coins for what its players did (sixes, fours, wickets, catches...), and a Captain who was the best player gets +100. You can pay each match only once.</p>
         {toPay.length === 0 && <p className="muted">No finished match has fantasy teams yet.</p>}
         {toPay.map((m) => (
           <div className="fx-m" key={m.id}>
