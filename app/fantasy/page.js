@@ -97,6 +97,7 @@ export default async function FantasyHub({ searchParams }) {
           <li><span>📅 Daily bonus (grows to 7 days)</span><b>+50 to +150</b></li>
           <li><span>✅ Pick a team for a match</span><b>+50</b></li>
           <li><span>🏏 Your players hit sixes and fours, take wickets, catches</span><b>coins per action</b></li>
+          <li><span>🔮 Predict the winner</span><b>+30, and +100 if right</b></li>
           <li><span>👑 Captain was the best player of the match</span><b>+100</b></li>
           <li><span>🥇 Top of a match ranking</span><b>+600</b></li>
           <li><span>🥈 2nd and 🥉 3rd</span><b>+400 / +250</b></li>
