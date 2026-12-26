@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
-import { getMe, myTeams, counts, buildBoard, richest, sportOf } from '@/lib/fantasyData';
+import { getMe, myTeams, counts, buildBoard, richest, sportOf, NEED, MAXTEAM } from '@/lib/fantasyData';
 import { CRICKET_RULES, VOLLEY_RULES } from '@/lib/fantasyPoints';
 import FantasyStyles, { MSG } from '@/components/FantasyStyles';
 import FantasyBar, { Avatar } from '@/components/FantasyBar';
@@ -140,7 +140,7 @@ export default async function FantasyHub({ searchParams }) {
 
       <details className="fx-box y fx-rules">
         <summary>📖 How to play and how points work</summary>
-        <p className="muted" style={{ margin: '.6rem 0 0' }}>Cricket: pick 11 players (max 7 from one team). Volleyball: pick 6 players (max 4 from one team). Choose a <b>Captain (2x points)</b> and a <b>Vice-captain (1.5x points)</b>. You can change your team until the match starts.</p>
+        <p className="muted" style={{ margin: '.6rem 0 0' }}>Cricket: pick {NEED.cricket} players (max {MAXTEAM.cricket} from one team). Volleyball: pick {NEED.volley} players (max {MAXTEAM.volley} from one team). Choose a <b>Captain (2x points)</b> and a <b>Vice-captain (1.5x points)</b>. You can change your team until the match starts.</p>
         <h3 style={{ margin: '.8rem 0 0' }}>🏏 Cricket points</h3>
         <table><tbody>{CRICKET_RULES.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
         <h3 style={{ margin: '.8rem 0 0' }}>🏐 Volleyball points</h3>
