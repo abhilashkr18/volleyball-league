@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase/server';
-import { getMe, myTeams, loadMatch, loadPool, buildBoard, sportOf, NEED, MAXTEAM } from '@/lib/fantasyData';
+import { getMe, myTeams, loadMatch, loadPool, buildBoard, sportOf, getToken, NEED, MAXTEAM } from '@/lib/fantasyData';
 import FantasyStyles, { MSG } from '@/components/FantasyStyles';
 import FantasyBar, { Avatar } from '@/components/FantasyBar';
 import FantasyPicker from '@/components/FantasyPicker';
 import FantasyRefresh from '@/components/FantasyRefresh';
+import FantasyPredict from '@/components/FantasyPredict';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Fantasy League | Ground Zero Muri' };
@@ -21,6 +22,10 @@ export default async function FantasyMatch({ params, searchParams }) {
   const msg = MSG[searchParams?.msg];
   const started = m.status !== 'scheduled';
   const nameOf = Object.fromEntries(pool.map((p) => [p.id, p]));
+  const { data: pinfo } = await sb.rpc('gz_fantasy_predict_info', { p_token: getToken() || '', p_match: String(m.id) });
+  const myPick = pinfo && pinfo.mine ? String(pinfo.mine) : null;
+  const pickTeam = myPick ? teams.find((t) => t.id === myPick) : null;
+  const winId = m.winner_team_id != null ? String(m.winner_team_id) : null;
   const board = started ? await buildBoard(sb, String(m.id)) : null;
   const info = board && board.perMatch[String(m.id)];
   const entries = board ? board.entries.filter((e) => String(e.match_id) === String(m.id)).sort((a, b) => b.score.total - a.score.total) : [];
@@ -52,6 +57,13 @@ export default async function FantasyMatch({ params, searchParams }) {
           </div>
         </div>
       )}
+      {!started && me && (
+        <div className="fx-box c">
+          <h2>🔮 Predict the winner</h2>
+          <p className="muted" style={{ margin: '0 0 .7rem' }}>Who will win? +30 coins for predicting, and +100 more if you are right.</p>
+          <FantasyPredict matchId={String(m.id)} teams={teams} mine={myPick} counts={(pinfo && pinfo.counts) || {}} />
+        </div>
+      )}
       {!started && me && (pool.length < NEED[sport] ? (
         <div className="fx-box y"><b>Players not ready yet</b><p className="muted" style={{ margin: '.3rem 0 0' }}>The squads for this match are not set. Come back a little later.</p></div>
       ) : (
@@ -64,6 +76,12 @@ export default async function FantasyMatch({ params, searchParams }) {
 
       {started && (
         <>
+          {me && pickTeam && (
+            <section className="fx-box c">
+              <h2>🔮 Your prediction</h2>
+              <p style={{ margin: 0 }}>You picked <b>{pickTeam.name}</b>{m.status === 'completed' && winId ? (winId === myPick ? ' · ✅ Correct! +100 coins when prizes are paid' : ' · ❌ Not this time') : ' · waiting for the result'}</p>
+            </section>
+          )}
           <section className="fx-box g">
             <h2>Your team</h2>
             {!me ? <p className="muted"><Link href={`/fantasy/login?next=/fantasy/${m.id}`}>Log in</Link> to see your team.</p>
