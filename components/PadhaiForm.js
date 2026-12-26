@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBrowserClient } from '@supabase/ssr';
 import { FIELDS, KINDS } from '@/lib/padhai';
+import { notifyPadhai } from '@/app/admin/padhai/notify';
 
 export default function PadhaiForm({ item }) {
   const router = useRouter();
@@ -26,9 +27,14 @@ export default function PadhaiForm({ item }) {
       }
       const sections = Object.fromEntries(FIELDS.map(([k]) => [k, g(k)]).filter(([, v]) => v));
       const row = { kind: g('kind'), title: g('title'), body: g('body') || null, link: g('link') || null, last_date: g('last_date') || null, sections, photo_url };
-      const { error } = item ? await sb.from('gz_padhai').update(row).eq('id', item.id) : await sb.from('gz_padhai').insert(row);
+      const { data: saved, error } = await (item ? sb.from('gz_padhai').update(row).eq('id', item.id) : sb.from('gz_padhai').insert(row)).select('id').single();
       if (error) throw new Error('Could not save. The link must start with https://');
-      setMsg('✅ Saved');
+      let note = '✅ Saved';
+      if (fd.get('notify')) {
+        const r = await notifyPadhai(saved.id).catch(() => null);
+        note += r ? ` · Notification sent to ${r.sent} device(s)` : ' · Notification could not be sent';
+      }
+      setMsg(note);
       if (item) router.push('/admin/padhai'); else form.reset();
       router.refresh();
     } catch (x) { setMsg(x.message); }
@@ -45,6 +51,7 @@ export default function PadhaiForm({ item }) {
       {FIELDS.map(([k, l]) => (<div key={k}><label>{l}</label><textarea name={k} rows={4} defaultValue={item?.sections?.[k] || ''} /></div>))}
       <label>Official Website or Apply Link</label><input name="link" type="url" placeholder="https://" defaultValue={item?.link || ''} />
       <label>Last Date to Apply</label><input name="last_date" type="date" defaultValue={item?.last_date || ''} />
+      <label style={{ display: 'flex', gap: '.5rem', alignItems: 'center' }}><input key={item?.id || 'new'} name="notify" type="checkbox" defaultChecked={!item} style={{ width: 'auto' }} />Send notification to everyone</label>
       <button type="submit" disabled={busy} style={{ marginTop: '.8rem', marginBottom: '.8rem' }}>{busy ? 'Saving…' : item ? 'Update' : 'Add'}</button>
       {msg && <p><b>{msg}</b></p>}
     </form>
