@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
+import MatchAddPlayers from '@/components/MatchAddPlayers';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,12 +60,17 @@ export default async function SubPage({ params, searchParams }) {
   const { data: regs } = await sb.from('competition_players').select('team_id,players(id,full_name,is_guest),teams(name)').eq('competition_id', params.id).not('team_id', 'is', null);
   const others = (regs || []).filter((r) => r.players && !playing.includes(String(r.team_id)) && !isSub(r.players.full_name))
     .sort((a, b) => a.players.full_name.localeCompare(b.players.full_name));
+  const taken = new Set((regs || []).filter((r) => r.team_id).map((r) => String(r.players ? r.players.id : '')));
+  const { data: gz } = await sb.from('players').select('id,full_name,player_code').eq('is_guest', false).eq('status', 'active').order('full_name');
+  const pool = (gz || []).filter((p) => !taken.has(String(p.id)));
   return (
     <main className="wrap" style={{ maxWidth: 520 }}>
       <p><Link href={`/admin/matches/${m.id}/cricket-score`}>Scoring →</Link> · <Link href={`/admin/tournament/${params.id}`}>Tournament</Link></p>
       <h1>🔁 Replacement</h1>
       <p className="muted">Max {MAX_SUB} per team. Sub ka score team me judega, kisi ki profile ya leaderboard me nahi.</p>
       {searchParams.msg && <p><b>{searchParams.msg}</b></p>}
+      <MatchAddPlayers cid={params.id} mid={String(m.id)} teams={[m.team_a, m.team_b]} players={pool} from="sub" cardClass="panel" />
+      <h3 style={{ marginTop: '1.2rem' }}>Replacement (Sub)</h3>
       <form action={addSub}>
         <input type="hidden" name="cid" value={params.id} /><input type="hidden" name="mid" value={String(m.id)} />
         <label>Kis team me</label>
