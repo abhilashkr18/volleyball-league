@@ -249,3 +249,65 @@ export async function addImpactPlayer(formData) {
   revalidatePath(`/admin/matches/${mid}/cricket-score`);
   back('ok=1');
 }
+
+// Last-moment player for a match: a GZM member (pick from the list or type the GZM ID) or a foreign guest (name only, no GZM ID).
+// from = 'toss' (before the match) or 'sub' (during the match: also goes straight into the playing XI).
+export async function addMatchPlayer(formData) {
+  const sb = await adminClient();
+  const cid = S(formData.get('competition_id'));
+  const mid = S(formData.get('match_id'));
+  const team = S(formData.get('team_id'));
+  const from = S(formData.get('from')) === 'sub' ? 'sub' : 'toss';
+  const base = `/admin/tournament/${cid}/${from}/${mid}`;
+  const back = (msg, extra = '') => redirect(`${base}?msg=${encodeURIComponent(msg)}${extra}`);
+  if (!sb) redirect('/admin');
+  const { data: m } = await sb.from('matches').select('id,status,competition_id,team_a_id,team_b_id,cr_xi_a,cr_xi_b').eq('id', mid).maybeSingle();
+  if (!m || S(m.competition_id) !== cid) back('Match nahi mila');
+  if (m.status === 'completed') back('Match khatam ho chuka hai');
+  const isA = S(m.team_a_id) === team;
+  if (!isA && S(m.team_b_id) !== team) back('Team sahi chuno');
+
+  const pick = S(formData.get('pick'));
+  const code = S(formData.get('code')).toUpperCase().replace(/\s+/g, '');
+  const name = S(formData.get('name')).trim().replace(/\s+/g, ' ').slice(0, 50);
+  let pid = null, label = '', madeGuest = false;
+  if (pick || code) {
+    const q = sb.from('players').select('id,full_name,is_guest').eq(pick ? 'id' : 'player_code', pick || code);
+    const { data: p } = await q.maybeSingle();
+    if (!p || p.is_guest) back(pick ? 'Player nahi mila' : `GZM ID ${code} nahi mila`);
+    pid = p.id; label = p.full_name;
+  } else if (name.length >= 2) {
+    const gcode = `GUEST-${crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+    const { data: g, error } = await sb.from('players').insert({ full_name: name, player_code: gcode, status: 'archived', is_guest: true }).select('id').single();
+    if (error || !g) back('Add nahi hua, dobara try karo');
+    pid = g.id; label = name; madeGuest = true;
+  } else {
+    back('Player chuno, GZM ID likho ya guest ka naam likho');
+  }
+
+  const { data: reg } = await sb.from('competition_players').select('id,team_id').eq('competition_id', cid).eq('player_id', pid).maybeSingle();
+  if (reg) {
+    if (reg.team_id && S(reg.team_id) !== team) back(`${label} pehle se is competition ki dusri team me hai`);
+    if (!reg.team_id) await sb.from('competition_players').update({ team_id: team }).eq('id', reg.id);
+  } else {
+    const { error } = await sb.from('competition_players').insert({ competition_id: cid, player_id: pid, team_id: team, jersey_number: null });
+    if (error) {
+      if (madeGuest) await sb.from('players').delete().eq('id', pid);
+      back('Add nahi hua, dobara try karo');
+    }
+  }
+
+  if (from === 'sub') {
+    const key = isA ? 'cr_xi_a' : 'cr_xi_b';
+    const xi = ((isA ? m.cr_xi_a : m.cr_xi_b) || []).map(String);
+    if (!xi.length) back('Pehle toss karke Start Scoring dabao, phir playing team me jodo');
+    if (!xi.includes(S(pid))) {
+      const { error } = await sb.from('matches').update({ [key]: [...xi, S(pid)] }).eq('id', mid);
+      if (error) back('Add nahi hua, dobara try karo');
+    }
+    revalidatePath(`/admin/matches/${mid}/cricket-score`);
+    revalidatePath(`/matches/${mid}`);
+  }
+  bump(cid);
+  back(`✅ ${label}${madeGuest ? ' (Guest)' : ''} add ho gaya${from === 'sub' ? ' aur playing team me aa gaya' : '. Neeche list me tick karke Start Scoring dabao'}`, `&added=${encodeURIComponent(S(pid))}`);
+}
