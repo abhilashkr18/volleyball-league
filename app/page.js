@@ -9,6 +9,7 @@ import Coverflow from '@/components/Coverflow';
 import KplOne from '@/components/KplOne';
 import HomeBoard from '@/components/HomeBoard';
 import LivingStrip from '@/components/LivingStrip';
+import CosmicStyles from '@/components/CosmicStyles';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,6 +103,7 @@ export default async function Home({ searchParams }) {
   return (
     <div className={`hm${hi ? ' hm-hi' : ''}`}>
       <HomeStyles />
+      <CosmicStyles />
       <style dangerouslySetInnerHTML={{ __html: LANG_CSS }} />
       {liveMatches.map((lm) => (
         <Link key={lm.id} className="hm-live" href={`/matches/${lm.id}`}><i />{sportIcon(lm.competitions?.sports?.name)} {t('LIVE NOW', 'लाइव')}: {lm.team_a ? lm.team_a.name : ''} vs {lm.team_b ? lm.team_b.name : ''} · {t('Watch the score →', 'स्कोर देखें →')}</Link>
