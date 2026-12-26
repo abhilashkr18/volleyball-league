@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getMe, myTeams, counts, buildBoard, richest, sportOf, NEED, MAXTEAM } from '@/lib/fantasyData';
 import { CRICKET_RULES, VOLLEY_RULES } from '@/lib/fantasyPoints';
+import { COIN_RATES, COIN_BONUS } from '@/lib/fantasyCoins';
 import FantasyStyles, { MSG } from '@/components/FantasyStyles';
 import FantasyBar, { Avatar } from '@/components/FantasyBar';
 import { fantasyDaily } from './actions';
@@ -36,7 +37,7 @@ export default async function FantasyHub({ searchParams }) {
         <div className="muted">{when(m.scheduled_at)}{m.round_label ? ` · ${m.round_label}` : ''} · {n} team{n === 1 ? '' : 's'} entered</div>
         {live || fin
           ? <Link className="fx-btn line" href={`/fantasy/${m.id}`}>{live ? '🔴 Live points & ranking' : '🏆 See the ranking'}</Link>
-          : <Link className="fx-btn" href={`/fantasy/${m.id}`}>{me && have.has(String(m.id)) ? '✏️ Edit my team ✓' : '➕ Pick my team · +20 🪙'}</Link>}
+          : <Link className="fx-btn" href={`/fantasy/${m.id}`}>{me && have.has(String(m.id)) ? '✏️ Edit my team ✓' : '➕ Pick my team · +50 🪙'}</Link>}
       </div>
     );
   };
@@ -93,11 +94,13 @@ export default async function FantasyHub({ searchParams }) {
         <h2>🪙 How to earn coins</h2>
         <ul className="fx-earn">
           <li><span>🎁 Welcome bonus</span><b>+500</b></li>
-          <li><span>📅 Daily bonus (grows to 7 days)</span><b>+30 to +90</b></li>
-          <li><span>✅ Pick a team for a match</span><b>+20</b></li>
-          <li><span>🥇 Top of a match ranking</span><b>+300</b></li>
-          <li><span>🥈 2nd and 🥉 3rd</span><b>+200 / +100</b></li>
-          <li><span>🏅 4th to 10th</span><b>+50</b></li>
+          <li><span>📅 Daily bonus (grows to 7 days)</span><b>+50 to +150</b></li>
+          <li><span>✅ Pick a team for a match</span><b>+50</b></li>
+          <li><span>🏏 Your players hit sixes and fours, take wickets, catches</span><b>coins per action</b></li>
+          <li><span>👑 Captain was the best player of the match</span><b>+100</b></li>
+          <li><span>🥇 Top of a match ranking</span><b>+600</b></li>
+          <li><span>🥈 2nd and 🥉 3rd</span><b>+400 / +250</b></li>
+          <li><span>🏅 4th to 10th</span><b>+100</b></li>
         </ul>
         <h3 style={{ margin: '1rem 0 .5rem' }}>Spend them soon</h3>
         <div className="fx-store">
@@ -145,6 +148,9 @@ export default async function FantasyHub({ searchParams }) {
         <table><tbody>{CRICKET_RULES.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
         <h3 style={{ margin: '.8rem 0 0' }}>🏐 Volleyball points</h3>
         <table><tbody>{VOLLEY_RULES.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+        <h3 style={{ margin: '.8rem 0 0' }}>🪙 Coins from your players</h3>
+        <p className="muted" style={{ margin: '.3rem 0 0' }}>After the match, each of your players earns you coins for what he did. Captain gives 2x and Vice-captain 1.5x.</p>
+        <table><tbody>{COIN_RATES.map(([k, v, l]) => <tr key={k}><td>{l}</td><td>+{v}</td></tr>)}{COIN_BONUS.map(([k, v, l]) => <tr key={k}><td>{l} bonus</td><td>+{v}</td></tr>)}</tbody></table>
       </details>
     </main>
   );
