@@ -127,6 +127,7 @@ export default async function AdminTournament({ params, searchParams }) {
             {m.status === 'live' && <Link className="btn" href={`/admin/matches/${m.id}/cricket-score`} style={{ padding: '.4rem 1rem' }}>Score</Link>}
             {m.status === 'completed' && <Link className="btn ghost" href={`/admin/matches/${m.id}/cricket-score`} style={{ padding: '.4rem 1rem' }}>Open</Link>}
             {m.status !== 'completed' && <Link className="btn ghost" href={`/admin/tournament/${id}/impact/${m.id}`} style={{ padding: '.4rem 1rem' }}>Impact</Link>}
+            {m.status !== 'completed' && <Link className="btn ghost" href={`/admin/tournament/${id}/sub/${m.id}`} style={{ padding: '.4rem 1rem' }}>🔁 Sub</Link>}
             <details style={{ flexBasis: '100%' }}><summary>Group / title badlo</summary>
               <form action={setMatchKind} style={{ display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
                 <input type="hidden" name="competition_id" value={id} /><input type="hidden" name="match_id" value={m.id} />
